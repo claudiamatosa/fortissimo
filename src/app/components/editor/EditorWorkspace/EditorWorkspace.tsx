@@ -17,6 +17,7 @@ import { useSecondViolin } from '@/app/components/editor/useSecondViolin';
 import { useVoice } from '@/app/components/editor/useVoice';
 import { ZoomChoice } from '@/app/components/editor/ZoomChoice/ZoomChoice';
 import { SongShell } from '@/app/components/layout/SongShell/SongShell';
+import { MovementPanel } from '@/app/components/playback/MovementPanel/MovementPanel';
 import { PlaybackBar } from '@/app/components/playback/PlaybackBar/PlaybackBar';
 import { RepeatPanel } from '@/app/components/playback/RepeatPanel/RepeatPanel';
 import { SoundPanel } from '@/app/components/playback/SoundPanel/SoundPanel';
@@ -24,6 +25,7 @@ import { SpeedPanel } from '@/app/components/playback/SpeedPanel/SpeedPanel';
 import { LevelChoice } from '@/app/components/score/LevelChoice/LevelChoice';
 import { PencilTools } from '@/app/components/score/PencilTools/PencilTools';
 import { ScoreSheet } from '@/app/components/score/ScoreSheet/ScoreSheet';
+import { useMovements } from '@/app/hooks/useMovements';
 import { usePencil } from '@/app/hooks/usePencil';
 import { useScorePlayback } from '@/app/hooks/useScorePlayback';
 import { useShortcuts } from '@/app/hooks/useShortcuts';
@@ -60,6 +62,10 @@ export function EditorWorkspace({ title, label, composing, start: menus }: Edito
   const { playing } = playback;
   const editor = useScoreEditor({ playing, writing: composing && score.notes.length === 0 });
   const violins = useSecondViolin(editor);
+  // Going to a movement selects its first note, and play starts from there.
+  const movements = useMovements(editor.item?.start ?? written, goTo, (measure) =>
+    editor.select(barStart(score, measure)),
+  );
   const start = editor.item?.start;
 
   // Play starts from what is selected. Choosing something while the music plays doesn't interrupt it.
@@ -113,6 +119,7 @@ export function EditorWorkspace({ title, label, composing, start: menus }: Edito
     ...(composing && { r: record }),
     ...(composing && isWritten && !isRecording && { t: tryAnother }),
     ...(violins.areTwo && !isRecording && { v: violins.goToOther }),
+    ...(movements && !isRecording && { pagedown: movements.next, pageup: movements.previous }),
   });
 
   const recordingText = () => {
@@ -148,6 +155,7 @@ export function EditorWorkspace({ title, label, composing, start: menus }: Edito
                 { keys: 'P', does: t('shortcuts.pencil') },
                 ...(composing && isWritten ? [{ keys: 'T', does: t('shortcuts.ending') }] : []),
               ]),
+        ...(movements && !isRecording ? [{ keys: t('shortcuts.pageKeys'), does: t('shortcuts.movement') }] : []),
       ]}
       bar={
         <PlaybackBar
@@ -167,6 +175,7 @@ export function EditorWorkspace({ title, label, composing, start: menus }: Edito
           recording={isRecording ? recordingText() : undefined}
           from={isAtSelected ? t(editor.note ? 'edit.fromNote' : 'edit.fromRest') : undefined}
         >
+          {movements && <MovementPanel movements={movements} />}
           {/* An imported song keeps its tempo, which the backing follows. */}
           <SpeedPanel composing={composing && isWritten} />
           <RepeatPanel repeat={repeat} />

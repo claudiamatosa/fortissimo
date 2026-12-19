@@ -53,6 +53,46 @@ test('renames, starts and joins movements in Arrange', async ({ page, isMobile }
   await expect(heading(page, 'II. Adagio')).toBeVisible();
 });
 
+test('goes to another movement from the playback bar, More on phones, and Page Up and Page Down', async ({
+  page,
+  isMobile,
+}) => {
+  await openApp(page);
+  await chooseFile(page, 'movements.musicxml');
+  await expect(page.getByRole('heading', { level: 1, name: 'Practice Sonatina' })).toBeVisible();
+  await page.getByRole('slider', { name: 'Position' }).waitFor();
+  if (isMobile) {
+    await page.getByRole('button', { name: 'More', exact: true }).click();
+    await page.getByRole('button', { name: /^Movement/ }).click();
+  } else await page.getByRole('button', { name: /^Movement, I\. Allegro/ }).click();
+  await page.getByRole('radio', { name: /II\. Andante/ }).click();
+  await expect(page.getByText(/^Bar 5 of 8/)).toBeVisible();
+  await expect(heading(page, 'II. Andante')).toBeInViewport();
+  await page.keyboard.press('PageUp');
+  await expect(page.getByText(/^Bar 1 of 8/)).toBeVisible();
+  await page.keyboard.press('PageDown');
+  await expect(page.getByText(/^Bar 5 of 8/)).toBeVisible();
+});
+
+test('selects the first note of the next movement with Page Down in Arrange', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Phones cannot change notes');
+  await openApp(page);
+  await chooseFile(page, 'movements.musicxml');
+  await expect(page.getByRole('heading', { level: 1, name: 'Practice Sonatina' })).toBeVisible();
+  await toArrange(page);
+  await expect(heading(page, 'II. Andante')).toBeVisible();
+  await page.keyboard.press('PageDown');
+  await expect(panel(page).getByRole('textbox', { name: 'Name' })).toHaveValue('II. Andante');
+  await expect(page.getByRole('button', { name: /^Movement, II\. Andante/ })).toBeVisible();
+});
+
+test('has no movement menu for a piece without movements', async ({ page }) => {
+  await openApp(page);
+  await chooseFile(page, 'ode-to-joy.musicxml');
+  await page.getByRole('slider', { name: 'Position' }).waitFor();
+  await expect(page.getByRole('button', { name: /^Movement/ })).toHaveCount(0);
+});
+
 test.describe('from a PDF', () => {
   test.use({ practisesWhenReady: false });
 

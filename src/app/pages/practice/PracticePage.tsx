@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { SongShell } from '@/app/components/layout/SongShell/SongShell';
+import { MovementPanel } from '@/app/components/playback/MovementPanel/MovementPanel';
 import { PlaybackBar } from '@/app/components/playback/PlaybackBar/PlaybackBar';
 import { RepeatPanel } from '@/app/components/playback/RepeatPanel/RepeatPanel';
 import { SoundPanel } from '@/app/components/playback/SoundPanel/SoundPanel';
 import { SpeedPanel } from '@/app/components/playback/SpeedPanel/SpeedPanel';
 import { CopyReminder } from '@/app/components/saving/CopyReminder/CopyReminder';
+import { useMovements } from '@/app/hooks/useMovements';
 import { usePencil } from '@/app/hooks/usePencil';
 import { useReturnFocus } from '@/app/hooks/useReturnFocus';
 import { useScorePlayback } from '@/app/hooks/useScorePlayback';
@@ -31,6 +33,7 @@ export function PracticePage() {
   const { changeSettings } = useProjectStore();
   const { accompaniment, beatMarker } = project.settings;
   const { playback, written, place, repeat, marked, goTo } = useScorePlayback({ countsIn: true });
+  const movements = useMovements(written, goTo);
   const { bpm, change: changeSpeed } = useSpeed();
   const [follow, setFollow] = useState(true);
   const { isFull, open, close } = useFullScreen();
@@ -51,6 +54,7 @@ export function PracticePage() {
     f: isFull ? close : open,
     // There is no room for the tools on the full screen.
     p: () => !isFull && pencil.toggle(),
+    ...(movements && { pagedown: movements.next, pageup: movements.previous }),
   });
 
   const music = {
@@ -92,12 +96,18 @@ export function PracticePage() {
         { keys: 'M', does: t('shortcuts.metronome') },
         { keys: 'F', does: t('shortcuts.fullScreen') },
         { keys: 'P', does: t('shortcuts.pencil') },
+        ...(movements ? [{ keys: t('shortcuts.pageKeys'), does: t('shortcuts.movement') }] : []),
       ]}
       bar={
         <PlaybackBar playback={playback} place={place}>
+          {movements && !isSmall && <MovementPanel movements={movements} />}
           <SpeedPanel />
           <RepeatPanel repeat={repeat} />
-          {isSmall ? <MorePanel follow={follow} onFollow={setFollow} onPencil={pencil.open} /> : <SoundPanel />}
+          {isSmall ? (
+            <MorePanel follow={follow} onFollow={setFollow} onPencil={pencil.open} movements={movements} />
+          ) : (
+            <SoundPanel />
+          )}
         </PlaybackBar>
       }
     >

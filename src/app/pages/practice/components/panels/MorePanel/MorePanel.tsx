@@ -1,7 +1,9 @@
 import { useId, useRef, useState } from 'react';
+import { MovementChoice } from '@/app/components/playback/MovementChoice/MovementChoice';
 import { ShowSwitches } from '@/app/components/playback/ShowSwitches/ShowSwitches';
 import { SoundControls } from '@/app/components/playback/SoundControls/SoundControls';
 import { ViolinChoice } from '@/app/components/score/ViolinChoice/ViolinChoice';
+import type { Movements } from '@/app/hooks/useMovements';
 import { useShownViolins } from '@/app/hooks/useShownViolins';
 import { MoreRow } from '@/app/pages/practice/components/panels/MoreRow/MoreRow';
 import { songPath } from '@/app/paths';
@@ -18,10 +20,12 @@ interface MorePanelProps {
   onFollow: (on: boolean) => void;
   /** Starts writing on the music. */
   onPencil: () => void;
+  /** Going to another movement, in a piece with movements. */
+  movements?: Movements;
 }
 
 /** On phones: the sound, the level, what is shown, the pencil and the other modes, which have no room of their own. */
-export function MorePanel({ follow, onFollow, onPencil }: MorePanelProps) {
+export function MorePanel({ follow, onFollow, onPencil, movements }: MorePanelProps) {
   const t = useT();
   const id = useId();
   const { changeSettings } = useProjectStore();
@@ -30,9 +34,15 @@ export function MorePanel({ follow, onFollow, onPencil }: MorePanelProps) {
   const violins = useShownViolins();
   const sheet = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const [view, setView] = useState<'closed' | 'more' | 'sound' | 'level'>('closed');
-  const isInside = view === 'sound' || view === 'level';
-  const title = { closed: '', more: t('more.title'), sound: t('sound.title'), level: t('difficulty.label') }[view];
+  const [view, setView] = useState<'closed' | 'more' | 'sound' | 'level' | 'movement'>('closed');
+  const isInside = view === 'sound' || view === 'level' || view === 'movement';
+  const title = {
+    closed: '',
+    more: t('more.title'),
+    sound: t('sound.title'),
+    level: t('difficulty.label'),
+    movement: t('movements.title'),
+  }[view];
 
   const open = () => {
     setView('more');
@@ -81,6 +91,15 @@ export function MorePanel({ follow, onFollow, onPencil }: MorePanelProps) {
               </button>
             </header>
             {view === 'sound' && <SoundControls />}
+            {view === 'movement' && movements && (
+              <MovementChoice
+                movements={movements}
+                onChoose={(measure) => {
+                  close();
+                  movements.go(measure);
+                }}
+              />
+            )}
             {view === 'level' && (
               <Choice
                 layout="menu"
@@ -92,6 +111,13 @@ export function MorePanel({ follow, onFollow, onPencil }: MorePanelProps) {
             )}
             {view === 'more' && (
               <>
+                {movements && (
+                  <MoreRow
+                    name={t('movements.title')}
+                    detail={movements.parts[movements.current].label}
+                    onClick={() => show('movement')}
+                  />
+                )}
                 <MoreRow name={t('sound.title')} detail={t(`track.${accompaniment}`)} onClick={() => show('sound')} />
                 {/* Sheet music is played as written. */}
                 {!fromSheet && (

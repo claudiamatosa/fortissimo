@@ -13,6 +13,7 @@ const GROUPS: [title: MessageId, shortcuts: [keys: string | { id: MessageId }, d
       [{ id: 'shortcuts.redoKeys' }, 'shortcuts.redo'],
       ['P', 'shortcuts.pencil'],
       [{ id: 'shortcuts.exportKeys' }, 'shortcuts.export'],
+      [{ id: 'shortcuts.pageKeys' }, 'shortcuts.movements'],
     ],
   ],
   [

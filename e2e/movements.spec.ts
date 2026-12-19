@@ -86,6 +86,22 @@ test('selects the first note of the next movement with Page Down in Arrange', as
   await expect(page.getByRole('button', { name: /^Movement, II\. Andante/ })).toBeVisible();
 });
 
+test('changes the key of one movement in Compose', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Phones cannot compose');
+  await openApp(page);
+  await chooseFile(page, 'movements.musicxml');
+  await expect(page.getByRole('heading', { level: 1, name: 'Practice Sonatina' })).toBeVisible();
+  await page.getByRole('link', { name: 'Compose' }).click();
+  await heading(page, 'II. Andante').getByRole('button').click();
+  await page.getByRole('button', { name: 'Key, G major' }).click();
+  await expect(page.getByText('Key of II. Andante')).toBeVisible();
+  await page.getByRole('radio', { name: /^D major/ }).click();
+  await expect(page.getByRole('button', { name: 'Key, D major' })).toBeVisible();
+  // The first movement keeps its key.
+  await heading(page, 'I. Allegro').getByRole('button').click();
+  await expect(page.getByRole('button', { name: 'Key, D minor' })).toBeVisible();
+});
+
 test('has no movement menu for a piece without movements', async ({ page }) => {
   await openApp(page);
   await chooseFile(page, 'ode-to-joy.musicxml');

@@ -84,6 +84,29 @@ const screens: Record<string, (page: Page) => Promise<unknown>> = {
     await reachSheet(page, 'movements.musicxml', 'Sonatina');
     await page.getByRole('heading', { level: 2, name: 'II. Andante' }).waitFor();
   },
+  'movement menu': async (page) => {
+    await screens.movements(page);
+    const menu = page.getByRole('button', { name: /^Movement, / });
+    if (await menu.isVisible()) return menu.click();
+    await page.getByRole('button', { name: 'More', exact: true }).click();
+    await page.getByRole('button', { name: /^Movement/ }).click();
+    await page.getByRole('radio', { name: /II\. Andante/ }).waitFor();
+  },
+  'naming a movement': async (page) => {
+    if (test.info().project.name === 'phone') return screens['no songs'](page);
+    await screens.movements(page);
+    await page.getByRole('link', { name: 'Arrange' }).click();
+    await page.getByRole('heading', { level: 2, name: 'II. Andante' }).getByRole('button').click();
+    await page.getByRole('textbox', { name: 'Name' }).waitFor();
+  },
+  'key of a movement': async (page) => {
+    if (test.info().project.name === 'phone') return screens['no songs'](page);
+    await screens.movements(page);
+    await page.getByRole('link', { name: 'Compose' }).click();
+    await page.getByRole('heading', { level: 2, name: 'II. Andante' }).getByRole('button').click();
+    await page.getByRole('button', { name: /^Key, / }).click();
+    await page.getByText('Key of II. Andante').waitFor();
+  },
   'metronome practice': async (page) => {
     await reachSheet(page);
     await toPractice(page);

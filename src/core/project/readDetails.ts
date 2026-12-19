@@ -326,9 +326,11 @@ function readHistory(value: unknown, { isWritten, ...first }: Bars): ScoreHistor
   const history = record(value);
   const readVersion = (version: unknown) => {
     if (version === null) return null;
-    const { notes, rests, signs, tuplets, changes, second, ...page } = record(version);
+    const { notes, rests, signs, tuplets, changes, second, movements, ...page } = record(version);
     const own = isWritten ? readPage(page) : readComposed(page, first);
     const bars = { ...first, ...own };
+    // An empty list says that the movements the piece came with were joined.
+    const isNone = Array.isArray(movements) && movements.length === 0;
     const length = totalLength(bars);
     longest = Math.max(longest, length);
     return {
@@ -336,6 +338,7 @@ function readHistory(value: unknown, { isWritten, ...first }: Bars): ScoreHistor
       ...readLine({ notes, rests, tuplets }, bars),
       ...(second !== undefined && { second: readLine(second, bars) }),
       ...(signs !== undefined && { signs: readSigns(signs) }),
+      ...(isNone ? { movements: [] } : readMovements(movements, bars.measures)),
       changes: whole(changes, 0, 1e9),
     };
   };

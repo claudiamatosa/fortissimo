@@ -219,3 +219,26 @@ test('writes over the last change when it is the same step', () => {
   expect([changeCount(again), again.past.length, again.present!.pieces]).toEqual([1, 1, [piece]]);
   expect(applyHistory(generated, undo(again))).toBe(generated);
 });
+
+test('keeps changes to the movements, and taking the last one away', () => {
+  const withMovements = {
+    ...generated,
+    movements: [
+      { measure: 0, title: 'I' },
+      { measure: 1, title: 'II' },
+    ],
+  };
+  const renamed = {
+    ...withMovements,
+    movements: [
+      { measure: 0, title: 'I' },
+      { measure: 1, title: 'Trio' },
+    ],
+  };
+  expect(applyHistory(withMovements, recordPage(undefined, renamed)).movements).toEqual(renamed.movements);
+  const none = { ...withMovements, movements: [] };
+  expect(applyHistory(withMovements, recordPage(undefined, none)).movements).toEqual([]);
+  // Versions from before movements could change keep those of the piece.
+  const older = { past: [null], present: { notes: generated.notes, changes: 1 }, future: [] };
+  expect(applyHistory(withMovements, older).movements).toEqual(withMovements.movements);
+});

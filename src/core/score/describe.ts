@@ -13,10 +13,11 @@ export type ScoreChange = { at: number } & (
   | { kind: 'ends'; span: Span }
   | { kind: 'sign'; sign: MeasureSign; on: boolean }
   | { kind: 'tuplet'; actual: number; on: boolean }
+  | { kind: 'movement'; how: 'started' | 'named' | 'joined' }
   | { kind: 'other' }
 );
 
-type Parts = Pick<Score, 'notes' | 'rests' | 'signs' | 'tuplets'>;
+type Parts = Pick<Score, 'notes' | 'rests' | 'signs' | 'tuplets'> & Partial<Pick<Score, 'movements' | 'measures'>>;
 
 const itemsIn = ({ notes, rests = [] }: Parts) =>
   new Map<number, ScoreItem>([...rests, ...notes].map((i) => [i.start, i]));
@@ -39,11 +40,25 @@ function symbolsOf(item: ScoreItem): SymbolName[] {
 /** Finds what one change did, from the scores before and after. What it cost the notes around it is left out. */
 export function describeChange(before: Parts, after: Score): ScoreChange {
   return (
+    changedMovement(before, after) ??
     changedSign(before, after) ??
     changedTuplet(before, after) ??
     changedPlace(before, after) ??
     changedItem(before, after) ?? { kind: 'other', at: firstDifference(before, after) }
   );
+}
+
+/** A movement that was started, named or joined. Not when measures came or went, which moves them all. */
+function changedMovement(before: Parts, after: Score): ScoreChange | undefined {
+  if (before.measures !== undefined && before.measures !== after.measures) return undefined;
+  const [was, is] = [before.movements ?? [], after.movements ?? []];
+  const at = (measure: number) => barStart(after, measure);
+  const started = is.find((m) => !was.some((w) => w.measure === m.measure));
+  if (started) return { kind: 'movement', at: at(started.measure), how: 'started' };
+  const joined = was.find((w) => !is.some((m) => m.measure === w.measure));
+  if (joined) return { kind: 'movement', at: at(joined.measure), how: 'joined' };
+  const named = is.find((m) => was.find((w) => w.measure === m.measure)?.title !== m.title);
+  return named && { kind: 'movement', at: at(named.measure), how: 'named' };
 }
 
 function changedSign(before: Parts, after: Score): ScoreChange | undefined {

@@ -67,6 +67,11 @@ export function EditorWorkspace({ title, label, composing, start: menus }: Edito
   useEffect(() => {
     if (start !== undefined && !playing) goTo(start);
   }, [start, editor.choices]);
+  // A chosen heading opens the panel with its name in it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when a heading is chosen.
+  useEffect(() => {
+    if (editor.naming) panels.selected.onOpen?.(true);
+  }, [editor.naming]);
   const isAtSelected = !playing && start !== undefined && Math.abs(written - start) < AT_NOTE;
 
   const recording = useRecording({

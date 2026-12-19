@@ -501,7 +501,8 @@ describe('movements', () => {
 
   test('joins a movement to the one before, and the last one leaves none', () => {
     expect(joinMovement(piece, 8).movements).toEqual([{ measure: 0, title: 'I' }]);
-    expect(joinMovement({ ...piece, movements: [{ measure: 4 }] }, 4).movements).toBeUndefined();
+    // Empty, rather than missing, so that a version of the piece can say so.
+    expect(joinMovement({ ...piece, movements: [{ measure: 4 }] }, 4).movements).toEqual([]);
   });
 
   test('keeps the notes of a joined movement in another key sounding the same', () => {

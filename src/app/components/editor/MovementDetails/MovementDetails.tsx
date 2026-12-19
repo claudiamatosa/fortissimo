@@ -1,0 +1,56 @@
+import { useEffect, useRef, useState } from 'react';
+import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
+import { Button } from '@/design-system/components/actions/Button/Button';
+import { TextField } from '@/design-system/components/forms/TextField/TextField';
+import { useT } from '@/i18n/useT';
+import styles from './MovementDetails.module.css';
+
+/** Starts a movement at the bar of the selected note, or names the one that starts there, or joins it to the one before. */
+export function MovementDetails({ editor }: { editor: ScoreEditor }) {
+  const t = useT();
+  const { movementHere, naming } = editor;
+  const saved = movementHere?.title ?? '';
+  const [name, setName] = useState(saved);
+  const box = useRef<HTMLInputElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: another movement, or a name changed by undo.
+  useEffect(() => setName(saved), [saved, movementHere?.measure]);
+  useEffect(() => {
+    if (naming) box.current?.focus();
+  }, [naming]);
+  const save = () => {
+    if (name.trim() !== saved) editor.renameMovement(name);
+  };
+  return (
+    <section className={styles.movement}>
+      <h3>{t('movement.title')}</h3>
+      {movementHere ? (
+        <>
+          <TextField
+            ref={box}
+            label={t('movement.name')}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            onBlur={save}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') save();
+              if (event.key === 'Escape') {
+                event.preventDefault();
+                setName(saved);
+              }
+            }}
+          />
+          <Button appearance="outlined-on-dark" onClick={editor.joinMovement}>
+            {t('movement.join')}
+          </Button>
+        </>
+      ) : (
+        <>
+          <p>{t('movement.hint')}</p>
+          <Button appearance="outlined-on-dark" onClick={editor.startMovement}>
+            {t('movement.start')}
+          </Button>
+        </>
+      )}
+    </section>
+  );
+}

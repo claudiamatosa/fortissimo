@@ -653,12 +653,12 @@ function movementsWithout(movements: Movement[], measure: number, measures: numb
   const moved = movements
     .map((m) => ({ ...m, measure: m.measure > measure ? m.measure - 1 : m.measure }))
     .filter((m, i, all) => m.measure < measures && all[i + 1]?.measure !== m.measure);
-  return moved.length ? moved : undefined;
+  return moved;
 }
 
 const sameKey = (a: Key, b: Key) => a.fifths === b.fifths && a.minor === b.minor;
 
-/** The score with these movements, or without any. A movement keeps its key only where it changes the key before. */
+/** The score with these movements. An empty list says there are none. A movement keeps its key only where it changes the key before. */
 function withMovements(score: Score, movements: Movement[]): Score {
   const { movements: _, ...rest } = score;
   let before = score.key;
@@ -667,7 +667,7 @@ function withMovements(score: Score, movements: Movement[]): Score {
     if (key) before = key;
     return changes ? { ...movement, key } : movement;
   });
-  return tidy.length ? { ...rest, movements: tidy } : rest;
+  return score.movements ? { ...rest, movements: tidy } : rest;
 }
 
 /** Notes from one measure up to another, written as their key writes them. */

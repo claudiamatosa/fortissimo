@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { MovementDetails } from '@/app/components/editor/MovementDetails/MovementDetails';
 import { NoteDetails } from '@/app/components/editor/NoteDetails/NoteDetails';
 import { SpanDetails } from '@/app/components/editor/SpanDetails/SpanDetails';
 import { StringChoice } from '@/app/components/editor/StringChoice/StringChoice';
@@ -63,6 +64,7 @@ export function SelectedPanel({ editor, panel }: { editor: ScoreEditor; panel?: 
           {note && played && <StringChoice editor={editor} note={note} played={played} />}
           <NoteDetails editor={editor} item={item} played={played} />
           <SymbolChips editor={editor} item={item} />
+          <MovementDetails editor={editor} />
         </>
       )}
       {/* At the end, as in practice: what is shown on the music. */}

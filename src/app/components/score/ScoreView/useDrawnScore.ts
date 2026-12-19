@@ -36,6 +36,8 @@ export interface DrawnScore {
 /** The title of a movement, where the library drew it: the top of the words, in pixels from the top left. */
 export interface DrawnHeading {
   title: string;
+  /** Where the movement starts, counted from 0. */
+  measure: number;
   top: number;
   left: number;
 }
@@ -154,19 +156,22 @@ const UNESCAPED: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '
 const SPACER_FIRST = new RegExp(`^${SPACER}-*\\s+`);
 
 function readHeadings(musicXml: string, sheet: HTMLElement, host: HTMLElement): DrawnHeading[] {
-  const pattern = /<direction[^>]*id="movement-\d+"[^>]*><direction-type><words[^>]*>([^<]*)<\/words>/g;
-  const titles = [...musicXml.matchAll(pattern)].map(([, text]) => text.replace(/&\w+;/g, (e) => UNESCAPED[e] ?? e));
+  const pattern = /<direction[^>]*id="movement-(\d+)"[^>]*><direction-type><words[^>]*>([^<]*)<\/words>/g;
+  const titles = [...musicXml.matchAll(pattern)].map(([, measure, text]) => ({
+    measure: Number(measure),
+    title: text.replace(/&\w+;/g, (e) => UNESCAPED[e] ?? e),
+  }));
   const texts = [...sheet.querySelectorAll<SVGElement>('svg text')];
   for (const text of texts) if (text.textContent?.startsWith(SPACER)) text.style.visibility = 'hidden';
   const origin = host.getBoundingClientRect();
-  return titles.flatMap((title) => {
+  return titles.flatMap(({ title, measure }) => {
     // The library sometimes draws the spacer and the title as one text.
     const i = texts.findIndex((text) => text.textContent?.replace(SPACER_FIRST, '') === title);
     if (i < 0) return [];
     const [text] = texts.splice(i, 1);
     text.style.visibility = 'hidden';
     const { top, left } = text.getBoundingClientRect();
-    return [{ title, top: top - origin.top, left: left - origin.left }];
+    return [{ title, measure, top: top - origin.top, left: left - origin.left }];
   });
 }
 

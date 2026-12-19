@@ -1,0 +1,21 @@
+.movement {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-12);
+  margin-top: var(--space-16);
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--border-on-dark);
+}
+
+.movement h3 {
+  font: var(--type-heading-item);
+  color: var(--text-on-dark-heading);
+}
+
+.movement p {
+  font: var(--type-body-compact);
+}
+
+.movement > div {
+  justify-self: stretch;
+}

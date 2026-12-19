@@ -42,6 +42,8 @@ export function useChangeText() {
       }
       case 'tuplet':
         return t(change.on ? 'change.tupletOn' : 'change.tupletOff', { name: text.tupletName(change.actual) });
+      case 'movement':
+        return t(`change.movement.${change.how}`);
       case 'other':
         return t('change.other');
     }

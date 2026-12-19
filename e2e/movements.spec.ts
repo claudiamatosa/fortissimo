@@ -1,3 +1,4 @@
+import { note, panel } from './editor';
 import { chooseFile, openApp, openForSheet, practise, toArrange } from './helpers';
 import { expect, test } from './test';
 
@@ -24,6 +25,32 @@ test('shows the headings in Arrange too', async ({ page, isMobile }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Arrange Sonatina' })).toBeVisible();
   await expect(heading(page, 'I. Allegro')).toBeVisible();
   await expect(heading(page, 'II. Andante')).toBeVisible();
+});
+
+test('renames, starts and joins movements in Arrange', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Phones cannot change notes');
+  await openApp(page);
+  await chooseFile(page, 'movements.musicxml');
+  await expect(page.getByRole('heading', { level: 1, name: 'Practice Sonatina' })).toBeVisible();
+  await toArrange(page);
+  await heading(page, 'II. Andante').getByRole('button').click();
+  const name = panel(page).getByRole('textbox', { name: 'Name' });
+  await expect(name).toBeFocused();
+  await expect(name).toHaveValue('II. Andante');
+  await name.fill('II. Adagio');
+  await name.press('Enter');
+  await expect(heading(page, 'II. Adagio')).toBeVisible();
+
+  const { x, y } = await note(page, 4);
+  await page.mouse.click(x, y);
+  await panel(page).getByRole('button', { name: 'Start a movement here' }).click();
+  await panel(page).getByRole('textbox', { name: 'Name' }).fill('Intermezzo');
+  await panel(page).getByRole('textbox', { name: 'Name' }).press('Enter');
+  await expect(heading(page, 'Intermezzo')).toBeVisible();
+
+  await panel(page).getByRole('button', { name: 'Join to the one before' }).click();
+  await expect(heading(page, 'Intermezzo')).toHaveCount(0);
+  await expect(heading(page, 'II. Adagio')).toBeVisible();
 });
 
 test.describe('from a PDF', () => {

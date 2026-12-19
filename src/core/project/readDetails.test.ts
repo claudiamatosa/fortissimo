@@ -500,3 +500,10 @@ test('checks the notes of a piano part', () => {
   const busy = Array.from({ length: 10_000 }, (_, i) => ({ start: i * 10, length: 96_000, midi: 48 + (i % 30) }));
   expect(() => readDetails(song(busy))).toThrow();
 });
+
+test('reads the movements of each version, and a version without any', () => {
+  const movements = [{ measure: 0 }, { measure: 3, title: 'Trio' }];
+  expect(readDetails(written({ movements })).edits!.Beginner!.present).toEqual({ ...page, movements });
+  expect(readDetails(written({ movements: [] })).edits!.Beginner!.present).toEqual({ ...page, movements: [] });
+  expect(readDetails(written({ movements: [{ measure: 9 }] })).edits!.Beginner!.present).toEqual(page);
+});

@@ -11,7 +11,7 @@ import type { Idea } from './kept';
  * written here, where they can change. The key also for imported songs that were composed.
  */
 interface ScoreVersion
-  extends Pick<Score, 'notes' | 'rests' | 'signs' | 'tuplets'>,
+  extends Pick<Score, 'notes' | 'rests' | 'signs' | 'tuplets' | 'movements'>,
     Partial<Pick<Score, 'measures' | 'meters' | 'key' | 'bpm'>> {
   /** The second violin, in a song with two. */
   second?: ViolinLine;
@@ -116,13 +116,15 @@ export function recordPage(history = NO_HISTORY, score: Score, change: PageChang
   const { marks, pieces = history.present?.pieces, ideas = history.present?.ideas, sameStep } = change;
   // Leaving them out keeps them, and undefined takes them away.
   const endings = 'endings' in change ? change.endings : history.present?.endings;
-  const { notes, rests, signs, tuplets, measures, meters, key, bpm, other } = withViolin(score, 1);
+  const { notes, rests, signs, tuplets, measures, meters, key, bpm, other, movements } = withViolin(score, 1);
   const changes = changeCount(history) + 1;
   const next = {
     notes,
     rests,
     signs,
     ...(tuplets && { tuplets }),
+    // An empty list says that there are none, where the piece came with some.
+    ...(movements && { movements }),
     measures,
     meters,
     key,

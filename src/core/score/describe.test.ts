@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { sampleOpen, withTriplet } from '@/test/projects';
+import { barStart } from './bars';
 import { describeChange } from './describe';
 import {
   endSpanAt,
@@ -136,4 +137,32 @@ test('names the place of a change it has no words for', () => {
   };
   expect(describeChange(score, other)).toEqual({ kind: 'other', at: 960 });
   expect(describeChange(score, score)).toEqual({ kind: 'other', at: 0 });
+});
+
+describe('movements', () => {
+  const two = {
+    ...score,
+    movements: [
+      { measure: 0, title: 'I' },
+      { measure: 1, title: 'II' },
+    ],
+  };
+  test.each<[string, Score, Score, string]>([
+    ['started', score, { ...score, movements: [{ measure: 1 }] }, 'started'],
+    [
+      'named',
+      two,
+      {
+        ...two,
+        movements: [
+          { measure: 0, title: 'I' },
+          { measure: 1, title: 'Trio' },
+        ],
+      },
+      'named',
+    ],
+    ['joined', two, { ...two, movements: [{ measure: 0, title: 'I' }] }, 'joined'],
+  ])('tells that a movement was %s', (_, before, after, how) => {
+    expect(describeChange(before, after)).toEqual({ kind: 'movement', at: barStart(score, 1), how });
+  });
 });

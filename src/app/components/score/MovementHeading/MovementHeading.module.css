@@ -5,6 +5,21 @@
   color: var(--score-ink);
 }
 
+/* The words stay as they are, with a pointer and a ring when chosen from the keyboard. */
+.choose {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.choose:hover {
+  text-decoration: underline;
+}
+
 /* Where the music is drawn smaller, at under 420 pixels, as in useDrawnScore. */
 @media (max-width: 419px) {
   .heading {

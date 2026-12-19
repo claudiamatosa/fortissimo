@@ -2,17 +2,19 @@ import { useState } from 'react';
 import { useNoteSound } from '@/app/hooks/useNoteSound';
 import { isShortEnough } from '@/core/project/longest';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
-import { measureAt, totalLength } from '@/core/score/bars';
+import { barStart, measureAt, totalLength } from '@/core/score/bars';
 import {
   addMeasure,
   atPitch,
   dotted,
   type Edit,
   endSpanAt,
+  joinMovement,
   measureOf,
   moveSpanEnd,
   moveSpanStart,
   moveTo,
+  nameMovement,
   place,
   playLaterLike,
   remove,
@@ -23,6 +25,7 @@ import {
   setLoudness,
   setPitch,
   setString,
+  startMovement,
   startSpanAt,
   startTriplet,
   toggleMark,
@@ -110,6 +113,8 @@ export function useScoreEditor({ playing = false, writing = false }: EditorOptio
   /** A string chosen for the selected note is also for later ones of the same pitch. */
   const [laterToo, setLaterToo] = useState(false);
   const [message, setMessage] = useState<string>();
+  /** Counts the headings chosen, so that the name box can take the cursor each time. */
+  const [naming, setNaming] = useState(0);
   /** The last change moved the score away from the recording. */
   const [offersBacking, setOffersBacking] = useState(false);
   const item = draft || position === undefined ? undefined : itemAt(score, position);
@@ -117,6 +122,9 @@ export function useScoreEditor({ playing = false, writing = false }: EditorOptio
   const span = opened && note?.spans?.[opened] !== undefined ? opened : undefined;
   /** The tuplet the selected item is in: its place and length stay as written. */
   const tuplet = item && tupletAt(score, item.start);
+  const measureHere = item && measureOf(score, item);
+  /** The movement that starts at the bar of the selected note or rest. */
+  const movementHere = score.movements?.find((m) => m.measure === measureHere);
 
   /** What an edit cost the notes around it. */
   const cost = ({ removed, shortened }: Edit) => {
@@ -198,10 +206,31 @@ export function useScoreEditor({ playing = false, writing = false }: EditorOptio
     apply(later, count ? t('message.laterToo', { count }) : undefined);
   };
 
+  /** A change to the movements, which moves no notes. */
+  const applyMovements = (next: Score, text?: string) =>
+    item && apply({ score: next, at: item.start, removed: 0, shortened: 0 }, text);
+
   return {
     item,
     note,
     choices,
+    naming,
+    movementHere,
+    startMovement: () => {
+      if (measureHere === undefined) return;
+      applyMovements(startMovement(score, measureHere), t('message.movementStarted', { measure: measureHere + 1 }));
+    },
+    renameMovement: (title: string) => {
+      if (movementHere) applyMovements(nameMovement(score, movementHere.measure, title));
+    },
+    joinMovement: () => {
+      if (movementHere) applyMovements(joinMovement(score, movementHere.measure), t('message.movementJoined'));
+    },
+    /** Selects the start of a movement, for its name to be typed. */
+    nameMovement: (measure: number) => {
+      select(barStart(score, measure));
+      setNaming((n) => n + 1);
+    },
     span,
     tuplet,
     draft,

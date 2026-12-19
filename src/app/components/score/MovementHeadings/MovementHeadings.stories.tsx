@@ -11,8 +11,8 @@ export default meta;
 export const TwoMovements: StoryObj<typeof meta> = {
   args: {
     headings: [
-      { title: 'I. Allegro', top: 0, left: 16 },
-      { title: 'II. Andante', top: 100, left: 16 },
+      { title: 'I. Allegro', measure: 0, top: 0, left: 16 },
+      { title: 'II. Andante', measure: 8, top: 100, left: 16 },
     ],
     measures: [],
   },

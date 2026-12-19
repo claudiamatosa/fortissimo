@@ -401,7 +401,7 @@ export function EditableScore({
           />
         )}
       </div>
-      <MovementHeadings headings={headings} measures={drawn.measures} />
+      <MovementHeadings headings={headings} measures={drawn.measures} onChoose={editor.nameMovement} />
       <PencilLayer {...(open === 1 ? own : other)} second={score.other && (open === 1 ? other : own)} pencil={pencil} />
       {violins && score.other && <ViolinNames violins={violins} measures={both} locked={isLocked} />}
       <p className={shared.visuallyHidden} aria-live="polite">

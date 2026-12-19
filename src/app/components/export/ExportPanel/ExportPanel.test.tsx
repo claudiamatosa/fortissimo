@@ -26,3 +26,9 @@ test('asks what to print in place of the sheet, then goes back to the button', a
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(button).toHaveFocus();
 });
+
+test('offers the whole song first', async () => {
+  const { user } = renderInApp(<ExportPanel />, { open: sampleOpen() });
+  await user.click(screen.getByRole('button', { name: 'Export' }));
+  expect(screen.getAllByRole('heading', { level: 2 })[0]).toHaveTextContent('The whole song');
+});

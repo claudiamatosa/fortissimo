@@ -10,7 +10,7 @@ import { Opener } from '@/design-system/components/navigation/Opener/Opener';
 import { useT } from '@/i18n/useT';
 import styles from './ExportPanel.module.css';
 
-/** Everything that can be taken out of the app: the music, the sound and the whole song. */
+/** Everything that can be taken out of the app: the whole song first, then the music and the sound. */
 export function ExportPanel() {
   const t = useT();
   const { saveFile } = useProjectStore();
@@ -43,6 +43,10 @@ export function ExportPanel() {
       >
         {(close) => (
           <>
+            <section aria-labelledby="export-song">
+              <h2 id="export-song">{t('export.song')}</h2>
+              <DownloadRow label={t('export.keep')} format=".fortissimo" onClick={saveFile} />
+            </section>
             <ScoreExports
               onPrint={() => {
                 close();
@@ -50,10 +54,6 @@ export function ExportPanel() {
               }}
             />
             <AudioExports />
-            <section aria-labelledby="export-song">
-              <h2 id="export-song">{t('export.song')}</h2>
-              <DownloadRow label={t('export.keep')} format=".fortissimo" onClick={saveFile} />
-            </section>
           </>
         )}
       </Opener>

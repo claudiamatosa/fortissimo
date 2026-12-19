@@ -2,6 +2,7 @@ import { BiggerScreenNotice } from '@/app/components/editor/BiggerScreenNotice/B
 import { EditorWorkspace } from '@/app/components/editor/EditorWorkspace/EditorWorkspace';
 import { SongShell } from '@/app/components/layout/SongShell/SongShell';
 import { useOpenProject } from '@/core/project/projectStore';
+import { measureOf } from '@/core/score/edit';
 import { useT } from '@/i18n/useT';
 import { SMALL_SCREEN, useMediaQuery } from '@/shared/useMediaQuery';
 import { KeyMenu } from './components/page/KeyMenu/KeyMenu';
@@ -10,7 +11,7 @@ import { MeterMenu } from './components/page/MeterMenu/MeterMenu';
 /** Writes a song from an empty page, or more of an imported one, whose measures and tempo stay as they came. */
 export function ComposePage() {
   const t = useT();
-  const { project, written } = useOpenProject();
+  const { project, score, written } = useOpenProject();
   const isSmall = useMediaQuery(SMALL_SCREEN);
   const title = t('compose.title', { title: project.title });
   if (isSmall)
@@ -24,12 +25,12 @@ export function ComposePage() {
       composing
       title={title}
       label={t('mode.compose')}
-      start={
+      start={(editor) => (
         <>
-          <KeyMenu />
+          <KeyMenu measure={editor.item && measureOf(score, editor.item)} />
           {written && <MeterMenu />}
         </>
-      }
+      )}
     />
   );
 }

@@ -12,7 +12,7 @@ import { useEndings } from '@/app/components/editor/useEndings';
 import { useIdeas } from '@/app/components/editor/useIdeas';
 import { usePanels } from '@/app/components/editor/usePanels';
 import { useRecording } from '@/app/components/editor/useRecording';
-import { useScoreEditor } from '@/app/components/editor/useScoreEditor';
+import { type ScoreEditor, useScoreEditor } from '@/app/components/editor/useScoreEditor';
 import { useSecondViolin } from '@/app/components/editor/useSecondViolin';
 import { useVoice } from '@/app/components/editor/useVoice';
 import { ZoomChoice } from '@/app/components/editor/ZoomChoice/ZoomChoice';
@@ -46,8 +46,8 @@ interface EditorWorkspaceProps {
   label: string;
   /** The song is being written, so speed is its tempo, and an empty page is ready for the first note. */
   composing?: boolean;
-  /** Above the music, before the name. */
-  start?: ReactNode;
+  /** Above the music, before the name. Can follow what is selected. */
+  start?: ReactNode | ((editor: ScoreEditor) => ReactNode);
 }
 
 export function EditorWorkspace({ title, label, composing, start: menus }: EditorWorkspaceProps) {
@@ -199,7 +199,7 @@ export function EditorWorkspace({ title, label, composing, start: menus }: Edito
         title={project.title}
         link={project.link}
         start={
-          menus ?? (
+          (typeof menus === 'function' ? menus(editor) : menus) ?? (
             <>
               <LevelChoice onChange={() => editor.select(undefined)} />
               {/* A song that is written here has no first version to compare with. */}

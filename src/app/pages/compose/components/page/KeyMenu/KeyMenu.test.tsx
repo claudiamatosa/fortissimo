@@ -31,3 +31,39 @@ test('goes to the minor key with the same signature, and stays open to choose an
   expect(vi.mocked(store.changeScore).mock.lastCall![0].key).toMatchObject({ minor: true, tonic: 9, fifths: 0 });
   expect(screen.getByRole('radio', { name: 'Minor' })).toBeInTheDocument();
 });
+
+test('changes the key of the movement with the selected note, and says which one', async () => {
+  const open = writtenOpen();
+  const score = {
+    ...open.score,
+    measures: 4,
+    movements: [
+      { measure: 0, title: 'I' },
+      { measure: 2, title: 'II. Andante' },
+    ],
+  };
+  const { user, store } = renderInApp(<KeyMenu measure={3} />, { open: { ...open, score } });
+  await user.click(screen.getByRole('button', { name: 'Key, C major' }));
+  expect(screen.getByText('Key of II. Andante')).toBeInTheDocument();
+  await user.click(screen.getByRole('radio', { name: /^G major/ }));
+  const [changed] = vi.mocked(store.changeScore).mock.lastCall!;
+  expect(changed.movements?.[1].key).toMatchObject({ fifths: 1 });
+  expect(changed.key).toMatchObject({ fifths: 0 });
+});
+
+test('changes the key of the whole piece when nothing is selected', async () => {
+  const open = writtenOpen();
+  const score = {
+    ...open.score,
+    measures: 4,
+    movements: [
+      { measure: 0, title: 'I' },
+      { measure: 2, title: 'II' },
+    ],
+  };
+  const { user, store } = renderInApp(<KeyMenu />, { open: { ...open, score } });
+  await user.click(screen.getByRole('button', { name: 'Key, C major' }));
+  expect(screen.queryByText(/^Key of/)).not.toBeInTheDocument();
+  await user.click(screen.getByRole('radio', { name: /^G major/ }));
+  expect(vi.mocked(store.changeScore).mock.lastCall![0].key).toMatchObject({ fifths: 1 });
+});

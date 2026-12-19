@@ -1,0 +1,6 @@
+/* Which movement the key is for, above Major and Minor, as in Figma. */
+.of {
+  padding: 0 var(--space-12);
+  font: var(--type-body-compact);
+  color: var(--text-primary);
+}

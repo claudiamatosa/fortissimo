@@ -266,6 +266,7 @@
   "key.minor": "{tonic} minor",
   "key.minor.name": "Minor",
   "key.mode": "Major or minor",
+  "key.of": "Key of {name}",
   "key.sharps": "{count, plural, =0 {no sharps} one {# sharp} other {# sharps}}",
   "key.title": "Key",
   "leave.leave": "Leave",

@@ -1,23 +1,30 @@
 import { describe, expect, test } from 'vitest';
 import {
+  addMeasure,
   canStartTriplet,
   canTie,
   dotted,
   fitMeter,
   isFixed,
+  joinMovement,
   moveSpanEnd,
   moveSpanStart,
   moveTo,
+  nameMovement,
   nextLength,
   place,
   playLaterLike,
   remove,
+  removeMeasure,
   removeTuplet,
   setFinger,
+  setKey,
+  setKeyFrom,
   setLength,
   setLoudness,
   setPitch,
   setString,
+  startMovement,
   startSpanAt,
   startTriplet,
   toggleMark,
@@ -457,5 +464,101 @@ describe('strings', () => {
   test('leaves earlier notes alone', () => {
     const second = setString(score, note(score, 5 * A), 'D').score;
     expect(playLaterLike(second, note(second, 5 * A)).score).toBe(second);
+  });
+});
+
+describe('movements', () => {
+  const C = keyWith(0, false);
+  const G = keyWith(1, false);
+  const F = keyWith(-1, false);
+  /** Sixteen bars of one crotchet each, with two movements. */
+  const piece: Score = {
+    ...score,
+    key: C,
+    measures: 16,
+    notes: Array.from({ length: 16 }, (_, i) => ({ start: i * 16 * S, length: 4 * S, midi: 70, alter: -1 as const })),
+    movements: [
+      { measure: 0, title: 'I' },
+      { measure: 8, title: 'II' },
+    ],
+  };
+  const measuresOf = (s: Score) => s.movements?.map((m) => m.measure);
+
+  test('starts a movement at a bar, with no name and the key it already has', () => {
+    expect(startMovement(piece, 4).movements).toEqual([
+      { measure: 0, title: 'I' },
+      { measure: 4 },
+      { measure: 8, title: 'II' },
+    ]);
+    expect(startMovement(piece, 8)).toBe(piece);
+    expect(startMovement({ ...piece, movements: undefined }, 4).movements).toEqual([{ measure: 4 }]);
+  });
+
+  test('names a movement without the spaces around it, and an empty name takes the name away', () => {
+    expect(nameMovement(piece, 8, '  II. Andante ').movements?.[1]).toEqual({ measure: 8, title: 'II. Andante' });
+    expect(nameMovement(piece, 8, '   ').movements?.[1]).toEqual({ measure: 8 });
+  });
+
+  test('joins a movement to the one before, and the last one leaves none', () => {
+    expect(joinMovement(piece, 8).movements).toEqual([{ measure: 0, title: 'I' }]);
+    expect(joinMovement({ ...piece, movements: [{ measure: 4 }] }, 4).movements).toBeUndefined();
+  });
+
+  test('keeps the notes of a joined movement in another key sounding the same', () => {
+    const inF = { ...piece, movements: [{ measure: 0 }, { measure: 8, key: F }] };
+    const joined = joinMovement(inF, 8);
+    expect(joined.notes[9]).toEqual({ start: 9 * 16 * S, length: 4 * S, midi: 70 });
+    expect(joined.notes[2].alter).toBe(-1);
+  });
+
+  test('sets the key of the movement a bar is in, and only its notes are written again', () => {
+    const next = setKeyFrom(piece, 9, G);
+    expect(next.movements?.[1].key).toEqual(G);
+    expect(next.key).toBe(C);
+    expect(next.notes[9].alter).toBeUndefined();
+    expect(next.notes[3].alter).toBe(-1);
+  });
+
+  test('keeps the key of the movement after one whose key changes', () => {
+    const three = { ...piece, movements: [...piece.movements!, { measure: 12 }] };
+    const next = setKeyFrom(three, 9, G);
+    expect(next.movements?.[2].key).toEqual(C);
+    expect(next.notes[13].alter).toBe(-1);
+  });
+
+  test('leaves out the key of a movement when it is the key before', () => {
+    const inG = { ...piece, key: G };
+    expect(setKeyFrom(inG, 9, G).movements?.[1]).toEqual({ measure: 8, title: 'II' });
+  });
+
+  test('sets the key of the piece before the second movement, and without movements', () => {
+    expect(setKeyFrom(piece, 2, G).key).toEqual(G);
+    // The second movement keeps the key it had.
+    expect(setKeyFrom(piece, 2, G).movements?.[1]).toEqual({ measure: 8, title: 'II', key: C });
+    const plain = { ...piece, movements: undefined };
+    expect(setKeyFrom(plain, 9, G)).toEqual(setKey(plain, G));
+  });
+
+  test('keeps movements on their bars when a bar is added', () => {
+    expect(measuresOf(addMeasure(piece, 3).score)).toEqual([0, 9]);
+    expect(measuresOf(addMeasure(piece, 8).score)).toEqual([0, 8]);
+  });
+
+  test('keeps movements on their bars when a bar is taken away', () => {
+    expect(measuresOf(removeMeasure(piece, 3).score)).toEqual([0, 7]);
+    expect(removeMeasure(piece, 8).score.movements).toEqual([
+      { measure: 0, title: 'I' },
+      { measure: 8, title: 'II' },
+    ]);
+  });
+
+  test('keeps the later of two movements that come to start on one bar', () => {
+    const both = { ...piece, movements: [{ measure: 0 }, { measure: 8, title: 'II' }, { measure: 9, title: 'III' }] };
+    expect(removeMeasure(both, 8).score.movements).toEqual([{ measure: 0 }, { measure: 8, title: 'III' }]);
+  });
+
+  test('drops a movement that started on the last bar when it is taken away', () => {
+    const last = { ...piece, movements: [{ measure: 0 }, { measure: 15, title: 'Coda' }] };
+    expect(removeMeasure(last, 15).score.movements).toEqual([{ measure: 0 }]);
   });
 });

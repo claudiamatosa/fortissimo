@@ -1,6 +1,6 @@
 import { barLength, barStart, measureAt, meterAt, totalLength } from './bars';
 import { EDIT_VALUES, endOf, isNote } from './items';
-import { keyAtTick } from './movements';
+import { keyAt, keyAtTick, nextPart, partStart } from './movements';
 import { canFinger, canPlayOn } from './strings';
 import type {
   Alter,
@@ -10,6 +10,7 @@ import type {
   Mark,
   MeasureSign,
   Meter,
+  Movement,
   Score,
   ScoreItem,
   Span,
@@ -446,6 +447,7 @@ export function addMeasure(score: Score, after = score.measures - 1): Edit {
       measures: score.measures + 1,
       meters: score.meters.map((m) => ({ ...m, measure: later(m.measure) })),
       ...(score.signs && { signs: withoutUndefined(signsIn(score).map(([m, signs]) => [later(m), signs])) }),
+      ...(score.movements && { movements: score.movements.map((m) => ({ ...m, measure: later(m.measure) })) }),
     },
     at,
     removed,
@@ -477,6 +479,7 @@ export function removeMeasure(score: Score, measure: number): Edit {
             .map(([m, signs]) => [earlier(m), signs]),
         ),
       }),
+      ...(score.movements && { movements: movementsWithout(score.movements, measure, score.measures - 1) }),
     },
     at: Math.min(from, barStart({ meters }, score.measures - 2)),
     removed,
@@ -487,14 +490,13 @@ export function removeMeasure(score: Score, measure: number): Edit {
 
 /** Notes keep how they sound, and are written as the new key does. */
 export const setKey = (score: Score, key: Key): Score =>
-  inBoth(score, (one) => ({
-    ...one,
-    key,
-    notes: one.notes.map(({ alter: _, ...note }) => ({
-      ...note,
-      ...(note.graces && { graces: note.graces.map(({ alter: __, ...grace }) => grace) }),
-    })),
-  }));
+  inBoth(score, (one) => ({ ...one, key, notes: one.notes.map(unwritten) }));
+
+/** A note as the key writes it: without its own sharp or flat, so that it keeps how it sounds in another key. */
+const unwritten = ({ alter: _, ...note }: WrittenNote): WrittenNote => ({
+  ...note,
+  ...(note.graces && { graces: note.graces.map(({ alter: __, ...grace }) => grace) }),
+});
 
 export const setTempo = (score: Score, bpm: number): Score => ({ ...score, bpm });
 
@@ -644,4 +646,83 @@ export function setMeter(score: Score, { beats, beatType }: Signature): Score {
     measures: Math.ceil(totalLength(score) / length),
     ...(score.signs && { signs }),
   };
+}
+
+/** The movements after a measure is taken away: one that started on it starts on the next, unless another one does. */
+function movementsWithout(movements: Movement[], measure: number, measures: number) {
+  const moved = movements
+    .map((m) => ({ ...m, measure: m.measure > measure ? m.measure - 1 : m.measure }))
+    .filter((m, i, all) => m.measure < measures && all[i + 1]?.measure !== m.measure);
+  return moved.length ? moved : undefined;
+}
+
+const sameKey = (a: Key, b: Key) => a.fifths === b.fifths && a.minor === b.minor;
+
+/** The score with these movements, or without any. A movement keeps its key only where it changes the key before. */
+function withMovements(score: Score, movements: Movement[]): Score {
+  const { movements: _, ...rest } = score;
+  let before = score.key;
+  const tidy = movements.map(({ key, ...movement }) => {
+    const changes = key && !sameKey(key, before);
+    if (key) before = key;
+    return changes ? { ...movement, key } : movement;
+  });
+  return tidy.length ? { ...rest, movements: tidy } : rest;
+}
+
+/** Notes from one measure up to another, written as their key writes them. */
+function unwrittenIn(score: Score, first: number, until: number): Score {
+  const from = barStart(score, first);
+  const to = barStart(score, until);
+  return inBoth(score, (one) => ({
+    ...one,
+    notes: one.notes.map((note) => (note.start >= from && note.start < to ? unwritten(note) : note)),
+  }));
+}
+
+/** A new movement from a measure, on a new line. It has no name yet, and the key it already had. */
+export function startMovement(score: Score, measure: number): Score {
+  const movements = score.movements ?? [];
+  if (measure < 0 || measure >= score.measures || movements.some((m) => m.measure === measure)) return score;
+  return { ...score, movements: [...movements, { measure }].sort((a, b) => a.measure - b.measure) };
+}
+
+/** Names the movement that starts at a measure. Without a name, it has no heading. */
+export function nameMovement(score: Score, measure: number, title: string): Score {
+  const name = title.trim();
+  const movements = (score.movements ?? []).map((movement) => {
+    if (movement.measure !== measure) return movement;
+    const { title: _, ...rest } = movement;
+    return name ? { ...rest, title: name } : rest;
+  });
+  return withMovements(score, movements);
+}
+
+/** Makes a movement a part of the one before. Its notes keep how they sound, in the key before. */
+export function joinMovement(score: Score, measure: number): Score {
+  const movements = score.movements ?? [];
+  const i = movements.findIndex((m) => m.measure === measure);
+  if (i < 0) return score;
+  const { key } = movements[i];
+  const after = movements[i + 1];
+  // The movement after keeps the key it had from this one.
+  const rest = movements.flatMap((m, j) => (j === i ? [] : j === i + 1 && key && !m.key ? [{ ...m, key }] : [m]));
+  const joined = withMovements(score, rest);
+  return key ? unwrittenIn(joined, measure, after?.measure ?? score.measures) : joined;
+}
+
+/** The key of the part a measure is in, or of the whole score without movements. Notes keep how they sound. */
+export function setKeyFrom(score: Score, measure: number, key: Key): Score {
+  const movements = score.movements ?? [];
+  if (!movements.length) return setKey(score, key);
+  const first = partStart(score, measure);
+  const until = nextPart(score, measure) ?? score.measures;
+  const old = keyAt(score, first);
+  const changed = movements.map((m) => {
+    if (m.measure === first) return first === 0 ? m : { ...m, key };
+    // The part after keeps the key it had from this one.
+    return m.measure === until && !m.key ? { ...m, key: old } : m;
+  });
+  const keyed = first === 0 ? { ...score, key } : score;
+  return unwrittenIn(withMovements(keyed, changed), first, until);
 }

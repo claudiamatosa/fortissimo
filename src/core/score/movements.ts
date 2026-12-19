@@ -18,3 +18,17 @@ export function movementRanges({ movements = [], measures }: Pick<Score, 'moveme
   const starts = [...new Set([0, ...movements.map(({ measure }) => measure)])].filter((at) => at < measures);
   return starts.map((first, i) => ({ first, last: (starts[i + 1] ?? measures) - 1 }));
 }
+
+const partStarts = (score: Pick<Score, 'movements' | 'measures'>) => movementRanges(score).map(({ first }) => first);
+
+/** The first measure of the part a measure is in. */
+export const partStart = (score: Pick<Score, 'movements' | 'measures'>, measure: number) =>
+  partStarts(score).findLast((first) => first <= measure) ?? 0;
+
+/** Where the part after the one a measure is in starts, if there is one. */
+export const nextPart = (score: Pick<Score, 'movements' | 'measures'>, measure: number) =>
+  partStarts(score).find((first) => first > measure);
+
+/** Where to go back to: the start of this part, or from its first bar, the start of the one before. */
+export const previousPart = (score: Pick<Score, 'movements' | 'measures'>, measure: number) =>
+  partStarts(score).findLast((first) => first < measure);

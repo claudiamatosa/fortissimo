@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { barStart } from './bars';
 import { keyWith } from './keys';
-import { keyAt, keyAtTick, movementAt, movementRanges } from './movements';
+import { keyAt, keyAtTick, movementAt, movementRanges, nextPart, partStart, previousPart } from './movements';
 import type { Movement, Score } from './types';
 
 const G_MAJOR = keyWith(1, false);
@@ -54,4 +54,15 @@ test('divides the bars into movements, with any introduction before the first as
     { first: 4, last: 11 },
     { first: 12, last: 29 },
   ]);
+});
+
+test('finds the start of the part a bar is in, and the parts after and before it', () => {
+  const two = { movements: [{ measure: 0 }, { measure: 8 }], measures: 16 };
+  expect(partStart(two, 10)).toBe(8);
+  expect(partStart(two, 3)).toBe(0);
+  expect(nextPart(two, 3)).toBe(8);
+  expect(nextPart(two, 9)).toBeUndefined();
+  expect(previousPart(two, 10)).toBe(8);
+  expect(previousPart(two, 8)).toBe(0);
+  expect(previousPart(two, 0)).toBeUndefined();
 });

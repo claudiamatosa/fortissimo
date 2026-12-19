@@ -37,6 +37,7 @@ import {
 } from './edit';
 import { itemAt, itemsOf } from './items';
 import { keyWith } from './keys';
+import { keyAt } from './movements';
 import { SIXTEENTH as S } from './ticks';
 import type { Score, WrittenNote } from './types';
 
@@ -588,4 +589,13 @@ describe('movements when the bars change', () => {
     const ending = { ...twelve, measures: 2, movements: undefined };
     expect(withScoreFrom(twelve, 6, ending).movements).toEqual([{ measure: 0 }, { measure: 4, title: 'II' }]);
   });
+});
+
+test('changes the key of the first part even when its movement has a key of its own', () => {
+  const D = keyWith(2, false);
+  const G = keyWith(1, false);
+  const own: Score = { ...score, measures: 4, movements: [{ measure: 0, key: D }, { measure: 2 }] };
+  const next = setKeyFrom(own, 1, G);
+  expect(keyAt(next, 1)).toEqual(G);
+  expect(keyAt(next, 3)).toEqual(D);
 });

@@ -92,3 +92,17 @@ test('puts the cursor in the name box once, not each time the section comes back
   await user.click(screen.getByRole('button', { name: 'Again' }));
   expect(screen.getByRole('textbox', { name: 'Name' })).not.toHaveFocus();
 });
+
+test('keeps a name to the length a saved song keeps', () => {
+  setUp({ selected: second, score: withSecond });
+  expect(screen.getByRole('textbox', { name: 'Name' })).toHaveAttribute('maxlength', '80');
+});
+
+test('makes one change for a name that is typed, kept with Enter, and then left', async () => {
+  const { user, store } = setUp({ selected: second, score: withSecond });
+  const name = screen.getByRole('textbox', { name: 'Name' });
+  await user.clear(name);
+  await user.type(name, 'Trio{Enter}');
+  await user.tab();
+  expect(store.changeScore).toHaveBeenCalledTimes(1);
+});

@@ -724,11 +724,13 @@ export function setKeyFrom(score: Score, measure: number, key: Key): Score {
   const first = partStart(score, measure);
   const until = nextPart(score, measure) ?? score.measures;
   const old = keyAt(score, first);
+  // The piece has the key of its first bars, unless the movement there has one of its own.
+  const onScore = first === 0 && !movements.find((m) => m.measure === 0)?.key;
   const changed = movements.map((m) => {
-    if (m.measure === first) return first === 0 ? m : { ...m, key };
+    if (m.measure === first) return onScore ? m : { ...m, key };
     // The part after keeps the key it had from this one.
     return m.measure === until && !m.key ? { ...m, key: old } : m;
   });
-  const keyed = first === 0 ? { ...score, key } : score;
+  const keyed = onScore ? { ...score, key } : score;
   return unwrittenIn(withMovements(keyed, changed), first, until);
 }

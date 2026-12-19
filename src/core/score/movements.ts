@@ -1,6 +1,9 @@
 import { measureAt } from './bars';
 import type { Key, Movement, Score } from './types';
 
+/** The longest name a movement keeps. */
+export const LONGEST_MOVEMENT_TITLE = 80;
+
 /** The movement a measure is in, or nothing before the first or in a score without movements. */
 export const movementAt = ({ movements = [] }: Pick<Score, 'movements'>, measure: number): Movement | undefined =>
   movements.findLast((movement) => movement.measure <= measure);

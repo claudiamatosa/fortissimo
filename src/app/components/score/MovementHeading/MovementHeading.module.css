@@ -20,6 +20,13 @@
   text-decoration: underline;
 }
 
+/* Fingers need more room than a mouse pointer. */
+@media (pointer: coarse) {
+  .choose {
+    min-height: 44px;
+  }
+}
+
 /* Where the music is drawn smaller, at under 420 pixels, as in useDrawnScore. */
 @media (max-width: 419px) {
   .heading {

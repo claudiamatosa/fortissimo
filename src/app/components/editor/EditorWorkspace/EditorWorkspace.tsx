@@ -63,7 +63,8 @@ export function EditorWorkspace({ title, label, composing, start: menus }: Edito
   const editor = useScoreEditor({ playing, writing: composing && score.notes.length === 0 });
   const violins = useSecondViolin(editor);
   // Going to a movement selects its first note, and play starts from there.
-  const movements = useMovements(editor.item?.start ?? written, goTo, (measure) =>
+  // While the music plays, from where it is; otherwise from the selected note.
+  const movements = useMovements(playing ? written : (editor.item?.start ?? written), goTo, (measure) =>
     editor.select(barStart(score, measure)),
   );
   const start = editor.item?.start;

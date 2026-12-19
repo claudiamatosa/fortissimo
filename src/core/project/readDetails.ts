@@ -5,6 +5,7 @@ import type { Take } from '@/core/recording/take';
 import { barFinder, totalLength } from '@/core/score/bars';
 import { endOf } from '@/core/score/items';
 import type { Offset, PencilColour, PencilMark, TimedPoint } from '@/core/score/marks';
+import { LONGEST_MOVEMENT_TITLE } from '@/core/score/movements';
 import type { PlacedNote } from '@/core/score/readMusicXml';
 import { DIFFICULTIES, makeScore } from '@/core/score/score';
 import { FASTEST, SLOWEST } from '@/core/score/tempo';
@@ -203,15 +204,14 @@ export function readSheet(value: unknown): Score {
   };
 }
 
-const LONGEST_TITLE = 80;
-
 /** The movements of a piece. A list that doesn't make sense is left out, as the music is fine without it. */
 function readMovements(value: unknown, measures: number): Pick<Score, 'movements'> {
   if (value === undefined) return {};
   try {
     const movements = list(value, measures, (item) => {
       const movement = record(item);
-      const title = movement.title === undefined ? undefined : text(movement.title).trim().slice(0, LONGEST_TITLE);
+      const title =
+        movement.title === undefined ? undefined : text(movement.title).trim().slice(0, LONGEST_MOVEMENT_TITLE);
       return {
         measure: whole(movement.measure, 0, measures - 1),
         ...(title && { title }),

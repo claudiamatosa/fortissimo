@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
+import { LONGEST_MOVEMENT_TITLE } from '@/core/score/movements';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { TextField } from '@/design-system/components/forms/TextField/TextField';
 import { useT } from '@/i18n/useT';
@@ -12,8 +13,13 @@ export function MovementDetails({ editor }: { editor: ScoreEditor }) {
   const saved = movementHere?.title ?? '';
   const [name, setName] = useState(saved);
   const box = useRef<HTMLInputElement>(null);
+  /** The name last kept, so that leaving the box after Enter doesn't keep it again. */
+  const kept = useRef(saved);
   // biome-ignore lint/correctness/useExhaustiveDependencies: another movement, or a name changed by undo.
-  useEffect(() => setName(saved), [saved, movementHere?.measure]);
+  useEffect(() => {
+    setName(saved);
+    kept.current = saved;
+  }, [saved, movementHere?.measure]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: only when a heading is chosen.
   useEffect(() => {
     if (!wantsName || !box.current) return;
@@ -21,7 +27,9 @@ export function MovementDetails({ editor }: { editor: ScoreEditor }) {
     nameTaken();
   }, [wantsName]);
   const save = () => {
-    if (name.trim() !== saved) editor.renameMovement(name);
+    if (name.trim() === kept.current) return;
+    kept.current = name.trim();
+    editor.renameMovement(name);
   };
   return (
     <section className={styles.movement}>
@@ -32,6 +40,7 @@ export function MovementDetails({ editor }: { editor: ScoreEditor }) {
             ref={box}
             label={t('movement.name')}
             value={name}
+            maxLength={LONGEST_MOVEMENT_TITLE}
             onChange={(event) => setName(event.target.value)}
             onBlur={save}
             onKeyDown={(event) => {

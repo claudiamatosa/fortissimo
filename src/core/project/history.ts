@@ -89,7 +89,9 @@ export function listChanges(generated: Score, history = NO_HISTORY): ChangeList 
   if (!present) return { changes: [], earlier: 0 };
   // Back to the generated score, or as far as the history goes.
   const versions = [...past.slice(past.lastIndexOf(null) + 1), present] as ScoreVersion[];
-  const before: (Score | ScoreVersion)[] = past.includes(null) ? [generated, ...versions] : versions;
+  // Versions from before movements were kept have those the piece came with.
+  const withMovements = versions.map((v) => ('movements' in v ? v : { ...v, movements: generated.movements }));
+  const before: (Score | ScoreVersion)[] = past.includes(null) ? [generated, ...withMovements] : withMovements;
   const changes = before.slice(1).map((version, i) => {
     const { changes: _, ...parts } = version as ScoreVersion;
     return describeChange(before[i], { ...generated, ...parts });

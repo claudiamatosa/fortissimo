@@ -22,6 +22,7 @@ import {
   setKeyFrom,
   setLength,
   setLoudness,
+  setMeter,
   setPitch,
   setString,
   startMovement,
@@ -32,6 +33,7 @@ import {
   toggleSpan,
   toggleTie,
   tupletAt,
+  withScoreFrom,
 } from './edit';
 import { itemAt, itemsOf } from './items';
 import { keyWith } from './keys';
@@ -561,5 +563,29 @@ describe('movements', () => {
   test('drops a movement that started on the last bar when it is taken away', () => {
     const last = { ...piece, movements: [{ measure: 0 }, { measure: 15, title: 'Coda' }] };
     expect(removeMeasure(last, 15).score.movements).toEqual([{ measure: 0 }]);
+  });
+});
+
+describe('movements when the bars change', () => {
+  const twelve: Score = {
+    ...score,
+    measures: 12,
+    meters: [{ measure: 0, beats: 3, beatType: 4 }],
+    notes: [],
+    movements: [{ measure: 0 }, { measure: 4, title: 'II' }, { measure: 11, title: 'III' }],
+  };
+
+  test('keeps movements on the music when the time signature changes', () => {
+    // Bar 5 of 3/4 starts on the first beat of bar 4 in 4/4, and bar 12 on beat 1 of bar 9.
+    expect(setMeter(twelve, { beats: 4, beatType: 4 }).movements).toEqual([
+      { measure: 0 },
+      { measure: 3, title: 'II' },
+      { measure: 8, title: 'III' },
+    ]);
+  });
+
+  test('keeps the movements before other music put in from a bar, and none past its end', () => {
+    const ending = { ...twelve, measures: 2, movements: undefined };
+    expect(withScoreFrom(twelve, 6, ending).movements).toEqual([{ measure: 0 }, { measure: 4, title: 'II' }]);
   });
 });

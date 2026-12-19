@@ -8,15 +8,18 @@ import styles from './MovementDetails.module.css';
 /** Starts a movement at the bar of the selected note, or names the one that starts there, or joins it to the one before. */
 export function MovementDetails({ editor }: { editor: ScoreEditor }) {
   const t = useT();
-  const { movementHere, naming } = editor;
+  const { movementHere, wantsName, nameTaken } = editor;
   const saved = movementHere?.title ?? '';
   const [name, setName] = useState(saved);
   const box = useRef<HTMLInputElement>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: another movement, or a name changed by undo.
   useEffect(() => setName(saved), [saved, movementHere?.measure]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when a heading is chosen.
   useEffect(() => {
-    if (naming) box.current?.focus();
-  }, [naming]);
+    if (!wantsName || !box.current) return;
+    box.current.focus();
+    nameTaken();
+  }, [wantsName]);
   const save = () => {
     if (name.trim() !== saved) editor.renameMovement(name);
   };

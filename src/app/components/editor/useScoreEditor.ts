@@ -113,8 +113,8 @@ export function useScoreEditor({ playing = false, writing = false }: EditorOptio
   /** A string chosen for the selected note is also for later ones of the same pitch. */
   const [laterToo, setLaterToo] = useState(false);
   const [message, setMessage] = useState<string>();
-  /** Counts the headings chosen, so that the name box can take the cursor each time. */
-  const [naming, setNaming] = useState(0);
+  /** A heading was chosen, and the name box hasn't taken the cursor yet. */
+  const [wantsName, setWantsName] = useState(false);
   /** The last change moved the score away from the recording. */
   const [offersBacking, setOffersBacking] = useState(false);
   const item = draft || position === undefined ? undefined : itemAt(score, position);
@@ -214,7 +214,9 @@ export function useScoreEditor({ playing = false, writing = false }: EditorOptio
     item,
     note,
     choices,
-    naming,
+    wantsName,
+    /** The name box has the cursor, so it doesn't take it again when it is shown again. */
+    nameTaken: () => setWantsName(false),
     movementHere,
     startMovement: () => {
       if (measureHere === undefined) return;
@@ -229,7 +231,7 @@ export function useScoreEditor({ playing = false, writing = false }: EditorOptio
     /** Selects the start of a movement, for its name to be typed. */
     nameMovement: (measure: number) => {
       select(barStart(score, measure));
-      setNaming((n) => n + 1);
+      setWantsName(true);
     },
     span,
     tuplet,

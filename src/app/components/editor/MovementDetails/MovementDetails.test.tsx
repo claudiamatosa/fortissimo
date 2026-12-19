@@ -67,3 +67,28 @@ test('puts the cursor in the name box when a heading is chosen', async () => {
   await screen.getByRole('button', { name: 'Heading' }).click();
   expect(await screen.findByRole('textbox', { name: 'Name' })).toHaveFocus();
 });
+
+test('puts the cursor in the name box once, not each time the section comes back', async () => {
+  const { user } = renderWithEditor(
+    (editor) => (
+      <>
+        <button type="button" onClick={() => editor.nameMovement(1)}>
+          Heading
+        </button>
+        <button type="button" onClick={() => editor.select(undefined)}>
+          Nothing
+        </button>
+        <button type="button" onClick={() => editor.select(second)}>
+          Again
+        </button>
+        {editor.item && <MovementDetails editor={editor} />}
+      </>
+    ),
+    { score: withSecond },
+  );
+  await user.click(screen.getByRole('button', { name: 'Heading' }));
+  expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus();
+  await user.click(screen.getByRole('button', { name: 'Nothing' }));
+  await user.click(screen.getByRole('button', { name: 'Again' }));
+  expect(screen.getByRole('textbox', { name: 'Name' })).not.toHaveFocus();
+});

@@ -242,3 +242,16 @@ test('keeps changes to the movements, and taking the last one away', () => {
   const older = { past: [null], present: { notes: generated.notes, changes: 1 }, future: [] };
   expect(applyHistory(withMovements, older).movements).toEqual(withMovements.movements);
 });
+
+test('names a change from a version saved before movements were kept by what changed, not as a movement', () => {
+  const withMovements = {
+    ...generated,
+    movements: [
+      { measure: 0, title: 'I' },
+      { measure: 1, title: 'II' },
+    ],
+  };
+  const older: ScoreHistory = { past: [null], present: { notes: one.notes, changes: 1 }, future: [] };
+  const next = recordPage(older, { ...withMovements, notes: two.notes });
+  expect(listChanges(withMovements, next).changes.at(-1)?.kind).not.toBe('movement');
+});

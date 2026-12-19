@@ -612,6 +612,7 @@ function withLineFrom(score: Score, measure: number, other: Score): Score {
       ...signsIn(after).map(([m, signs]): [number, MeasureSign[]] => [m + measure, signs]),
     ]),
     measures: measure + after.measures,
+    ...(score.movements && { movements: score.movements.filter((m) => m.measure < measure) }),
     meters: [
       ...score.meters.filter((m) => m.measure < measure),
       ...(goesOn ? [] : [{ ...first, measure }]),
@@ -640,11 +641,16 @@ export function setMeter(score: Score, { beats, beatType }: Signature): Score {
       const next = Math.floor(at / length);
       signs[next] = [...(signs[next] ?? []), sign];
     }
+  // A movement starts where its first bar did, which is at the start of a bar unless the old bars were longer.
+  const movements = score.movements
+    ?.map((m) => ({ ...m, measure: Math.floor(barStart(score, m.measure) / length) }))
+    .filter((m, i, all) => all[i + 1]?.measure !== m.measure);
   return {
     ...score,
     meters: [{ measure: 0, beats, beatType }],
     measures: Math.ceil(totalLength(score) / length),
     ...(score.signs && { signs }),
+    ...(movements && { movements }),
   };
 }
 

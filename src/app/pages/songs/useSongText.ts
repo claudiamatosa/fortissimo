@@ -2,7 +2,7 @@ import { useIntl } from 'react-intl';
 import type { SavedSong } from '@/core/project/library';
 import { tempoName } from '@/core/score/tempo';
 import { keyName, useT } from '@/i18n/useT';
-import { daysAgo, formatTime } from '@/shared/format';
+import { daysAgo, formatTime } from '@/shared/text/format';
 import { sourceOf } from './arrangeSongs';
 
 /** What the list, the menu and the recent songs say about a song. */

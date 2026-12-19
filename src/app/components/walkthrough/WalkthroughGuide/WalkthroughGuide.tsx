@@ -2,7 +2,7 @@ import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { WalkthroughStop } from '@/app/components/walkthrough/WalkthroughStop/WalkthroughStop';
 import { WalkthroughContext } from '@/app/hooks/useWalkthrough';
-import { PATHS, songPath } from '@/app/paths';
+import { PATHS, songPath } from '@/app/routing/paths';
 import { EXAMPLE_ID } from '@/core/project/example';
 import {
   type Stop,

@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { App } from '@/app/App';
-import { createRouter } from '@/app/router';
+import { createRouter } from '@/app/routing/router';
 import type { Engine } from '@/core/engine/types';
 import { applyHistory } from '@/core/project/history';
 import type { Library } from '@/core/project/library';

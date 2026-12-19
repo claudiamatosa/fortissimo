@@ -1,11 +1,11 @@
 import { screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { download } from '@/shared/download';
+import { download } from '@/shared/dom/download';
 import { sampleOpen } from '@/test/projects';
 import { renderInApp } from '@/test/renderInApp';
 import { AudioExports } from './AudioExports';
 
-vi.mock('@/shared/download', () => ({ download: vi.fn() }));
+vi.mock('@/shared/dom/download', () => ({ download: vi.fn() }));
 
 test.each([
   ['Backing WAV', 'winter-song-backing.wav'],

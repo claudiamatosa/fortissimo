@@ -5,7 +5,7 @@ import { Settings } from '@/app/components/settings/Settings/Settings';
 import { WalkthroughButton } from '@/app/components/walkthrough/WalkthroughButton/WalkthroughButton';
 import { useWindowTitle } from '@/app/hooks/useWindowTitle';
 import { useT } from '@/i18n/useT';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './AppShell.module.css';
 
 interface AppShellProps {

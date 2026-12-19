@@ -1,4 +1,4 @@
-import { noteName } from '@/app/noteNames';
+import { noteName } from '@/app/helpers/noteNames';
 import { useOpenProject } from '@/core/project/projectStore';
 import { keyAtTick } from '@/core/score/movements';
 import { spell } from '@/core/score/spelling';

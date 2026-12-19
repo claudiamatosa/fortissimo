@@ -1,11 +1,11 @@
 import { screen, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { download } from '@/shared/download';
+import { download } from '@/shared/dom/download';
 import { sampleOpen } from '@/test/projects';
 import { renderInApp } from '@/test/renderInApp';
 import { ScoreExports } from './ScoreExports';
 
-vi.mock('@/shared/download', () => ({ download: vi.fn() }));
+vi.mock('@/shared/dom/download', () => ({ download: vi.fn() }));
 
 test('keeps both downloads in a section of their own', async () => {
   const onPrint = vi.fn();

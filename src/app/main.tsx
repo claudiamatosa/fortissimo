@@ -7,13 +7,13 @@ import '@/design-system/base.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { showColours } from '@/app/hooks/useColours';
+import { createRouter } from '@/app/routing/router';
 import { browserEngine } from '@/core/engine/browserEngine';
 import { startOffline } from '@/core/offline/updates';
 import { browserLibrary } from '@/core/project/library';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { loadLocale } from '@/i18n/locales';
 import { App } from './App';
-import { createRouter } from './router';
 
 async function chooseEngine() {
   const isTest = import.meta.env.MODE === 'e2e' && !location.search.includes('engine=real');

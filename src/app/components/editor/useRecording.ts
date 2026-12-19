@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { partNames } from '@/app/partNames';
-import { shownHelp } from '@/app/shownHelp';
+import { partNames } from '@/app/helpers/partNames';
+import { shownHelp } from '@/app/helpers/shownHelp';
 import { LEAD, MicrophoneError, type MicrophoneProblem, Recorder } from '@/core/audio/recorder';
 import { VOLUMES } from '@/core/audio/sound';
 import { encodeWav } from '@/core/audio/wav';

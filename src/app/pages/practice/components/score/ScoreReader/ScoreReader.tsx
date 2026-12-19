@@ -11,7 +11,7 @@ import { beatAt } from '@/core/score/bars';
 import type { Section } from '@/core/score/section';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
-import { SMALL_SCREEN, useMediaQuery } from '@/shared/useMediaQuery';
+import { SMALL_SCREEN, useMediaQuery } from '@/shared/hooks/useMediaQuery';
 
 interface ScoreReaderProps {
   /** The written place playback is at, in ticks. */

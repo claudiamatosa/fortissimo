@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import shared from '@/design-system/shared.module.css';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './ProblemSheet.module.css';
 
 interface ProblemSheetProps {

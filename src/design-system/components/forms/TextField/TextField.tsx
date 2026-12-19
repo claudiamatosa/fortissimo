@@ -1,6 +1,6 @@
 import { type ComponentProps, useId } from 'react';
 import shared from '@/design-system/shared.module.css';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './TextField.module.css';
 
 type TextFieldProps = Omit<ComponentProps<'input'>, 'id' | 'className' | 'type'> & {

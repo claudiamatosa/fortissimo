@@ -1,7 +1,7 @@
 import { useIntl } from 'react-intl';
 import type { Copy } from '@/core/project/types';
 import { useT } from '@/i18n/useT';
-import { daysAgo } from '@/shared/format';
+import { daysAgo } from '@/shared/text/format';
 
 /** Says whether a song is only in this browser, or when it was last saved to a computer. */
 export function useCopyText() {

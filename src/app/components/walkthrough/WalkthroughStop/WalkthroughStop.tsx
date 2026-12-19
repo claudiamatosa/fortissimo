@@ -12,7 +12,7 @@ import {
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { WalkthroughStep } from '@/design-system/components/feedback/WalkthroughStep/WalkthroughStep';
 import { useT } from '@/i18n/useT';
-import { SMALL_SCREEN, useMediaQuery } from '@/shared/useMediaQuery';
+import { SMALL_SCREEN, useMediaQuery } from '@/shared/hooks/useMediaQuery';
 
 /** For each stop: the name of its page, what the card says, and the part of the page it is about, by `data-walkthrough`. */
 const STOPS = {

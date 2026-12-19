@@ -3,7 +3,7 @@ import { SongDetails } from '@/app/components/details/SongDetails/SongDetails';
 import { AppShell } from '@/app/components/layout/AppShell/AppShell';
 import { BlankScore } from '@/app/components/progress/BlankScore/BlankScore';
 import { ReadyBar } from '@/app/components/progress/ReadyBar/ReadyBar';
-import { PATHS } from '@/app/paths';
+import { PATHS } from '@/app/routing/paths';
 import { useProjectStore } from '@/core/project/projectStore';
 
 /**

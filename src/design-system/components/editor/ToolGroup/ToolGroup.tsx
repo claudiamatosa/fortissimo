@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './ToolGroup.module.css';
 
 const COLUMNS = { 2: styles.columns2, 3: styles.columns3, 5: styles.columns5 };

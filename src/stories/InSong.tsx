@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Route, Routes } from 'react-router';
-import { ProjectProvider } from '@/app/ProjectProvider';
-import { RequireProject } from '@/app/RequireProject';
+import { ProjectProvider } from '@/app/providers/ProjectProvider/ProjectProvider';
+import { RequireProject } from '@/app/routing/RequireProject/RequireProject';
 import type { Engine } from '@/core/engine/types';
 import type { Library } from '@/core/project/library';
 import type { Project } from '@/core/project/types';

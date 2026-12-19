@@ -2,6 +2,9 @@ import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { useLocation, useNavigate } from 'react-router';
 import { AddMusicDialog } from '@/app/components/saving/AddMusicDialog/AddMusicDialog';
 import { LeaveDialog } from '@/app/components/saving/LeaveDialog/LeaveDialog';
+import { partNames } from '@/app/helpers/partNames';
+import { shownHelp } from '@/app/helpers/shownHelp';
+import { PATHS, songPath } from '@/app/routing/paths';
 import { arrangeAudio } from '@/core/audio/arrange';
 import { decodeSong } from '@/core/audio/decode';
 import { SAMPLE_RATE, type Stereo } from '@/core/audio/types';
@@ -35,7 +38,6 @@ import {
   undo,
 } from '@/core/project/history';
 import type { Idea } from '@/core/project/kept';
-
 import type { Library, SavedSong } from '@/core/project/library';
 import { hasRoom } from '@/core/project/limits';
 import { isShortEnough } from '@/core/project/longest';
@@ -67,11 +69,8 @@ import { makeScore } from '@/core/score/score';
 import { withViolin } from '@/core/score/violins';
 import type { SheetReader, SheetUpdate } from '@/core/sheet/types';
 import { useT } from '@/i18n/useT';
-import { download } from '@/shared/download';
-import { fileSlug, formatTime } from '@/shared/format';
-import { partNames } from './partNames';
-import { PATHS, songPath } from './paths';
-import { shownHelp } from './shownHelp';
+import { download } from '@/shared/dom/download';
+import { fileSlug, formatTime } from '@/shared/text/format';
 
 const DEFAULT_SETTINGS: PracticeSettings = { difficulty: 'Beginner', accompaniment: 'backing-metronome', position: 0 };
 

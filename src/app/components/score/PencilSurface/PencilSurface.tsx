@@ -19,7 +19,7 @@ import {
 import { isOf, openViolin } from '@/core/score/violins';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './PencilSurface.module.css';
 
 const COLOURS = { red: styles.red, blue: styles.blue };

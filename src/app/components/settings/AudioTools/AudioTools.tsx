@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { removeModels, storedModelBytes } from '@/core/engine/models';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { useT } from '@/i18n/useT';
-import { megabytes } from '@/shared/format';
+import { megabytes } from '@/shared/text/format';
 
 /** The downloaded models are the largest thing the app keeps, so they can be removed. Hidden when there are none. */
 export function AudioTools() {

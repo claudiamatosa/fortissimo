@@ -12,7 +12,7 @@ import { SwitchList } from '@/design-system/components/forms/SwitchList/SwitchLi
 import { SidePanel } from '@/design-system/components/navigation/SidePanel/SidePanel';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './AddPanel.module.css';
 
 /** Everything that can be written: what pressing the score does, then lengths and symbols for what is selected. */

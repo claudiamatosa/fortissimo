@@ -1,6 +1,6 @@
 import type { Ref } from 'react';
 import { Icon, type IconName } from '@/design-system/components/icons/Icon/Icon';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './EditorTool.module.css';
 
 type Face = { icon: IconName; text?: undefined } | { icon?: undefined; text: string };

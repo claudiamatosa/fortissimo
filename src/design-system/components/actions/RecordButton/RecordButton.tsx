@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes } from 'react';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './RecordButton.module.css';
 
 interface RecordButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className' | 'type'> {

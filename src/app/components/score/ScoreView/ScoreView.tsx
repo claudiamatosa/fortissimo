@@ -10,7 +10,7 @@ import type { Pencil } from '@/app/hooks/usePencil';
 import type { Violins } from '@/app/hooks/useViolins';
 import type { Section } from '@/core/score/section';
 import type { Violin } from '@/core/score/types';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import { anchorAt, anchorsOfBoth, isOnOther, measureAt, measureOf } from './geometry';
 import { highlight, keepInView } from './highlight';
 import styles from './ScoreView.module.css';

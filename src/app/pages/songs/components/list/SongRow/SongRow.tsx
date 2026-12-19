@@ -4,13 +4,13 @@ import { useReturnFocus } from '@/app/hooks/useReturnFocus';
 import { SongEditButtons } from '@/app/pages/songs/components/list/SongEditButtons/SongEditButtons';
 import { SongMenu } from '@/app/pages/songs/components/list/SongMenu/SongMenu';
 import { useSongText } from '@/app/pages/songs/useSongText';
-import { songPath } from '@/app/paths';
+import { songPath } from '@/app/routing/paths';
 import type { SavedSong } from '@/core/project/library';
 import { useProjectStore } from '@/core/project/projectStore';
 import { TextField } from '@/design-system/components/forms/TextField/TextField';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { useT } from '@/i18n/useT';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './SongRow.module.css';
 
 /** The keyboard goes to the name, with all of it selected, ready to replace. */

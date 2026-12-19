@@ -1,6 +1,6 @@
 import type { Ref } from 'react';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './SearchField.module.css';
 
 interface SearchFieldProps {

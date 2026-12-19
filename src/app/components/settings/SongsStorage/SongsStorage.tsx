@@ -1,6 +1,6 @@
 import { useSongs } from '@/app/hooks/useSongs';
 import { useT } from '@/i18n/useT';
-import { megabytes } from '@/shared/format';
+import { megabytes } from '@/shared/text/format';
 
 /** The space that the saved songs take in this browser. Nothing until there is a song. */
 export function SongsStorage() {

@@ -1,7 +1,7 @@
 import { useScoreFile } from '@/app/components/export/useScoreFile';
 import { DownloadRow } from '@/design-system/components/actions/DownloadRow/DownloadRow';
 import { useT } from '@/i18n/useT';
-import { download } from '@/shared/download';
+import { download } from '@/shared/dom/download';
 
 const MUSICXML_TYPE = 'application/vnd.recordare.musicxml+xml';
 

@@ -2,12 +2,12 @@ import { screen } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { scorePdf } from '@/app/components/export/scorePdf';
 import type { PencilMark } from '@/core/score/marks';
-import { download } from '@/shared/download';
+import { download } from '@/shared/dom/download';
 import { duetOpen, sampleOpen } from '@/test/projects';
 import { renderInApp } from '@/test/renderInApp';
 import { PrintDialog } from './PrintDialog';
 
-vi.mock('@/shared/download', () => ({ download: vi.fn() }));
+vi.mock('@/shared/dom/download', () => ({ download: vi.fn() }));
 vi.mock('@/app/components/export/scorePdf', () => ({ scorePdf: vi.fn() }));
 beforeEach(() => void vi.clearAllMocks());
 

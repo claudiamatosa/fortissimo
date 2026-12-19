@@ -9,7 +9,7 @@ import { FileButton } from '@/design-system/components/actions/FileButton/FileBu
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { Opener } from '@/design-system/components/navigation/Opener/Opener';
 import { useT } from '@/i18n/useT';
-import { SMALL_SCREEN, useMediaQuery } from '@/shared/useMediaQuery';
+import { SMALL_SCREEN, useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import styles from './MusicButtons.module.css';
 
 /**

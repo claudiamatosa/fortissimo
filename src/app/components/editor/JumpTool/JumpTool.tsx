@@ -3,7 +3,7 @@ import { JUMPS } from '@/app/components/editor/jumps';
 import type { MeasureSign } from '@/core/score/types';
 import { EditorTool } from '@/design-system/components/editor/EditorTool/EditorTool';
 import { useT } from '@/i18n/useT';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './JumpTool.module.css';
 
 const ENDINGS = ['', '-al-fine', '-al-coda'] as const;

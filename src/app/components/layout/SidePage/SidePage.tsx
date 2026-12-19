@@ -1,5 +1,5 @@
 import { type ReactNode, useId } from 'react';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './SidePage.module.css';
 
 /** The dark panel beside the sheet of music while a song is being added. */

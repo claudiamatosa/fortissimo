@@ -13,7 +13,7 @@ import type { Score } from '@/core/score/types';
 import type { SheetReader, SheetReading, SheetUpdate } from '@/core/sheet/types';
 import english from '@/i18n/en.json';
 import { I18nProvider } from '@/i18n/I18nProvider';
-import { download } from '@/shared/download';
+import { download } from '@/shared/dom/download';
 import { bytes, musicXml, note, odeToJoy } from '@/test/musicXml';
 import { sampleProject } from '@/test/projects';
 import { savedSong } from '@/test/songs';
@@ -25,7 +25,7 @@ vi.mock('@/core/project/practiceFile', () => ({
   openPracticeFile: vi.fn(),
   savePracticeFile: vi.fn(() => new Blob()),
 }));
-vi.mock('@/shared/download', () => ({ download: vi.fn() }));
+vi.mock('@/shared/dom/download', () => ({ download: vi.fn() }));
 
 const { melody, grid, backing: recorded } = sampleProject();
 const backing = recorded!;

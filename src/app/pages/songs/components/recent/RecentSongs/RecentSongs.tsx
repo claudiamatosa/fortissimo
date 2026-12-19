@@ -2,11 +2,11 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { ScoreExcerpt } from '@/app/components/score/ScoreExcerpt/ScoreExcerpt';
 import { useSongText } from '@/app/pages/songs/useSongText';
-import { songPath } from '@/app/paths';
+import { songPath } from '@/app/routing/paths';
 import type { SavedSong } from '@/core/project/library';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { useT } from '@/i18n/useT';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './RecentSongs.module.css';
 
 /** Where a sheet lies, by how many places it is to the right of the middle. */

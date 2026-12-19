@@ -1,7 +1,7 @@
 import type { Column, View } from '@/app/pages/songs/arrangeSongs';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { useT } from '@/i18n/useT';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './SortHeading.module.css';
 
 interface SortHeadingProps {

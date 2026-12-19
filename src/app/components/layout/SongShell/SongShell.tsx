@@ -11,7 +11,7 @@ import { useWindowTitle } from '@/app/hooks/useWindowTitle';
 import { useOpenProject } from '@/core/project/projectStore';
 import { WholeText } from '@/design-system/components/feedback/WholeText/WholeText';
 import { useT } from '@/i18n/useT';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './SongShell.module.css';
 
 interface SongShellProps {

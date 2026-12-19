@@ -1,5 +1,5 @@
 import { useT } from '@/i18n/useT';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './ViolinName.module.css';
 
 interface ViolinNameProps {

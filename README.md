@@ -56,7 +56,7 @@ Committing runs Biome on the staged files. If it stops a commit, `npm run format
 - `project` describes the open song and its undo history, saves songs in IndexedDB (`library.ts`), and reads and writes `.fortissimo` files.
 - `offline` is the service worker (`serviceWorker.ts`, built as `sw.js` with the names of every file of the build), what it keeps, and checking for updates.
 
-`src/design-system`, `src/i18n` and `src/shared` hold the design kit, text and small helpers.
+`src/design-system`, `src/i18n` and `src/shared` hold the design kit, text and small helpers. In `src/app`, routing, providers and interface helpers have folders of their own, and `src/shared` is divided into `dom`, `hooks` and `text`.
 
 Components are grouped by what they are for, such as `actions`, `playback` or `score`, in three places: `src/design-system/components` for general ones, `src/app/components` for those used on several pages, and `pages/<page>/components` for those used on one page. Storybook uses the same groups. Each component has a separate folder with styles, tests and a story. `src/stories` has what stories need to run inside an open song, and a test that renders all of them. `npm run lint` enforces one component per file. Imports from other folders start with `@/`.
 

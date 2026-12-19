@@ -9,7 +9,7 @@ import { fingerings } from '@/core/score/strings';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { SidePanel } from '@/design-system/components/navigation/SidePanel/SidePanel';
 import { useT } from '@/i18n/useT';
-import { useMediaQuery } from '@/shared/useMediaQuery';
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import styles from './PlayingHelp.module.css';
 
 /** From a tablet on its side upwards. */

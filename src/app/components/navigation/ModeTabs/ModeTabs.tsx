@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router';
-import { MODES } from '@/app/modes';
-import { songPath } from '@/app/paths';
+import { MODES } from '@/app/routing/modes';
+import { songPath } from '@/app/routing/paths';
 import { useT } from '@/i18n/useT';
 import styles from './ModeTabs.module.css';
 

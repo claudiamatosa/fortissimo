@@ -1,4 +1,4 @@
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './Icon.module.css';
 
 const files = import.meta.glob<string>('./svg/*.svg', { query: '?raw', import: 'default', eager: true });

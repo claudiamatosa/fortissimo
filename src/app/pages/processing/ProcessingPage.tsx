@@ -7,13 +7,13 @@ import { BlankScore } from '@/app/components/progress/BlankScore/BlankScore';
 import { ReadyBar } from '@/app/components/progress/ReadyBar/ReadyBar';
 import { StepsPanel } from '@/app/components/progress/StepsPanel/StepsPanel';
 import { ActivityLog } from '@/app/pages/processing/components/progress/ActivityLog/ActivityLog';
-import { PATHS } from '@/app/paths';
+import { PATHS } from '@/app/routing/paths';
 import { useProjectStore } from '@/core/project/projectStore';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { useT } from '@/i18n/useT';
-import { cx } from '@/shared/cx';
-import { formatTime } from '@/shared/format';
-import { SMALL_SCREEN, useMediaQuery } from '@/shared/useMediaQuery';
+import { SMALL_SCREEN, useMediaQuery } from '@/shared/hooks/useMediaQuery';
+import { cx } from '@/shared/text/cx';
+import { formatTime } from '@/shared/text/format';
 import { overallProgress } from './overallProgress';
 import styles from './ProcessingPage.module.css';
 

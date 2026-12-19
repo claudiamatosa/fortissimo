@@ -1,6 +1,6 @@
 import type { KeyboardEventHandler, ReactNode } from 'react';
 import { OriginalLink } from '@/app/components/score/OriginalLink/OriginalLink';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './ScoreSheet.module.css';
 
 interface ScoreSheetProps {

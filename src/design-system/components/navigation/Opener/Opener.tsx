@@ -1,6 +1,6 @@
 import { type ReactNode, type Ref, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { cx } from '@/shared/cx';
-import { SMALL_SCREEN } from '@/shared/useMediaQuery';
+import { SMALL_SCREEN } from '@/shared/hooks/useMediaQuery';
+import { cx } from '@/shared/text/cx';
 import styles from './Opener.module.css';
 
 interface OpenerProps {

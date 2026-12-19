@@ -1,5 +1,5 @@
 import type { IconName } from '@/design-system/components/icons/Icon/Icon';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './Button.module.css';
 
 export interface ButtonLook {

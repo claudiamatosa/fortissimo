@@ -1,6 +1,6 @@
 import { EditorTool } from '@/design-system/components/editor/EditorTool/EditorTool';
 import type { IconName } from '@/design-system/components/icons/Icon/Icon';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './EditorStepper.module.css';
 
 interface Step {

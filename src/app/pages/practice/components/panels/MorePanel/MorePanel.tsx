@@ -6,7 +6,7 @@ import { ViolinChoice } from '@/app/components/score/ViolinChoice/ViolinChoice';
 import type { Movements } from '@/app/hooks/useMovements';
 import { useShownViolins } from '@/app/hooks/useShownViolins';
 import { MoreRow } from '@/app/pages/practice/components/panels/MoreRow/MoreRow';
-import { songPath } from '@/app/paths';
+import { songPath } from '@/app/routing/paths';
 import { isLink } from '@/core/project/link';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { DIFFICULTIES } from '@/core/score/score';

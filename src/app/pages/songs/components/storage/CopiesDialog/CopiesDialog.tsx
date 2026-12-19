@@ -8,7 +8,7 @@ import { Dialog } from '@/design-system/components/feedback/Dialog/Dialog';
 import { ProgressBar } from '@/design-system/components/feedback/ProgressBar/ProgressBar';
 import { TickList } from '@/design-system/components/forms/TickList/TickList';
 import { useT } from '@/i18n/useT';
-import { megabytes } from '@/shared/format';
+import { megabytes } from '@/shared/text/format';
 import styles from './CopiesDialog.module.css';
 
 interface CopiesDialogProps {

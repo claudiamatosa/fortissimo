@@ -1,7 +1,7 @@
 import { type ReactNode, useId } from 'react';
 import { type ButtonLook, buttonClass } from '@/design-system/components/actions/Button/buttonLook';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
-import { typesToOffer } from '@/shared/fileChooser';
+import { typesToOffer } from '@/shared/dom/fileChooser';
 import styles from './FileButton.module.css';
 
 type FileButtonProps = ButtonLook & {

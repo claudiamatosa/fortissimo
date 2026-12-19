@@ -6,7 +6,7 @@ import { ShortcutsBar } from '@/app/components/navigation/ShortcutsBar/Shortcuts
 import { useShortcuts } from '@/app/hooks/useShortcuts';
 import { useSongs } from '@/app/hooks/useSongs';
 import { useWindowTitle } from '@/app/hooks/useWindowTitle';
-import { PATHS } from '@/app/paths';
+import { PATHS } from '@/app/routing/paths';
 import { ACCEPTED_FILES } from '@/core/project/practiceFile';
 import { useProjectStore } from '@/core/project/projectStore';
 import { Button } from '@/design-system/components/actions/Button/Button';
@@ -18,7 +18,7 @@ import { SearchField } from '@/design-system/components/forms/SearchField/Search
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
-import { SMALL_SCREEN, useMediaQuery } from '@/shared/useMediaQuery';
+import { SMALL_SCREEN, useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import { ALL, arrangeSongs, type View } from './arrangeSongs';
 import { SongFilters } from './components/list/SongFilters/SongFilters';
 import { SongTable } from './components/list/SongTable/SongTable';

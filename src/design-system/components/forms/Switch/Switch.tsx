@@ -1,4 +1,4 @@
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './Switch.module.css';
 
 interface SwitchProps {

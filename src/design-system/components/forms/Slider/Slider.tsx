@@ -1,4 +1,4 @@
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './Slider.module.css';
 
 interface SliderProps {

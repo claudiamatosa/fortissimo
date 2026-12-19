@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './WholeText.module.css';
 
 /** Whether there is more of the words than the room shows. */

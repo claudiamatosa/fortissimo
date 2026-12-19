@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useMediaQuery } from '@/shared/useMediaQuery';
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 
 export interface PanelState {
   open: boolean;

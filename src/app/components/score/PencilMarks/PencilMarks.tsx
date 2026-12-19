@@ -1,5 +1,5 @@
 import { type DrawnMark, type PencilMark, pathOf } from '@/core/score/marks';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './PencilMarks.module.css';
 
 const COLOURS = { red: styles.red, blue: styles.blue };

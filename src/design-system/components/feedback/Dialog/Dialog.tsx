@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useId, useRef } from 'react';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import shared from '@/design-system/shared.module.css';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './Dialog.module.css';
 
 interface DialogProps {

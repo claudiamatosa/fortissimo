@@ -1,6 +1,6 @@
 import { type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import { type Box, placeCard, ringAround } from './place';
 import styles from './WalkthroughStep.module.css';
 

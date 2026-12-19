@@ -4,8 +4,8 @@ import { isAcceptedFile } from '@/core/project/sources';
 import { FileButton } from '@/design-system/components/actions/FileButton/FileButton';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { useT } from '@/i18n/useT';
-import { opensCamera } from '@/shared/camera';
-import { cx } from '@/shared/cx';
+import { opensCamera } from '@/shared/dom/camera';
+import { cx } from '@/shared/text/cx';
 import styles from './DropZone.module.css';
 
 export type DropZoneState = 'default' | 'drag-over' | 'wrong-file';

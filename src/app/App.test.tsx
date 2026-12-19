@@ -1,12 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { createRouter } from '@/app/routing/router';
 import type { Engine } from '@/core/engine/types';
 import type { Library } from '@/core/project/library';
 import english from '@/i18n/en.json';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { App } from './App';
 import { ImportPage } from './pages/import/ImportPage';
-import { createRouter } from './router';
 
 vi.mock('./pages/import/ImportPage', () => ({ ImportPage: vi.fn(() => 'Import page') }));
 const engine: Engine = { speed: async () => 'fast', analyse: () => new Promise(() => {}) };

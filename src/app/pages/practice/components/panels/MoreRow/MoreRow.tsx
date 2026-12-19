@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './MoreRow.module.css';
 
 interface MoreRowProps {

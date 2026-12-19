@@ -14,7 +14,7 @@ import { Button } from '@/design-system/components/actions/Button/Button';
 import { FileButton } from '@/design-system/components/actions/FileButton/FileButton';
 import { Dialog } from '@/design-system/components/feedback/Dialog/Dialog';
 import { useT } from '@/i18n/useT';
-import { SMALL_SCREEN, useMediaQuery } from '@/shared/useMediaQuery';
+import { SMALL_SCREEN, useMediaQuery } from '@/shared/hooks/useMediaQuery';
 
 const ACCEPTED_FILES = `${MUSIC_FILES},${SAVED_FILES}`;
 /** Where opening a saved song is a way on. */

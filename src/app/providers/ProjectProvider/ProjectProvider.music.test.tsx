@@ -10,12 +10,12 @@ import type { Project } from '@/core/project/types';
 import type { SheetReader } from '@/core/sheet/types';
 import english from '@/i18n/en.json';
 import { I18nProvider } from '@/i18n/I18nProvider';
-import { download } from '@/shared/download';
+import { download } from '@/shared/dom/download';
 import { sampleProject } from '@/test/projects';
 import { savedSong } from '@/test/songs';
 import { ProjectProvider } from './ProjectProvider';
 
-vi.mock('@/shared/download', () => ({ download: vi.fn() }));
+vi.mock('@/shared/dom/download', () => ({ download: vi.fn() }));
 
 /** A library in memory. */
 function fakeLibrary(...songs: Project[]) {

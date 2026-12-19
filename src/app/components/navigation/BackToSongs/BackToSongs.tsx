@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { PATHS } from '@/app/paths';
+import { PATHS } from '@/app/routing/paths';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { useT } from '@/i18n/useT';
 import styles from './BackToSongs.module.css';

@@ -2,8 +2,8 @@ import { type AudioExport, audioExport } from '@/app/components/export/audioExpo
 import { useOpenProject } from '@/core/project/projectStore';
 import { DownloadRow } from '@/design-system/components/actions/DownloadRow/DownloadRow';
 import { useT } from '@/i18n/useT';
-import { download } from '@/shared/download';
-import { fileSlug } from '@/shared/format';
+import { download } from '@/shared/dom/download';
+import { fileSlug } from '@/shared/text/format';
 
 const TRACKS: AudioExport[] = ['backing', 'backing-metronome', 'metronome'];
 

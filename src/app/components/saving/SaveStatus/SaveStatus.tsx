@@ -3,7 +3,7 @@ import { isExample } from '@/core/project/example';
 import { isBlank } from '@/core/project/newSong';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { useT } from '@/i18n/useT';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './SaveStatus.module.css';
 
 /**

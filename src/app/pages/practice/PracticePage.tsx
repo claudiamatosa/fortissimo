@@ -16,7 +16,7 @@ import { accompanimentFor, hasMetronome, recordingIn } from '@/core/project/acco
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { useT } from '@/i18n/useT';
-import { SMALL_SCREEN, useMediaQuery } from '@/shared/useMediaQuery';
+import { SMALL_SCREEN, useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import { FullScreenScore } from './components/layout/FullScreenScore/FullScreenScore';
 import { MorePanel } from './components/panels/MorePanel/MorePanel';
 import { PlayingHelp } from './components/panels/PlayingHelp/PlayingHelp';

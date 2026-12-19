@@ -1,10 +1,10 @@
-import { partNames } from '@/app/partNames';
+import { partNames } from '@/app/helpers/partNames';
 import { useOpenProject } from '@/core/project/projectStore';
 import { type Help, toMusicXml } from '@/core/score/musicxml';
 import type { Violin } from '@/core/score/types';
 import { withViolin } from '@/core/score/violins';
 import { useT } from '@/i18n/useT';
-import { fileSlug } from '@/shared/format';
+import { fileSlug } from '@/shared/text/format';
 
 /** Writes the open score for a file, with or without help for playing it. */
 export function useScoreFile() {

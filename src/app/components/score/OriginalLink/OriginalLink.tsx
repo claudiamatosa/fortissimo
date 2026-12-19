@@ -1,7 +1,7 @@
 import { isLink } from '@/core/project/link';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { useT } from '@/i18n/useT';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './OriginalLink.module.css';
 
 /**

@@ -2,7 +2,7 @@ import type { Pencil } from '@/app/hooks/usePencil';
 import { useReturnFocus } from '@/app/hooks/useReturnFocus';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { useT } from '@/i18n/useT';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './PencilTools.module.css';
 
 const COLOURS = [

@@ -1,4 +1,4 @@
-import { songPath } from '@/app/paths';
+import { songPath } from '@/app/routing/paths';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { ButtonLink } from '@/design-system/components/actions/ButtonLink/ButtonLink';

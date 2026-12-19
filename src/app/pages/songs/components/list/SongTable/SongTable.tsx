@@ -4,7 +4,7 @@ import { SortHeading } from '@/app/pages/songs/components/list/SortHeading/SortH
 import type { SavedSong } from '@/core/project/library';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './SongTable.module.css';
 
 const COLUMNS: { column: Column; className?: string }[] = [

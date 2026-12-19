@@ -1,4 +1,4 @@
-import { PATHS } from '@/app/paths';
+import { PATHS } from '@/app/routing/paths';
 import { isCopied } from '@/core/project/copy';
 import { useProjectStore } from '@/core/project/projectStore';
 import { Button } from '@/design-system/components/actions/Button/Button';

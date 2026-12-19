@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import shared from '@/design-system/shared.module.css';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './Choice.module.css';
 
 const LAYOUTS = { segments: styles.segments, list: styles.list, menu: styles.menu };

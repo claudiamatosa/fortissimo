@@ -1,9 +1,9 @@
-import { USUAL_FINGERS } from '@/app/shownHelp';
+import { USUAL_FINGERS } from '@/app/helpers/shownHelp';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';
 import { SwitchList } from '@/design-system/components/forms/SwitchList/SwitchList';
 import { useT } from '@/i18n/useT';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './ShowSwitches.module.css';
 
 interface ShowSwitchesProps {

@@ -1,8 +1,8 @@
 import { type Ref, useState } from 'react';
 import { useCopyText } from '@/app/hooks/useCopyText';
-import { MODES } from '@/app/modes';
 import { DeleteSongDialog } from '@/app/pages/songs/components/list/DeleteSongDialog/DeleteSongDialog';
-import { songPath } from '@/app/paths';
+import { MODES } from '@/app/routing/modes';
+import { songPath } from '@/app/routing/paths';
 import type { SavedSong } from '@/core/project/library';
 import { isLink } from '@/core/project/link';
 import { useProjectStore } from '@/core/project/projectStore';
@@ -10,7 +10,7 @@ import { ButtonLink } from '@/design-system/components/actions/ButtonLink/Button
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { Opener } from '@/design-system/components/navigation/Opener/Opener';
 import { useT } from '@/i18n/useT';
-import { megabytes } from '@/shared/format';
+import { megabytes } from '@/shared/text/format';
 import styles from './SongMenu.module.css';
 
 interface SongMenuProps {

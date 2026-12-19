@@ -1,7 +1,7 @@
 import logo from '@/app/components/navigation/Logo/logo.svg?raw';
 import { useWalkthrough } from '@/app/hooks/useWalkthrough';
 import { PeekingSheets } from '@/app/pages/songs/components/welcome/PeekingSheets/PeekingSheets';
-import { PATHS } from '@/app/paths';
+import { PATHS } from '@/app/routing/paths';
 import { ACCEPTED_FILES } from '@/core/project/practiceFile';
 import { useProjectStore } from '@/core/project/projectStore';
 import { Button } from '@/design-system/components/actions/Button/Button';
@@ -9,7 +9,7 @@ import { ButtonLink } from '@/design-system/components/actions/ButtonLink/Button
 import { FileButton } from '@/design-system/components/actions/FileButton/FileButton';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './Welcome.module.css';
 
 /** The first visit, and whenever there are no songs. On computers and tablets, "Open saved music" is a third button

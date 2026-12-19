@@ -38,6 +38,7 @@ When you do this:
 
 - Pages go in `src/app/pages`, logic in `src/core`, and reusable interface parts in `src/design-system`. `src/core` never imports from `src/app`.
 - A component used by one page goes in `pages/<page>/components`. `src/app/components` and `src/app/hooks` are only for what several pages share.
+- Only the entry points (`App`, `Root` and `main`) sit loose in `src/app`. Routing goes in `src/app/routing`, providers in `src/app/providers` and helpers for the interface in `src/app/helpers`. `src/shared` is divided the same way, into `dom`, `hooks` and `text`. `src/test/structure.test.ts` checks this.
 - Every `components` folder is divided by purpose, such as `actions`, `playback` or `score`. Use an existing category if one fits. Story titles follow the same path, as in `App/Playback/Transport`.
 - Every component has a story, and `src/stories/stories.test.tsx` renders them all. Use `InSong` and `WithEditor` for components that need an open song or the editor.
 - A component that knows nothing about songs or scores belongs in `src/design-system`, with a story and a matching Figma component. It takes its text as props.

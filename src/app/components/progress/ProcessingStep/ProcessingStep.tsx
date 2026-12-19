@@ -1,7 +1,7 @@
 import type { Step } from '@/core/engine/types';
 import { useT } from '@/i18n/useT';
-import { cx } from '@/shared/cx';
-import { formatTime } from '@/shared/format';
+import { cx } from '@/shared/text/cx';
+import { formatTime } from '@/shared/text/format';
 import styles from './ProcessingStep.module.css';
 
 const TOOLS_MB = 264;

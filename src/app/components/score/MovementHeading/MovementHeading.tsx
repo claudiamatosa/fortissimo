@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { cx } from '@/shared/cx';
+import { cx } from '@/shared/text/cx';
 import styles from './MovementHeading.module.css';
 
 interface MovementHeadingProps {

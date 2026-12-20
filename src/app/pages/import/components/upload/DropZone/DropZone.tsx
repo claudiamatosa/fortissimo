@@ -60,7 +60,7 @@ export function DropZone({ onFiles, accept, onSaved, initialState = 'default' }:
         event.preventDefault();
         const files = [...event.dataTransfer.files];
         const item = event.dataTransfer.items?.[0];
-        // Asked for now: once the drop is over, the browser no longer says where a file came from.
+        // Asked for now: once the drop is over, where a file came from can no longer be found out.
         choose(files, files.length === 1 && item ? linkOf(item) : undefined);
       }}
     >

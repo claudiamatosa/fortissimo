@@ -168,9 +168,11 @@ export interface ProjectStore {
   skipCopy: () => void;
   /**
    * Saves the open song as a .fortissimo file: over the file it is linked to, through the share sheet of a phone or
-   * tablet, or as a download, whichever the browser can do. Nothing happens while an earlier save is still going.
+   * tablet, or as a download, whichever the browser can do. Nothing happens while an earlier save is still going. True once a file was saved.
    */
-  saveFile: () => Promise<void>;
+  saveFile: () => Promise<boolean>;
+  /** When a file of the open song was last saved in this visit, for announcing it. */
+  fileSavedAt?: number;
   /** A file is being saved, or the last one couldn't be written. */
   fileSaving?: 'saving' | 'failed';
   /** Closes the notice about a file that couldn't be written. */

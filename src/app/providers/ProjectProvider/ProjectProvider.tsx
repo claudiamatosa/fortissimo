@@ -105,7 +105,14 @@ export function ProjectProvider({
   const [hardToRead, setHardToRead] = useState<{ fileName: string; song: Project }>();
   const [project, setProject] = useState<Project>();
   const [opened, setOpened] = useState<{ id: string; linked: boolean }>();
-  const [fileSaving, setFileSaving] = useState<'saving' | 'failed'>();
+  const [fileSaving, setFileSaving] = useState<{ id: string; state: 'saving' | 'failed' }>();
+  const [fileSavedAt, setFileSavedAt] = useState<number>();
+  // Counts what makes a file out of date, to tell whether any of it happened while one was being saved.
+  const changes = useRef(0);
+  const behind = <T extends Pick<Project, 'copy'>>(song: T) => {
+    changes.current += 1;
+    return outdated(song);
+  };
   // Known at once, where the state is only known after the next drawing.
   const savingFile = useRef(false);
   // Sheet music in MusicXML, read and waiting for its details.
@@ -458,7 +465,7 @@ export function ProjectProvider({
       if (after === before) return p;
       const isDuet = Boolean(before.present?.second ?? after.present?.second);
       const violin = follow && isDuet ? changedViolin(before, after) : undefined;
-      return outdated(
+      return behind(
         withOwnTakes(
           withOwnTime({
             ...p,
@@ -494,9 +501,10 @@ export function ProjectProvider({
   };
 
   const saveFile = async () => {
-    if (!project || isBlank(project) || isExample(project) || savingFile.current) return;
+    if (!project || isBlank(project) || isExample(project) || savingFile.current) return false;
     savingFile.current = true;
-    setFileSaving('saving');
+    setFileSaving({ id: project.id, state: 'saving' });
+    const before = changes.current;
     const result = await saveToFile({
       name: `${fileSlug(project.title)}${FILE_ENDING}`,
       description: t('file.kind'),
@@ -504,11 +512,20 @@ export function ProjectProvider({
       link: linkedFile(project),
     });
     savingFile.current = false;
-    setFileSaving(result.state === 'failed' ? 'failed' : undefined);
+    setFileSaving(result.state === 'failed' ? { id: project.id, state: 'failed' } : undefined);
     const isSame = (song?: Project): song is Project => song?.id === project.id;
-    if (result.state === 'saved') setProject((p) => (isSame(p) ? withCopy(p, result.link) : p));
+    if (result.state === 'saved') {
+      setFileSavedAt(Date.now());
+      // What changed while the file was being made isn't in it.
+      setProject((p) => {
+        if (!isSame(p)) return p;
+        const copied = withCopy(p, result.link);
+        return changes.current === before ? copied : outdated(copied);
+      });
+    }
     // The same file would most likely fail again, so the next save asks where to put it.
     if (result.state === 'failed') setProject((p) => (isSame(p) ? unlinked(p) : p));
+    return result.state === 'saved';
   };
 
   const store: ProjectStore = {
@@ -556,7 +573,7 @@ export function ProjectProvider({
     openSong,
     readSongs,
     editSong: async (id, { title, composer, link }) => {
-      if (project?.id === id) setProject(outdated({ ...project, title, composer, link }));
+      if (project?.id === id) setProject(behind({ ...project, title, composer, link }));
       await library.edit(id, { title, composer, link }).catch(console.error);
       await readSongs();
     },
@@ -614,14 +631,15 @@ export function ProjectProvider({
       setProject((p) => (p && page && p.id === id ? withIdeaTake(p, page, change, take, sound) : p));
       if (sound) void shrinkVoice(take.id, sound);
     },
-    deleteVoice: (id) => setProject((p) => p && outdated(withoutVoice(p, id))),
+    deleteVoice: (id) => setProject((p) => p && behind(withoutVoice(p, id))),
     changeMarks: (marks, sameStep) => changeHistory((history) => recordMarks(history, marks, sameStep)),
     undo: () => changeHistory(undo, true),
     redo: () => changeHistory(redo, true),
     resetScore: () => changeHistory(reset),
     skipCopy: () => setProject((p) => p && { ...p, reminded: true }),
     saveFile,
-    fileSaving,
+    fileSaving: fileSaving?.id === project?.id ? fileSaving?.state : undefined,
+    fileSavedAt,
     dismissFileProblem: () => setFileSaving(undefined),
     saveCopy,
     saveMusic: async (ids, onPiece, signal) => {
@@ -687,7 +705,8 @@ export function ProjectProvider({
         <LeaveDialog
           onStay={() => leaving.answer(false)}
           onLeave={() => leaving.answer(true)}
-          onSave={() => void saveFile().then(() => leaving.answer(true))}
+          // A save that was given up or failed keeps the question open: leaving would lose the changes.
+          onSave={() => void saveFile().then((saved) => saved && leaving.answer(true))}
         />
       )}
     </ProjectContext>

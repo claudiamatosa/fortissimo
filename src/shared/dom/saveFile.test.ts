@@ -69,6 +69,15 @@ test('asks for permission before the file is built, and a refusal is cancelled',
   expect(written).toEqual([]);
 });
 
+test('a permission question that is closed without an answer is cancelled too', async () => {
+  withPicker(async () => fakeFile().link);
+  const { link, written } = fakeFile({ permission: 'prompt' });
+  const making = build();
+  expect(await saveFile(options({ link, content: making }))).toEqual({ state: 'cancelled' });
+  expect(making).not.toHaveBeenCalled();
+  expect(written).toEqual([]);
+});
+
 test('opens the save dialog again when the linked file is gone', async () => {
   const fresh = fakeFile();
   const picker = withPicker(async () => fresh.link);

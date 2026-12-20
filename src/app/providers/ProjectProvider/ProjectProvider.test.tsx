@@ -437,7 +437,7 @@ test('saves a file once when it is asked for again before it is done', async () 
   vi.stubGlobal('showSaveFilePicker', picker);
   const { store } = setUp(fakeLibrary(sampleProject()));
   await act(() => store().openSong('winter'));
-  let saves: Promise<void>[] = [];
+  let saves: Promise<boolean>[] = [];
   await act(async () => {
     saves = [store().saveFile(), store().saveFile()];
   });
@@ -894,6 +894,72 @@ test('saves a copy before leaving a song that can’t be kept here', async () =>
   await answer('Save file');
   expect(path()).toBe('/processing');
   expect(store().open!.project.copy).toEqual({ at: expect.any(Number) });
+});
+
+test('stays in a song that can’t be kept here when saving its file is given up', async () => {
+  vi.stubGlobal('showSaveFilePicker', async () => {
+    throw new DOMException('closed', 'AbortError');
+  });
+  const library = fakeLibrary(sampleProject({ id: 'a' }));
+  library.save.mockRejectedValue(new DOMException('', 'QuotaExceededError'));
+  const { store, begin, path } = setUp(library);
+  await act(() => store().openSong('a'));
+  await changeScore(store);
+  const before = path();
+  await begin();
+  await answer('Save file');
+  expect(path()).toBe(before);
+  expect(store().open!.project.id).toBe('a');
+  expect(page.getByRole('button', { name: 'Stay' })).toBeInTheDocument();
+});
+
+test('knows that a change made while the file was being saved isn’t in it', async () => {
+  const { link } = fakeFile();
+  let choose = (_: FileSystemFileHandle) => {};
+  vi.stubGlobal(
+    'showSaveFilePicker',
+    () =>
+      new Promise<FileSystemFileHandle>((resolve) => {
+        choose = resolve;
+      }),
+  );
+  const { store } = setUp(fakeLibrary(sampleProject()));
+  await act(() => store().openSong('winter'));
+  let saving = Promise.resolve(false);
+  await act(async () => {
+    saving = store().saveFile();
+  });
+  await changeScore(store);
+  await act(async () => {
+    choose(link);
+    await saving;
+  });
+  expect(store().open!.project.copy).toEqual({ at: expect.any(Number), file: link, changed: true });
+});
+
+test('says that a file couldn’t be written only over the song it belongs to', async () => {
+  vi.mocked(openPracticeFile).mockResolvedValue(sampleProject());
+  const { store } = setUp(fakeLibrary(sampleProject({ id: 'other' })));
+  await act(() => store().openFile(new File([], 'a.fortissimo'), fakeFile({ full: true }).link));
+  await act(async () => store().saveFile());
+  expect(store().fileSaving).toBe('failed');
+  await act(() => store().openSong('other'));
+  expect(store().fileSaving).toBeUndefined();
+});
+
+test('says when a file has been saved, for the status to announce', async () => {
+  const { store } = setUp(fakeLibrary(sampleProject()));
+  await act(() => store().openSong('winter'));
+  expect(store().fileSavedAt).toBeUndefined();
+  await act(async () => store().saveFile());
+  expect(store().fileSavedAt).toEqual(expect.any(Number));
+});
+
+test('has nothing to save for an empty page', async () => {
+  const { store } = setUp();
+  await act(() => store().startSong());
+  await act(async () => store().saveFile());
+  expect(download).not.toHaveBeenCalled();
 });
 
 test('opens the example of a walkthrough without reading or keeping it, even after a change', async () => {

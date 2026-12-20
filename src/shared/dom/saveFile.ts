@@ -16,7 +16,7 @@ interface SaveOptions {
   content: () => Promise<Blob>;
   /** The file to write over, from an earlier save or from opening it. */
   link?: FileSystemFileHandle;
-  /** What the save dialog calls this kind of file. */
+  /** The name of this kind of file, shown in the save dialog. */
   description: string;
 }
 
@@ -77,7 +77,9 @@ async function writable(options: SaveOptions): Promise<FileSystemFileHandle | un
   const pick = picker();
   const { link } = options;
   if (!link) return pick && chosen(pick, options);
-  if ((await (link as Asking).requestPermission?.({ mode: 'readwrite' })) === 'denied') return undefined;
+  // Anything but a yes: refused, or the question was closed without an answer.
+  const ask = (link as Asking).requestPermission;
+  if (ask && (await ask.call(link, { mode: 'readwrite' })) !== 'granted') return undefined;
   try {
     await link.getFile();
     return link;

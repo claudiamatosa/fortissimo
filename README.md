@@ -68,8 +68,8 @@ A song is kept in the browser and saved there after every change. A `.fortissimo
 
 "Save file" uses the first of three ways that is available (`src/shared/dom/saveFile.ts`):
 
-1. Chrome and Edge on a computer write over the file the song came from, or ask once where to save it. The link to that file is kept with the song in IndexedDB, never in a file.
-2. Phones and tablets with a share sheet that accepts the file open it.
+1. In Chrome and Edge on a computer, the file the song came from is written over. A song with no file gets a save dialog once. The link to the file is kept with the song in IndexedDB, never in a file.
+2. On phones and tablets where the share sheet accepts the file, the share sheet opens.
 3. Everything else gets a download.
 
 End-to-end tests run as a browser that can only download. A test that needs one of the other two sets `fileAccess` to `files` or `share` (`e2e/test.ts`).

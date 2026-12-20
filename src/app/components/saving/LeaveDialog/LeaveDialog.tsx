@@ -5,7 +5,7 @@ import { useT } from '@/i18n/useT';
 interface LeaveDialogProps {
   onStay: () => void;
   onLeave: () => void;
-  /** Saves a copy, then leaves. */
+  /** Saves a file, then leaves if that worked. */
   onSave: () => void;
 }
 

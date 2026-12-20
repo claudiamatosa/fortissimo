@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { sampleOpen } from '@/test/projects';
 import { renderInApp } from '@/test/renderInApp';
@@ -12,9 +12,8 @@ const inFile = () => screen.getByTestId('file-status');
 test.each([
   ['saved', 'Saved in this browser'],
   ['saving', 'Saving…'],
-  // The longer words are for wide screens and the shorter for phones: the styles show one of them.
-  ['no-space', 'Not saved in this browserNot saved'],
-  ['blocked', 'Not saved in this browserNot saved'],
+  ['no-space', 'Not saved in this browser'],
+  ['blocked', 'Not saved in this browser'],
 ] as const)('says "%s" in the browser in words, beside the button that saves the file', async (saving, text) => {
   const { user, store } = renderInApp(<SaveStatus />, { open: sampleOpen(), saving });
   expect(inBrowser()).toHaveTextContent(text);
@@ -50,4 +49,25 @@ test('says nothing about the example of a walkthrough, which is kept nowhere', (
   renderInApp(<SaveStatus />, { open: sampleOpen({ id: 'example' }) });
   expect(screen.queryByTestId('save-status')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Save file' })).not.toBeInTheDocument();
+});
+
+test('has shorter words about the browser for phones, which the styles show in place of the longer ones', () => {
+  renderInApp(<SaveStatus />, { open: sampleOpen(), saving: 'blocked' });
+  expect(inBrowser().children[0]).toHaveTextContent(/^Not saved in this browser$/);
+  expect(inBrowser().children[1]).toHaveTextContent(/^Not saved$/);
+});
+
+test('announces a file that has just been saved, and nothing else', () => {
+  vi.useFakeTimers({ now: 10_000 });
+  renderInApp(<SaveStatus />, { open: sampleOpen(), fileSavedAt: 9_000 });
+  expect(screen.getByTestId('file-announcement')).toHaveTextContent('File saved');
+  // Emptied, so that the next save is announced again.
+  act(() => void vi.advanceTimersByTime(5000));
+  expect(screen.getByTestId('file-announcement')).toBeEmptyDOMElement();
+});
+
+test('doesn’t announce an earlier save again when the page of the song changes', () => {
+  vi.useFakeTimers({ now: 100_000 });
+  renderInApp(<SaveStatus />, { open: sampleOpen(), fileSavedAt: 9_000 });
+  expect(screen.getByTestId('file-announcement')).toBeEmptyDOMElement();
 });

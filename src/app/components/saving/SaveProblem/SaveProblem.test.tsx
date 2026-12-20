@@ -33,7 +33,9 @@ test('says when a file couldn’t be written, and offers to save again or leave 
   const { user, store } = renderInApp(<SaveProblem />, { fileSaving: 'failed' });
   const alert = screen.getByRole('alert');
   expect(alert).toHaveTextContent('I couldn’t save the file');
-  expect(alert).toHaveTextContent('Your changes are still safe in this browser.');
+  expect(alert).toHaveTextContent(
+    'Your changes are still safe in this browser. When you save again, you can choose where to put the file',
+  );
   await user.click(screen.getByRole('button', { name: 'Save file' }));
   expect(store.saveFile).toHaveBeenCalledOnce();
   await user.click(screen.getByRole('button', { name: 'Not now' }));

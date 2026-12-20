@@ -171,3 +171,18 @@ test('says on a phone that a song opened from a file stays in the browser, where
   await expect(added(page)).toContainText('The file stays as it was until you save a new one.');
   await expect(inFile(page)).toHaveText('File saved today');
 });
+
+test('downloads the file once while the keys for saving are held down', async ({ page }) => {
+  await reachPractice(page);
+  const downloads: string[] = [];
+  page.on('download', (file) => downloads.push(file.suggestedFilename()));
+  await page.keyboard.down('ControlOrMeta');
+  // A key that is already down comes again as a repeat, as it does while it is held.
+  for (let times = 0; times < 4; times++) await page.keyboard.down('s');
+  await page.keyboard.up('s');
+  await page.keyboard.up('ControlOrMeta');
+  await expect(inFile(page)).toHaveText('File saved today');
+  await expect.poll(() => downloads).toEqual(['northbound.fortissimo']);
+  await page.waitForTimeout(500);
+  expect(downloads).toHaveLength(1);
+});

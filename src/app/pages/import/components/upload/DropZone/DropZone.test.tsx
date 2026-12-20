@@ -86,9 +86,30 @@ test('gives the link to a dropped saved song, in browsers that can write to it a
   const { zone, onSaved } = setUp();
   const saved = new File(['x'], 'Song.fortissimo');
   const link = { kind: 'file' } as unknown as FileSystemFileHandle;
-  const items = [{ getAsFileSystemHandle: async () => link }];
+  const items = [{ kind: 'file', getAsFileSystemHandle: async () => link }];
   fireEvent.drop(zone, { dataTransfer: { files: [saved], items } });
   await vi.waitFor(() => expect(onSaved).toHaveBeenCalledExactlyOnceWith(saved, link));
+});
+
+test('finds the dropped file among other things that came with it, such as the name as text', async () => {
+  const { zone, onSaved } = setUp();
+  const saved = new File(['x'], 'Song.fortissimo');
+  const link = { kind: 'file' } as unknown as FileSystemFileHandle;
+  const items = [
+    { kind: 'string', getAsFileSystemHandle: async () => null },
+    { kind: 'file', getAsFileSystemHandle: async () => link },
+  ];
+  fireEvent.drop(zone, { dataTransfer: { files: [saved], items } });
+  await vi.waitFor(() => expect(onSaved).toHaveBeenCalledExactlyOnceWith(saved, link));
+});
+
+test('doesn’t ask where dropped text came from', async () => {
+  const { zone, onSaved } = setUp();
+  const saved = new File(['x'], 'Song.fortissimo');
+  const asked = vi.fn(async () => ({ kind: 'file' }));
+  fireEvent.drop(zone, { dataTransfer: { files: [saved], items: [{ kind: 'string', getAsFileSystemHandle: asked }] } });
+  await vi.waitFor(() => expect(onSaved).toHaveBeenCalledExactlyOnceWith(saved));
+  expect(asked).not.toHaveBeenCalled();
 });
 
 test('takes a photo of sheet music where the camera can open', async () => {

@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from 'react';
+import { type ReactNode, useId, useRef } from 'react';
 import { type ButtonLook, buttonClass } from '@/design-system/components/actions/Button/buttonLook';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { typesToOffer } from '@/shared/dom/fileChooser';
@@ -39,6 +39,8 @@ export function FileButton({
 }: FileButtonProps) {
   const ownId = useId();
   const id = givenId ?? ownId;
+  // Set once asking for a link has failed: from then on a press opens the usual file window.
+  const unlinked = useRef(false);
   return (
     <span className={styles.fileButton}>
       <input
@@ -48,17 +50,24 @@ export function FileButton({
         capture={capture ? 'environment' : undefined}
         multiple={Boolean(onFiles)}
         onClick={(event) => {
-          const pick = linked ? openPicker() : undefined;
+          const pick = linked && !unlinked.current ? openPicker() : undefined;
           if (!pick) return;
           event.preventDefault();
           const input = event.currentTarget;
-          pick({ types: [{ accept: { 'application/octet-stream': accept.split(',') } }] })
-            .then(async ([link]) => onFile(await link.getFile(), link))
-            .catch((error: unknown) => {
-              if (error instanceof DOMException && error.name === 'AbortError') return;
-              // The usual file window still works; the file just comes without a link.
+          const usualWindow = (error: unknown) => {
+            if (error instanceof DOMException && error.name === 'AbortError') return;
+            // The usual file window still works; the file just comes without a link.
+            unlinked.current = true;
+            try {
               input.showPicker?.();
-            });
+            } catch {
+              // Browsers open it only straight after a press, and by now that can be too long ago. The next press does.
+            }
+          };
+          pick({ types: [{ accept: { 'application/octet-stream': accept.split(',') } }] })
+            .then(async ([link]) => [await link.getFile(), link] as const)
+            // Only choosing and reading the file are covered: what goes wrong after it is handed over isn't caught here.
+            .then(([file, link]) => onFile(file, link), usualWindow);
         }}
         onChange={(event) => {
           const files = [...(event.target.files ?? [])];

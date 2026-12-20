@@ -59,7 +59,8 @@ export function DropZone({ onFiles, accept, onSaved, initialState = 'default' }:
       onDrop={(event) => {
         event.preventDefault();
         const files = [...event.dataTransfer.files];
-        const item = event.dataTransfer.items?.[0];
+        // Text can come along with a file, such as the name, so the first thing dropped isn't always the file.
+        const item = [...(event.dataTransfer.items ?? [])].find(({ kind }) => kind === 'file');
         // Asked for now: once the drop is over, where a file came from can no longer be found out.
         choose(files, files.length === 1 && item ? linkOf(item) : undefined);
       }}

@@ -47,3 +47,29 @@ test('stops listening when the song is closed', () => {
   expect(press(window, { key: 's', ctrlKey: true }).defaultPrevented).toBe(false);
   expect(save).not.toHaveBeenCalled();
 });
+
+test('saves once while the keys are held down, and still keeps the browser from saving the page', () => {
+  const save = vi.fn();
+  renderHook(() => useSaveKey(save));
+  press(window, { key: 's', ctrlKey: true });
+  expect(press(window, { key: 's', ctrlKey: true, repeat: true }).defaultPrevented).toBe(true);
+  expect(press(window, { key: 's', ctrlKey: true, repeat: true }).defaultPrevented).toBe(true);
+  expect(save).toHaveBeenCalledOnce();
+});
+
+test('saves with the S key on keyboards that write other letters, such as Russian and Greek ones', () => {
+  const save = vi.fn();
+  renderHook(() => useSaveKey(save));
+  expect(press(window, { key: 'ы', code: 'KeyS', ctrlKey: true }).defaultPrevented).toBe(true);
+  expect(press(window, { key: 'σ', code: 'KeyS', metaKey: true }).defaultPrevented).toBe(true);
+  expect(save).toHaveBeenCalledTimes(2);
+});
+
+test('goes by the letter on keyboards that have S on another key, such as Dvorak', () => {
+  const save = vi.fn();
+  renderHook(() => useSaveKey(save));
+  expect(press(window, { key: 'o', code: 'KeyS', ctrlKey: true }).defaultPrevented).toBe(false);
+  expect(save).not.toHaveBeenCalled();
+  expect(press(window, { key: 's', code: 'Semicolon', ctrlKey: true }).defaultPrevented).toBe(true);
+  expect(save).toHaveBeenCalledOnce();
+});

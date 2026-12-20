@@ -1,6 +1,9 @@
-/* Every bar, one under another, on the paper of the score. */
+/* Every bar, one under another, on the paper of the score. On the full screen, a column in the middle. */
 .text {
   display: grid;
+  width: 100%;
+  max-width: 1100px;
+  margin-inline: auto;
   gap: var(--space-24);
   padding: var(--space-24);
 }

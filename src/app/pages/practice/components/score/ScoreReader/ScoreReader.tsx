@@ -71,20 +71,22 @@ export function ScoreReader({
   const line = useMemo(() => lineContext(score), [score]);
   const [chosen, setChosen] = useState<number>();
   const isAtChosen = !playing && chosen !== undefined && Math.abs(position - chosen) < AT_NOTE;
-  // Whether playback has just stopped, worked out while drawing, as the place is read out once.
+  // Whether playback has just stopped, worked out while drawing.
   const [wasPlaying, setWasPlaying] = useState(playing);
-  const [hasStopped, setStopped] = useState(false);
+  /** Where playback stopped. The place is read out only while playback is still there. */
+  const [stoppedAt, setStoppedAt] = useState<number>();
   if (Boolean(playing) !== Boolean(wasPlaying)) {
     setWasPlaying(playing);
-    setStopped(!playing);
+    setStoppedAt(playing ? undefined : position);
   }
+  const hasStopped = stoppedAt === position;
   const [isText] = useMusicText();
   /** A note chosen with the keyboard, whose button in the text takes the focus once it is drawn. */
   const [focusing, setFocusing] = useState<{ start: number }>();
   /** Moves playback to a note without playing it, as the text plays what is pressed there. */
   const pick = (start: number) => {
     setChosen(start);
-    setStopped(false);
+    setStoppedAt(undefined);
     onChoose?.(start);
   };
   /** On the staff of the other violin, the notes are those of that violin, which only opens after this. */

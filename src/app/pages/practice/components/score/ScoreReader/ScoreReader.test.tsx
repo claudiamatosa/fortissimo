@@ -189,3 +189,11 @@ test('leaves the focus where it is when the switch is turned on after the arrow 
   musicText(true);
   expect(document.activeElement).toBe(area);
 });
+
+test('says nothing more when playback moves while stopped', () => {
+  const { rerender } = hosted({ position: NOTE, playing: true, place: 'Bar 1 of 8 · Beat 2' });
+  rerender({ position: NOTE, playing: false, place: 'Bar 1 of 8 · Beat 2' });
+  expect(announced()).toBe('Stopped at Bar 1 of 8 · Beat 2');
+  rerender({ position: NOTE * 8, playing: false, place: 'Bar 3 of 8 · Beat 1' });
+  expect(announced()).toBe('');
+});

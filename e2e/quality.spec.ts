@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { chooseMode, openChanges, pressTool, shows } from './editor';
 import {
   chooseFile,
+  download,
   newSong,
   openApp,
   openForSheet,
@@ -13,6 +14,7 @@ import {
   reachPractice,
   reachSheet,
   reachTwoSongs,
+  SAVE_FILE,
   saveAllMusic,
   toArrange,
   toPractice,

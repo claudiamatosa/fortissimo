@@ -8,12 +8,13 @@ const added = (page: Page) => page.getByRole('status').filter({ hasText: 'Added 
 const asked = (page: Page) => page.evaluate(() => (window as unknown as { chosen: string[] }).chosen);
 const set = (page: Page, fileWindow: string) =>
   page.evaluate((value) => void Object.assign(window, { fileWindow: value }), fileWindow);
-/** The size of a file that the page has written, and when. */
+/** The size of a file that the page has written, and a number that changes when what is in it does. */
 const written = (page: Page, name: string) =>
   page.evaluate(async (fileName) => {
     const folder = await navigator.storage.getDirectory();
     const file = await (await folder.getFileHandle(fileName)).getFile();
-    return { size: file.size, at: file.lastModified };
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    return { size: file.size, sum: bytes.reduce((sum, byte, i) => (sum + byte * (i + 1)) % 1_000_000_007, 0) };
   }, name);
 const change = async (page: Page) => {
   await page.getByRole('application').press('ArrowRight');
@@ -39,7 +40,7 @@ test.describe('in a browser that writes to files', () => {
     await page.keyboard.press('ControlOrMeta+s');
     await expect(inFile(page)).toHaveText('File saved today');
     expect(await asked(page)).toHaveLength(1);
-    expect((await written(page, 'northbound.fortissimo')).at).toBeGreaterThanOrEqual(first.at);
+    expect((await written(page, 'northbound.fortissimo')).sum).not.toBe(first.sum);
 
     // The link to the file is kept with the song.
     await page.reload();
@@ -76,7 +77,7 @@ test.describe('in a browser that writes to files', () => {
     await saveButton(page).click();
     await expect(inFile(page)).toHaveText('File saved today');
     expect(await asked(page)).toEqual(['northbound.fortissimo']);
-    expect((await written(page, 'northbound.fortissimo')).at).toBeGreaterThanOrEqual(before.at);
+    expect((await written(page, 'northbound.fortissimo')).sum).not.toBe(before.sum);
     await toPractice(page);
     await expect(added(page)).toHaveCount(0);
   });
@@ -86,6 +87,36 @@ test.describe('in a browser that writes to files', () => {
     await set(page, 'closed');
     await saveButton(page).click();
     await expect(inFile(page)).toHaveText('No file yet');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  });
+
+  test('leaves the file behind, without a word, when permission to write to it is refused', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Phones cannot change notes');
+    await reachEditor(page);
+    await saveButton(page).click();
+    await expect(inFile(page)).toHaveText('File saved today');
+    const before = await written(page, 'northbound.fortissimo');
+    await change(page);
+    await set(page, 'refused');
+    await saveButton(page).click();
+    await saved(page);
+    await expect(inFile(page)).toHaveText('Not in the file yet');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    expect(await written(page, 'northbound.fortissimo')).toEqual(before);
+  });
+
+  test('asks where to save again when the file has been moved or deleted', async ({ page }) => {
+    await reachPractice(page);
+    await saveButton(page).click();
+    await expect(inFile(page)).toHaveText('File saved today');
+    await page.evaluate(async () => (await navigator.storage.getDirectory()).removeEntry('northbound.fortissimo'));
+    await saveButton(page).click();
+    await expect.poll(() => asked(page)).toHaveLength(2);
+    await expect(inFile(page)).toHaveText('File saved today');
+    expect((await written(page, 'northbound.fortissimo')).size).toBeGreaterThan(1000);
     await expect(page.getByRole('alert')).toHaveCount(0);
   });
 

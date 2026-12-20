@@ -9,7 +9,8 @@ const EXPLAINED = /^EngineError: /;
  * How a browser can save a file. Chrome on a computer writes to files, which opens windows that tests can't answer, so
  * tests get a browser that can only download unless they ask for another:
  * - `files` writes to files in the private file system of the browser, as if they were chosen in those windows. The
- *   page can hold up the window with `window.fileWindow = 'closed'`, and break writing with `'broken'`.
+ *   page can close the window with `window.fileWindow = 'closed'`, refuse permission to write with `'refused'`, and
+ *   break writing with `'broken'`.
  * - `share` has a share sheet that takes any file, and lists what it was given in `window.shared`.
  */
 export type FileAccess = 'download' | 'files' | 'share';
@@ -35,6 +36,14 @@ const FILE_ACCESS: Record<FileAccess, () => void> = {
     define('showOpenFilePicker', async () => {
       if (closed() || !state.toOpen) throw new DOMException('closed', 'AbortError');
       return [await (await folder()).getFileHandle(state.toOpen)];
+    });
+    const ask = (FileSystemFileHandle.prototype as unknown as { requestPermission: (...options: unknown[]) => unknown })
+      .requestPermission;
+    Object.defineProperty(FileSystemFileHandle.prototype, 'requestPermission', {
+      value(this: FileSystemFileHandle, ...options: unknown[]) {
+        return state.fileWindow === 'refused' ? Promise.resolve('denied') : ask.apply(this, options);
+      },
+      configurable: true,
     });
     const write = FileSystemFileHandle.prototype.createWritable;
     FileSystemFileHandle.prototype.createWritable = function (...options) {

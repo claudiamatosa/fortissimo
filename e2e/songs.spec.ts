@@ -370,7 +370,7 @@ test.describe('with a full disk', { tag: '@chrome' }, () => {
     });
     await chooseFile(page, 'tone.wav');
     await expect(page.getByRole('alert')).toContainText('no space left');
-    await expect(page.getByText('Not saved')).toBeVisible();
+    await expect(page.getByTestId('save-status')).toContainText('Not saved');
     await page.getByRole('link', { name: 'Choose songs to delete' }).click();
     await page.evaluate(() => (window as unknown as { makeRoom: () => void }).makeRoom());
     await withSong(page, 'northbound', 'Delete');

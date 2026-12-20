@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { ToolCredits } from '@/app/components/credits/ToolCredits/ToolCredits';
 import { AppUpdates } from '@/app/components/settings/AppUpdates/AppUpdates';
 import { AudioTools } from '@/app/components/settings/AudioTools/AudioTools';
+import { InstallApp } from '@/app/components/settings/InstallApp/InstallApp';
 import { SongsStorage } from '@/app/components/settings/SongsStorage/SongsStorage';
 import { type Colours, useColours } from '@/app/hooks/useColours';
 import { useShortcutSetting } from '@/app/hooks/useShortcuts';
@@ -52,6 +53,7 @@ export function Settings() {
           </section>
           <SongsStorage />
           <AudioTools />
+          <InstallApp />
           <AppUpdates />
           <ToolCredits />
         </>

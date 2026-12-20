@@ -34,8 +34,11 @@ interface ScoreViewProps {
   marked?: { from: number; to: number };
   /** Lets that part be changed, with a peg at each end. */
   onSection?: (section: Section) => void;
-  /** Pressing a note chooses it: where it starts, in ticks. The keyboard needs another way. */
-  onChoose?: (start: number) => void;
+  /**
+   * Pressing a note chooses it: where it starts, in ticks, and on the staff of the other violin, that violin, which is
+   * only open once this has run. The keyboard needs another way.
+   */
+  onChoose?: (start: number, violin?: Violin) => void;
   /** What is written with the pencil: to read, or to write more where the pencil is given. */
   pencil?: Pencil | 'read';
   /** Whose music it is, where only one of two violins is drawn. */
@@ -43,6 +46,8 @@ interface ScoreViewProps {
   /** Where both are drawn: names beside the staves, and pressing the staff of the other one opens it. */
   violins?: Violins;
 }
+
+const otherOf = (violin: Violin): Violin => (violin === 1 ? 2 : 1);
 
 export function ScoreView({
   musicXml,
@@ -99,7 +104,7 @@ export function ScoreView({
     const notes = places.filter((a) => !a.isRest);
     const note = measure && anchorAt(measure, notes, point.x);
     if (isOther) violins?.goToOther();
-    if (note) onChoose?.(note.start);
+    if (note) onChoose?.(note.start, isOther ? otherOf(open) : undefined);
   };
 
   const canvasDrawn = (

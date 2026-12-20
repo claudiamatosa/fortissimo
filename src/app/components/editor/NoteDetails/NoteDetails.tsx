@@ -1,5 +1,5 @@
-import { useItemText } from '@/app/components/editor/useItemText';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
+import { useItemText } from '@/app/hooks/useItemText';
 import { nextLength } from '@/core/score/edit';
 import { isNote } from '@/core/score/items';
 import { isOpenNote, type Place } from '@/core/score/strings';

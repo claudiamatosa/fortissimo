@@ -21,6 +21,7 @@ import {
   toArrange,
   toPractice,
   toSongs,
+  turnOnMusicText,
   withSong,
 } from './helpers';
 import { singInto } from './microphone';
@@ -110,6 +111,11 @@ const screens: Record<string, (page: Page) => Promise<unknown>> = {
     await page.getByRole('heading', { level: 2, name: 'II. Andante' }).getByRole('button').click();
     await page.getByRole('button', { name: /^Key, / }).click();
     await page.getByText('Key of II. Andante').waitFor();
+  },
+  'music as text': async (page) => {
+    await reachSheet(page);
+    await turnOnMusicText(page);
+    await page.getByRole('heading', { level: 3, name: 'Bar 1', exact: true }).waitFor();
   },
   'metronome practice': async (page) => {
     await reachSheet(page);

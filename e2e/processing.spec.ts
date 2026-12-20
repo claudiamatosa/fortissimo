@@ -1,5 +1,5 @@
 import { chooseFile, openApp, practise, recordText, type Scenario } from './helpers';
-import { expect, test } from './test';
+import { expect, type Page, test } from './test';
 
 test('shows progress and can be cancelled', async ({ page }) => {
   await openApp(page, 'slow');
@@ -18,6 +18,49 @@ test('shows progress and can be cancelled', async ({ page }) => {
   // A cancelled song must not finish later and take over the page.
   await page.waitForTimeout(1500);
   await expect(page.getByRole('heading', { level: 1, name: /^Practice / })).toHaveCount(0);
+});
+
+// Chrome slows a hidden tab down to almost nothing, unless it plays sound: silence keeps the score coming.
+const PHONES = 'Phones stop hidden pages anyway, and the sound could pause music in other apps.';
+
+/** The state of each sound the page starts, in order. */
+async function watchSound(page: Page) {
+  await page.addInitScript(() => {
+    const states: string[] = [];
+    (window as unknown as { soundStates: string[] }).soundStates = states;
+    const Original = window.AudioContext;
+    window.AudioContext = class extends Original {
+      constructor(options?: AudioContextOptions) {
+        super(options);
+        const index = states.push(this.state) - 1;
+        this.addEventListener('statechange', () => {
+          states[index] = this.state;
+        });
+      }
+    };
+  });
+  return () => page.evaluate(() => (window as unknown as { soundStates: string[] }).soundStates);
+}
+
+test('plays silence while the score is made, until it is cancelled', async ({ page, isMobile }) => {
+  test.skip(isMobile, PHONES);
+  const sounds = await watchSound(page);
+  await openApp(page, 'slow');
+  await chooseFile(page);
+  await expect(page.getByRole('heading', { name: 'Making your violin score' })).toBeVisible();
+  await expect.poll(sounds).toEqual(['running']);
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect.poll(sounds).toEqual(['closed']);
+});
+
+test('stops the silence once the score is ready', async ({ page, isMobile }) => {
+  test.skip(isMobile, PHONES);
+  const sounds = await watchSound(page);
+  await openApp(page);
+  await chooseFile(page);
+  await expect(page.getByRole('heading', { level: 1, name: /^Practice / })).toBeVisible();
+  // The first sound is the silence; practising may start others.
+  await expect.poll(async () => (await sounds())[0]).toBe('closed');
 });
 
 const failures: [Scenario, string][] = [
@@ -125,6 +168,18 @@ test.describe('waiting for Let’s practise!', () => {
     // Back goes to where music is added, not to the score that was being made.
     await page.goBack();
     await expect(page.getByRole('heading', { level: 1, name: 'Add a piece' })).toBeVisible();
+  });
+
+  test('brings the details into view on phones once the score is ready', async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) > 700, 'Larger screens show the details beside the steps.');
+    // A short phone, where the steps fill the screen.
+    await page.setViewportSize({ width: 360, height: 480 });
+    await openApp(page, 'slow');
+    await chooseFile(page);
+    const name = page.getByLabel('Song name');
+    await expect(name).not.toBeInViewport();
+    await expect(page.getByRole('region', { name: 'Ready when you are' })).toBeVisible({ timeout: 30_000 });
+    await expect(name).toBeInViewport();
   });
 
   test('keeps the name, who it is by and the link typed while the score is made', async ({ page }) => {

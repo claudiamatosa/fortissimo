@@ -1,37 +1,11 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
-
-const SETTING = 'shortcuts';
-const CHANGED = 'shortcuts-changed';
-
-const isOn = () => {
-  try {
-    return localStorage.getItem(SETTING) !== 'off';
-  } catch {
-    // Some browsers refuse when storage is turned off.
-    return true;
-  }
-};
-const subscribe = (changed: () => void) => {
-  window.addEventListener(CHANGED, changed);
-  return () => window.removeEventListener(CHANGED, changed);
-};
+import { useEffect, useRef } from 'react';
+import { useStoredSwitch } from '@/shared/hooks/useStoredSwitch';
 
 /**
  * Whether shortcuts of one key work, and how to change it. Someone who speaks to the computer, or often presses keys by
  * accident, has to be able to switch them off.
  */
-export function useShortcutSetting(): [boolean, (on: boolean) => void] {
-  const on = useSyncExternalStore(subscribe, isOn);
-  const change = (next: boolean) => {
-    try {
-      localStorage.setItem(SETTING, next ? 'on' : 'off');
-    } catch {
-      return;
-    }
-    window.dispatchEvent(new Event(CHANGED));
-  };
-  return [on, change];
-}
+export const useShortcutSetting = () => useStoredSwitch('shortcuts', true);
 
 const PRESSED = 'button, a, label, summary, input, [role=application]';
 

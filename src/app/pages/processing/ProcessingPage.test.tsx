@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import type { Job } from '@/core/project/projectStore';
 import { fromFile } from '@/core/project/sources';
 import { renderInApp } from '@/test/renderInApp';
@@ -12,6 +12,32 @@ const job: Job = {
   seconds: 189,
   details: { title: 'hunter' },
 };
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  // jsdom has no scrolling, so the test below adds it.
+  delete (HTMLFormElement.prototype as Partial<HTMLFormElement>).scrollIntoView;
+});
+
+/** Phones, as the page asks, where the details sit under the steps. */
+const onAPhone = () =>
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query === '(max-width: 700px)',
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+
+test('on phones, scrolls to the details once the score is ready, and not before', () => {
+  onAPhone();
+  const scroll = vi.fn();
+  HTMLFormElement.prototype.scrollIntoView = scroll;
+  const { unmount } = renderInApp(<ProcessingPage />, { path: '/processing', job });
+  expect(scroll).not.toHaveBeenCalled();
+  unmount();
+  renderInApp(<ProcessingPage />, { path: '/processing', job: { ...job, ready: true } });
+  expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ block: 'start' }));
+  expect(scroll.mock.contexts[0]).toBe(screen.getByLabelText('Song name').closest('form'));
+});
 
 test('names the song and its length', () => {
   renderInApp(<ProcessingPage />, { path: '/processing', job });

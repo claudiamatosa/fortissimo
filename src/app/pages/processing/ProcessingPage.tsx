@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { HomrNotice } from '@/app/components/credits/HomrNotice/HomrNotice';
 import { SongDetails } from '@/app/components/details/SongDetails/SongDetails';
@@ -22,9 +23,17 @@ export function ProcessingPage() {
   const { job, describeSong } = useProjectStore();
   const navigate = useNavigate();
   const isPhone = useMediaQuery(SMALL_SCREEN);
+  const formRef = useRef<HTMLFormElement>(null);
+  const ready = job?.ready;
+  // On phones the details sit under the steps, out of sight, so once the score is ready they come into view before Let’s practise!
+  useEffect(() => {
+    if (!ready || !isPhone) return;
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    formRef.current?.scrollIntoView?.({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
+  }, [ready, isPhone]);
   if (!job) return <Navigate to={PATHS.import} replace />;
 
-  const { source, progress, seconds, log, sheet, details: typed, ready, filledIn } = job;
+  const { source, progress, seconds, log, sheet, details: typed, filledIn } = job;
   const { step, fraction, pages } = progress;
   const percent = ready ? 100 : overallProgress(progress);
   const isGettingTools = step === 'tools' || step === 'readingTools';
@@ -37,7 +46,7 @@ export function ProcessingPage() {
   const wait = sheet ? 'processing.readWait' : source.allowSlow ? 'processing.slow' : 'processing.wait';
   // In one place at a time: on the sheet, or after the steps on phones, where the sheet has no room.
   const form = (className?: string) => (
-    <SongDetails details={typed} filledIn={filledIn} onChange={describeSong} className={className} />
+    <SongDetails ref={formRef} details={typed} filledIn={filledIn} onChange={describeSong} className={className} />
   );
   return (
     <AppShell

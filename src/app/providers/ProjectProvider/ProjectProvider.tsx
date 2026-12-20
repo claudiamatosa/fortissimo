@@ -71,6 +71,7 @@ import type { SheetReader, SheetUpdate } from '@/core/sheet/types';
 import { useT } from '@/i18n/useT';
 import { download } from '@/shared/dom/download';
 import { saveFile as saveToFile } from '@/shared/dom/saveFile';
+import { useFullSpeedWhenHidden } from '@/shared/hooks/useFullSpeedWhenHidden';
 import { fileSlug, formatTime } from '@/shared/text/format';
 
 const DEFAULT_SETTINGS: PracticeSettings = { difficulty: 'Beginner', accompaniment: 'backing-metronome', position: 0 };
@@ -164,6 +165,7 @@ export function ProjectProvider({
   // A score that is ready isn't lost by closing the page halfway, as nothing is being made any more.
   const isWorking = Boolean(job) && !job?.ready;
   useEffect(() => (isWorking ? noteUnfinished() : undefined), [isWorking]);
+  useFullSpeedWhenHidden(isWorking);
 
   const page = useRef(pathname);
   const isBlankPage = useRef(false);

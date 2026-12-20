@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { type Ref, useId, useState } from 'react';
 import { readLink } from '@/core/project/link';
 import type { SongDetails as Details } from '@/core/project/types';
 import { TextField } from '@/design-system/components/forms/TextField/TextField';
@@ -12,13 +12,14 @@ interface SongDetailsProps {
   /** Goes up for a box each time the music fills it in, so that it shows the new words. */
   filledIn?: Partial<Record<'title' | 'composer', number>>;
   className?: string;
+  ref?: Ref<HTMLFormElement>;
 }
 
 /**
  * The name of the song being made, who it is by and a link to the original. Each change is kept at once, so whatever is
  * typed goes with the song when it is ready. A box nobody typed in shows the words the music fills in. A link that isn't a web page is left out, and says so.
  */
-export function SongDetails({ details, onChange, filledIn = {}, className }: SongDetailsProps) {
+export function SongDetails({ details, onChange, filledIn = {}, className, ref }: SongDetailsProps) {
   const t = useT();
   const hint = useId();
   const [link, setLink] = useState(details.link ?? '');
@@ -26,7 +27,7 @@ export function SongDetails({ details, onChange, filledIn = {}, className }: Son
   const change = (next: Partial<Details>) => onChange({ ...details, ...next });
   const field = { maxLength: 200, autoComplete: 'off', spellCheck: false } as const;
   return (
-    <form className={cx(styles.details, className)} onSubmit={(event) => event.preventDefault()}>
+    <form ref={ref} className={cx(styles.details, className)} onSubmit={(event) => event.preventDefault()}>
       <p className={styles.optional}>{t('details.optional')}</p>
       <TextField
         {...field}

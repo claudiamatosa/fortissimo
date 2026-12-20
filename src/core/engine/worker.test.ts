@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { SAMPLE_RATE } from '@/core/audio/types';
 import { EngineError } from './types';
-import type { Reply } from './worker';
+import type { Reply, Request } from './worker';
 
 const SECONDS = 10;
 const song = () => new Float32Array(SECONDS * SAMPLE_RATE).fill(0.5);
@@ -73,31 +73,48 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const analyse = async () => {
-  self.dispatchEvent(
-    new MessageEvent('message', { data: { audio: { left: song(), right: song() }, pitchModelUrl: '' } }),
-  );
-  await vi.waitFor(() => expect(replies.at(-1)?.type).toMatch(/done|failed/), 5000);
+const stereo = (value: number) => ({ left: song().fill(value), right: song().fill(value) });
+const send = async (request: Request) => {
+  self.dispatchEvent(new MessageEvent('message', { data: request }));
+  await vi.waitFor(() => expect(replies.at(-1)?.type).toMatch(/separated|done|failed/), 5000);
   return replies.at(-1)!;
 };
+const separate = (first = true) => send({ type: 'separate', part: stereo(0.5), first, allowSlow: false });
+const finish = () =>
+  send({ type: 'finish', audio: stereo(0.5), vocals: stereo(0.2), pitchModelUrl: '', allowSlow: false });
+const updates = () => replies.flatMap((r) => (r.type === 'update' ? [r.update] : []));
 
-test('finds the melody and beat, and takes the voice out of the backing', async () => {
-  const reply = await analyse();
+test('separates one part and returns its voice', async () => {
+  const reply = await separate();
+  if (reply.type !== 'separated') throw new Error(JSON.stringify(reply));
+  expect(reply.vocals.left[100]).toBeCloseTo(0.2);
+  expect(reply.vocals.right[100]).toBeCloseTo(0.2);
+});
+
+test('downloads the tools with the first part, and tells of them once', async () => {
+  await separate();
+  expect([...new Set(updates().map((u) => u.step))]).toEqual(['tools', 'separate']);
+  expect(updates().flatMap((u) => u.log ?? [])).toEqual([{ id: 'log.tools' }]);
+  expect(models.load).toHaveBeenCalledTimes(2);
+});
+
+test('takes only the separation model for the parts after the first', async () => {
+  await separate(false);
+  expect(updates().some((u) => u.step === 'tools')).toBe(false);
+  expect(updates().flatMap((u) => u.log ?? [])).toEqual([]);
+  expect(models.load).toHaveBeenCalledTimes(1);
+});
+
+test('finishes the song from its voice: the melody, the beat, and the backing without the voice', async () => {
+  const reply = await finish();
   if (reply.type !== 'done') throw new Error(JSON.stringify(reply));
   const { melody, grid, backing } = reply.analysis;
   expect(melody.map((n) => n.midi)).toEqual(sung.map((n) => n.pitchMidi));
   expect(grid).toMatchObject({ beatsPerBar: 4, bpm: 120 });
   expect(backing.left[100]).toBeCloseTo(0.3);
-});
-
-test('reports each step in order, with something to tell the person waiting', async () => {
-  await analyse();
-  const updates = replies.flatMap((r) => (r.type === 'update' ? [r.update] : []));
-  expect([...new Set(updates.map((u) => u.step))]).toEqual(['tools', 'separate', 'notes', 'score']);
-  expect(updates.every((u) => u.fraction >= 0 && u.fraction <= 1)).toBe(true);
-  expect(updates.flatMap((u) => u.log ?? [])).toEqual([
-    { id: 'log.tools' },
-    { id: 'log.separated' },
+  expect([...new Set(updates().map((u) => u.step))]).toEqual(['notes', 'score']);
+  expect(updates().every((u) => u.fraction >= 0 && u.fraction <= 1)).toBe(true);
+  expect(updates().flatMap((u) => u.log ?? [])).toEqual([
     { id: 'log.notes', values: { found: 12, tidied: 0 } },
     { id: 'log.beat', values: { bpm: 120, beats: 4 } },
   ]);
@@ -106,12 +123,18 @@ test('reports each step in order, with something to tell the person waiting', as
 test.each([
   ['unsupported', 'the browser has no graphics access', () => vi.stubGlobal('navigator', {})],
   ['download', 'a model does not download', () => models.load.mockRejectedValue(new EngineError('download'))],
+  ['failed', 'a model breaks', () => models.separate.mockRejectedValue(new Error('out of memory'))],
+])('fails a part with "%s" when %s', async (reason, _, setUp) => {
+  setUp();
+  expect(await separate()).toMatchObject({ type: 'failed', reason });
+});
+
+test.each([
   ['no-melody', 'there are too few notes', () => models.notes.mockReturnValue(sung.slice(0, 3))],
   ['no-beat', 'there is no steady beat', () => models.beats.mockResolvedValue({ beats: [], downbeats: [] })],
-  ['failed', 'a model breaks', () => models.separate.mockRejectedValue(new Error('out of memory'))],
-])('fails with "%s" when %s', async (reason, _, setUp) => {
+])('fails the song with "%s" when %s', async (reason, _, setUp) => {
   setUp();
-  expect(await analyse()).toMatchObject({ type: 'failed', reason });
+  expect(await finish()).toMatchObject({ type: 'failed', reason });
 });
 
 test('reports errors thrown outside its own work, instead of hanging', () => {

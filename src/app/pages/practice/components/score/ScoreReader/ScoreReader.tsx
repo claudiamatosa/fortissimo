@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { type KeyboardEvent, useEffect, useMemo, useState } from 'react';
 import { LevelChoice } from '@/app/components/score/LevelChoice/LevelChoice';
 import { PencilTools } from '@/app/components/score/PencilTools/PencilTools';
 import { ScoreSheet } from '@/app/components/score/ScoreSheet/ScoreSheet';
@@ -78,7 +78,7 @@ export function ScoreReader({
   }
   const [isText] = useMusicText();
   /** A note chosen with the keyboard, whose button in the text takes the focus once it is drawn. */
-  const focusing = useRef<number>(undefined);
+  const [focusing, setFocusing] = useState<{ start: number }>();
   /** Moves playback to a note without playing it, as the text plays what is pressed there. */
   const pick = (start: number) => {
     setChosen(start);
@@ -90,15 +90,18 @@ export function ScoreReader({
     if (note) play(note.midi);
     pick(start);
   };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once each chosen note is drawn, to give its button the focus.
+  // Each request is a new object, so that choosing the same note again still moves the focus. Requests are only made
+  // while the text is shown, so turning the text on never takes the focus from the switch.
   useEffect(() => {
-    if (!isText || focusing.current === undefined) return;
-    const button = document.querySelector<HTMLElement>(
-      `[data-music-text] [data-note-start="${focusing.current}"][data-violin="${violins.open}"]`,
-    );
-    focusing.current = undefined;
-    button?.focus();
-  }, [chosen, isText, violins.open]);
+    if (!focusing) return;
+    document
+      .querySelector<HTMLElement>(
+        `[data-music-text] [data-note-start="${focusing.start}"][data-violin="${violins.open}"]`,
+      )
+      ?.focus();
+    // Used once, so that opening the other violin later doesn't move the focus again.
+    setFocusing(undefined);
+  }, [focusing, violins.open]);
   const chosenNote = isAtChosen && !isText ? score.notes.find((n) => n.start === chosen) : undefined;
   const announcement = chosenNote
     ? text.describeFully(noteFacts(score, chosenNote, line), 'place')
@@ -116,7 +119,7 @@ export function ScoreReader({
           : undefined;
     if (!next) return;
     event.preventDefault();
-    focusing.current = next.start;
+    if (isText) setFocusing({ start: next.start });
     choose(next.start);
   };
   const isSmall = useMediaQuery(SMALL_SCREEN);

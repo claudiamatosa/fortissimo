@@ -180,3 +180,12 @@ test('keeps playing when the switch is turned on', () => {
   expect(current[0]).toHaveAttribute('data-note-start', String(notes[2]!.start));
   expect(onChoose).not.toHaveBeenCalled();
 });
+
+test('leaves the focus where it is when the switch is turned on after the arrow keys', async () => {
+  const { user } = hosted({ position: NOTE, onChoose: () => {} });
+  const area = screen.getByRole('region', { name: /^Score, scrollable/ });
+  area.focus();
+  await user.keyboard('{ArrowRight}');
+  musicText(true);
+  expect(document.activeElement).toBe(area);
+});

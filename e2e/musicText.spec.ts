@@ -10,7 +10,7 @@ test('reads the music as text, and starts from a note pressed there', async ({ p
   await expect(barHeading(page, 1)).toBeVisible();
   await expect(page.locator('.vf-note')).toHaveCount(0);
   await expect(page.getByText(/^D major, 4 crotchets in a bar, \d+ beats a minute$/)).toBeVisible();
-  const bar = page.getByRole('region', { name: 'Bar 2', exact: true });
+  const bar = barHeading(page, 2).locator('xpath=..');
   const first = bar.getByRole('button').first();
   await expect(first).toHaveAccessibleName(/, (open string|\w+ finger) on the [GDAE] string, beat 1$/);
   await first.click();

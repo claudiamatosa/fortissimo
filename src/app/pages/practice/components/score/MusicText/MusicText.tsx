@@ -1,13 +1,14 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef } from 'react';
+import { useIntl } from 'react-intl';
 import { MovementHeading } from '@/app/components/score/MovementHeading/MovementHeading';
 import { useItemText } from '@/app/hooks/useItemText';
 import { useNoteSound } from '@/app/hooks/useNoteSound';
 import { useShownViolins } from '@/app/hooks/useShownViolins';
 import { useViolins } from '@/app/hooks/useViolins';
-import { MusicBar } from '@/app/pages/practice/components/score/MusicBar/MusicBar';
+import { type BarWords, MusicBar } from '@/app/pages/practice/components/score/MusicBar/MusicBar';
 import { useOpenProject } from '@/core/project/projectStore';
 import { measureAt } from '@/core/score/bars';
-import { isNote } from '@/core/score/items';
+import { endOf, isNote } from '@/core/score/items';
 import { musicBars } from '@/core/score/musicBars';
 import type { Violin } from '@/core/score/types';
 import shared from '@/design-system/shared.module.css';
@@ -39,6 +40,32 @@ export function MusicText({ position, playing, follow, onChoose }: MusicTextProp
   const { open } = violins;
   const shown = useMemo<Violin[]>(() => (areBoth ? [1, 2] : [open]), [areBoth, open]);
   const bars = useMemo(() => musicBars(score, shown), [score, shown]);
+  const { locale } = useIntl();
+  // Every note in words, once for each version of the score: the open song changes while playing, as the place is
+  // remembered, and the words of a long piece take a while.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the words only change with the bars and the language.
+  const words = useMemo(
+    () =>
+      bars.map(
+        (bar): BarWords => ({
+          measure: bar.measure,
+          heading: t('panel.measure', { measure: bar.measure + 1 }),
+          start: bar.start.map(text.sign),
+          end: bar.end.map(text.sign),
+          lines: bar.lines.map(({ violin, items }) => ({
+            violin,
+            name: violins.nameOf(violin),
+            items: items.map((facts) => ({
+              start: facts.item.start,
+              end: endOf(facts.item),
+              isNote: isNote(facts.item),
+              label: text.describeFully(facts, 'beat'),
+            })),
+          })),
+        }),
+      ),
+    [bars, locale],
+  );
   const at = measureAt(score, position);
 
   // The bars are only drawn again when they change, so what they call has to stay the same.
@@ -63,12 +90,12 @@ export function MusicText({ position, playing, follow, onChoose }: MusicTextProp
     <div ref={area} className={styles.text} data-music-text>
       {/* For screen readers, which find the text by it. The title of the score is hidden on smaller screens. */}
       <h2 className={shared.visuallyHidden}>{t('musicText.title')}</h2>
-      {bars.map((bar) => (
+      {bars.map((bar, i) => (
         <Fragment key={bar.measure}>
           {bar.movement && <MovementHeading title={bar.movement} measure={bar.measure} className={styles.movement} />}
           {bar.change && <p className={styles.change}>{text.describeStart(bar.change)}</p>}
           <MusicBar
-            bar={bar}
+            words={words[i]!}
             position={bar.measure === at ? position : undefined}
             named={shown.length > 1}
             onChoose={choose}

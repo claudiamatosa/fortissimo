@@ -1,14 +1,24 @@
 import { memo, useId } from 'react';
-import { useItemText } from '@/app/hooks/useItemText';
-import { useViolins } from '@/app/hooks/useViolins';
-import { endOf, isNote } from '@/core/score/items';
-import type { MusicBar as Bar } from '@/core/score/musicBars';
 import type { Violin } from '@/core/score/types';
-import { useT } from '@/i18n/useT';
 import styles from './MusicBar.module.css';
 
+/** One bar, already in words, so that a bar is only drawn again when its own words or place change. */
+export interface BarWords {
+  /** Counted from 0. */
+  measure: number;
+  heading: string;
+  /** The signs at its start and at its end. */
+  start: string[];
+  end: string[];
+  lines: {
+    violin: Violin;
+    name: string;
+    items: { start: number; end: number; isNote: boolean; label: string }[];
+  }[];
+}
+
 interface MusicBarProps {
-  bar: Bar;
+  words: BarWords;
   /** Where playback is, in ticks, when it is in this bar. Other bars leave it out, so they are not drawn again. */
   position?: number;
   /** Names each violin, where both are listed. */
@@ -16,34 +26,32 @@ interface MusicBarProps {
   onChoose: (start: number, violin: Violin) => void;
 }
 
-/** One bar in words: its heading, the signs at its start, a list of notes for each violin, then the signs at its end. */
-export const MusicBar = memo(function MusicBar({ bar, position, named, onChoose }: MusicBarProps) {
-  const t = useT();
-  const text = useItemText();
-  const { nameOf } = useViolins();
+/**
+ * One bar in words: its heading, the signs at its start, a list of notes for each violin, then the signs at its end.
+ * The bar has no name of its own, so screen readers announce only its heading, not a landmark as well.
+ */
+export const MusicBar = memo(function MusicBar({ words, position, named, onChoose }: MusicBarProps) {
   const id = useId();
-  const heading = t('panel.measure', { measure: bar.measure + 1 });
   return (
-    <section className={styles.bar} aria-labelledby={`${id}-bar`}>
-      <h3 id={`${id}-bar`}>{heading}</h3>
+    <section className={styles.bar}>
+      <h3>{words.heading}</h3>
       <div className={styles.contents}>
-        {bar.start.map((sign) => (
+        {words.start.map((sign) => (
           <p key={sign} className={styles.sign}>
-            {text.sign(sign)}
+            {sign}
           </p>
         ))}
-        {bar.lines.map(({ violin, items }) => (
+        {words.lines.map(({ violin, name, items }) => (
           <div key={violin} className={styles.line}>
             {named && (
               <p id={`${id}-${violin}`} className={styles.violin}>
-                {nameOf(violin)}
+                {name}
               </p>
             )}
             <ul className={styles.notes} aria-labelledby={named ? `${id}-${violin}` : undefined}>
-              {items.map((facts) => {
-                const { item } = facts;
+              {items.map((item) => {
                 const isSounding =
-                  position !== undefined && isNote(item) && item.start <= position && position < endOf(item);
+                  position !== undefined && item.isNote && item.start <= position && position < item.end;
                 return (
                   <li key={item.start}>
                     <button
@@ -54,7 +62,7 @@ export const MusicBar = memo(function MusicBar({ bar, position, named, onChoose 
                       data-violin={violin}
                       onClick={() => onChoose(item.start, violin)}
                     >
-                      {text.describeFully(facts, 'beat')}
+                      {item.label}
                     </button>
                   </li>
                 );
@@ -62,9 +70,9 @@ export const MusicBar = memo(function MusicBar({ bar, position, named, onChoose 
             </ul>
           </div>
         ))}
-        {bar.end.map((sign) => (
+        {words.end.map((sign) => (
           <p key={sign} className={styles.sign}>
-            {text.sign(sign)}
+            {sign}
           </p>
         ))}
       </div>

@@ -8,3 +8,4 @@ What fortissimo does, one page for each part.
 - [Song details](song-details.md): the name, who it is by and a link to the original.
 - [Movements](movements.md): pieces in several movements, each under its heading.
 - [Walkthroughs](walkthroughs.md): guided tours of the pages, on an example song.
+- [Reading the music without seeing it](reading-without-seeing.md): full note names for screen readers, and the music as text.

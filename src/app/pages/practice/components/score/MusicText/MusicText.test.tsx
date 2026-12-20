@@ -53,7 +53,11 @@ test('has a heading for each titled movement', () => {
       ],
     }),
   );
-  expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['I. Allegro', 'II. Andante']);
+  expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+    'Music as text',
+    'I. Allegro',
+    'II. Andante',
+  ]);
 });
 
 test('lists the notes and rests of each bar as buttons', () => {

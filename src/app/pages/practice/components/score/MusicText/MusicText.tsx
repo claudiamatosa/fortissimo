@@ -10,6 +10,8 @@ import { measureAt } from '@/core/score/bars';
 import { isNote } from '@/core/score/items';
 import { musicBars } from '@/core/score/musicBars';
 import type { Violin } from '@/core/score/types';
+import shared from '@/design-system/shared.module.css';
+import { useT } from '@/i18n/useT';
 import styles from './MusicText.module.css';
 
 interface MusicTextProps {
@@ -27,6 +29,7 @@ interface MusicTextProps {
  * that starts playback there. With both violins shown, each bar has both parts.
  */
 export function MusicText({ position, playing, follow, onChoose }: MusicTextProps) {
+  const t = useT();
   const { score } = useOpenProject();
   const { areBoth } = useShownViolins();
   const violins = useViolins();
@@ -58,6 +61,8 @@ export function MusicText({ position, playing, follow, onChoose }: MusicTextProp
 
   return (
     <div ref={area} className={styles.text} data-music-text>
+      {/* For screen readers, which find the text by it. The title of the score is hidden on smaller screens. */}
+      <h2 className={shared.visuallyHidden}>{t('musicText.title')}</h2>
       {bars.map((bar) => (
         <Fragment key={bar.measure}>
           {bar.movement && <MovementHeading title={bar.movement} measure={bar.measure} className={styles.movement} />}

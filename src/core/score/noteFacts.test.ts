@@ -1,13 +1,13 @@
 import { expect, test } from 'vitest';
 import { mixedMeters } from '@/test/projects';
-import { noteFacts } from './noteFacts';
+import { lineContext, noteFacts } from './noteFacts';
 import { fingerings } from './strings';
 import type { Score, WrittenNote } from './types';
 
 const crotchets = (notes: (Partial<WrittenNote> & { midi: number })[], over: Partial<Score> = {}) =>
   mixedMeters({ notes: notes.map((n, i) => ({ start: i * 960, length: 960, ...n })), ...over });
 
-const factsOf = (score: Score, index: number) => noteFacts(score, score.notes[index]!, fingerings(score));
+const factsOf = (score: Score, index: number) => noteFacts(score, score.notes[index]!, lineContext(score));
 
 test('collects the place, marks, loudness, graces and tie of a note', () => {
   const score = crotchets([
@@ -46,7 +46,7 @@ test('gives the tuplet a note is in', () => {
 test('has only length and marks for a rest', () => {
   const score = crotchets([{ midi: 72 }]);
   const rest = { start: 960, length: 960, marks: ['hold' as const] };
-  expect(noteFacts(score, rest, fingerings(score))).toEqual({
+  expect(noteFacts(score, rest, lineContext(score))).toEqual({
     item: rest,
     graces: [],
     marks: ['hold'],

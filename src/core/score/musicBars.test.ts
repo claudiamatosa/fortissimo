@@ -40,3 +40,17 @@ test('keeps the signs of a bar', () => {
   const [first] = musicBars(mixedMeters({ signs: { 0: ['repeat-start', 'repeat-end'] } }), [1]);
   expect(first).toMatchObject({ start: ['repeat-start'], end: ['repeat-end'] });
 });
+
+test('reads a dense piece quickly, in one pass over the notes', () => {
+  const notes = Array.from({ length: 400 * 16 }, (_, i) => ({
+    start: i * 240,
+    length: 240,
+    midi: 69 + (i % 7),
+    ...(i % 4 === 0 && { spans: { slur: (i + 3) * 240 } }),
+  }));
+  const score = mixedMeters({ notes, measures: 400, meters: [{ measure: 0, beats: 4, beatType: 4 }] });
+  const started = performance.now();
+  const bars = musicBars(score, [1]);
+  expect(performance.now() - started).toBeLessThan(400);
+  expect(bars[0]!.lines[0]!.items[3]!.ends).toEqual(['slur']);
+});

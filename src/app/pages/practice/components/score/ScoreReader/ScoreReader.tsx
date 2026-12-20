@@ -12,9 +12,8 @@ import { useViolins } from '@/app/hooks/useViolins';
 import { MusicText } from '@/app/pages/practice/components/score/MusicText/MusicText';
 import { useOpenProject } from '@/core/project/projectStore';
 import { beatAt } from '@/core/score/bars';
-import { noteFacts } from '@/core/score/noteFacts';
+import { lineContext, noteFacts } from '@/core/score/noteFacts';
 import type { Section } from '@/core/score/section';
-import { fingerings } from '@/core/score/strings';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
 import { SMALL_SCREEN, useMediaQuery } from '@/shared/hooks/useMediaQuery';
@@ -67,7 +66,7 @@ export function ScoreReader({
   const { title } = project;
   const text = useItemText();
   const play = useNoteSound();
-  const places = useMemo(() => fingerings(score), [score]);
+  const line = useMemo(() => lineContext(score), [score]);
   const [chosen, setChosen] = useState<number>();
   const isAtChosen = !playing && chosen !== undefined && Math.abs(position - chosen) < AT_NOTE;
   // Whether playback has just stopped, worked out while drawing, as the place is read out once.
@@ -102,7 +101,7 @@ export function ScoreReader({
   }, [chosen, isText, violins.open]);
   const chosenNote = isAtChosen && !isText ? score.notes.find((n) => n.start === chosen) : undefined;
   const announcement = chosenNote
-    ? text.describeFully(noteFacts(score, chosenNote, places), 'place')
+    ? text.describeFully(noteFacts(score, chosenNote, line), 'place')
     : hasStopped && place
       ? t('practice.stopped', { place })
       : '';

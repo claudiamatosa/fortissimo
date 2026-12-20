@@ -1,7 +1,6 @@
 import { screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { noteFacts } from '@/core/score/noteFacts';
-import { fingerings } from '@/core/score/strings';
+import { lineContext, noteFacts } from '@/core/score/noteFacts';
 import type { Score, ScoreItem, WrittenNote } from '@/core/score/types';
 import { mixedMeters, sampleOpen } from '@/test/projects';
 import { renderInApp } from '@/test/renderInApp';
@@ -21,7 +20,7 @@ const said = (score: Score, say: (text: Text) => string) => {
 const crotchets = (notes: (Partial<WrittenNote> & { midi: number })[], over: Partial<Score> = {}) =>
   mixedMeters({ notes: notes.map((n, i) => ({ start: i * 960, length: 960, ...n })), ...over });
 
-const facts = (score: Score, item: ScoreItem) => noteFacts(score, item, fingerings(score));
+const facts = (score: Score, item: ScoreItem) => noteFacts(score, item, lineContext(score));
 
 test('names a whole note in order', () => {
   const score = crotchets([

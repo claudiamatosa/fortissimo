@@ -2,8 +2,7 @@ import { barSigns } from './barSigns';
 import { barFinder } from './bars';
 import { itemsOf } from './items';
 import { keyAt } from './movements';
-import { type NoteFacts, noteFacts } from './noteFacts';
-import { fingerings } from './strings';
+import { lineContext, type NoteFacts, noteFacts } from './noteFacts';
 import type { Key, MeasureSign, Meter, Score, Violin } from './types';
 import { withViolin } from './violins';
 
@@ -51,11 +50,11 @@ export function musicBars(score: Score, violins: Violin[]): MusicBar[] {
   });
   violins.forEach((violin, line) => {
     const open = withViolin(score, violin);
-    const places = fingerings(open);
+    const line_ = lineContext(open);
     const barAt = barFinder(open);
     for (const item of itemsOf(open)) {
       const bar = bars[barAt(item.start)];
-      bar?.lines[line]?.items.push(noteFacts(open, item, places));
+      bar?.lines[line]?.items.push(noteFacts(open, item, line_));
     }
   });
   return bars;

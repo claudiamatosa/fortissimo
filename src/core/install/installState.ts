@@ -13,6 +13,14 @@ export interface InstallFacts {
 /** The first Safari that can add a website to the Dock. */
 const MAC_SAFARI_INSTALL = 17;
 
+/** Browsers inside other apps, whose Share menu has no “Add to Home Screen”. */
+const IN_APP = /FBAN|FBAV|Instagram|Line\/|LinkedInApp|Twitter|TikTok|musical_ly|Snapchat|GSA\//;
+
+/** On iPhone and iPad, every browser of its own adds `Safari/`, and a web view inside an app leaves it out. */
+function canAddToHomeScreen(userAgent: string) {
+  return /Safari\//.test(userAgent) && !IN_APP.test(userAgent);
+}
+
 function isMacSafari(userAgent: string) {
   if (!/Macintosh/.test(userAgent) || /Chrome|Chromium|CriOS|Edg|Firefox|FxiOS|OPR/.test(userAgent)) return false;
   return /Version\/\d/.test(userAgent) && /Safari\//.test(userAgent);
@@ -22,8 +30,10 @@ function isMacSafari(userAgent: string) {
 export function installState({ standalone, hasPrompt, userAgent, touchPoints }: InstallFacts): InstallState {
   if (standalone) return 'installed';
   if (hasPrompt) return 'prompt';
-  // iPadOS reports a Mac, and is told apart by its touch screen.
-  if (/iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && touchPoints > 1)) return 'ios';
+  // iPadOS reports a Mac, and differs from one in having a touch screen.
+  if (/iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && touchPoints > 1)) {
+    return canAddToHomeScreen(userAgent) ? 'ios' : 'unavailable';
+  }
   if (isMacSafari(userAgent) && Number(/Version\/(\d+)/.exec(userAgent)?.[1]) >= MAC_SAFARI_INSTALL) return 'mac';
   return 'unavailable';
 }

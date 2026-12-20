@@ -3,12 +3,24 @@ import { startInstall } from './installer';
 
 const MAC_SAFARI_16 =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Safari/605.1.15';
+const MAC_SAFARI_17 =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15';
 
-function fakeWindow({ standaloneQuery = false, standalone }: { standaloneQuery?: boolean; standalone?: boolean } = {}) {
+function fakeWindow({
+  standaloneQuery = false,
+  standalone,
+  userAgent = MAC_SAFARI_16,
+  maxTouchPoints = 0,
+}: {
+  standaloneQuery?: boolean;
+  standalone?: boolean;
+  userAgent?: string;
+  maxTouchPoints?: number;
+} = {}) {
   const target = new EventTarget();
   Object.assign(target, {
     matchMedia: (query: string) => ({ matches: query === '(display-mode: standalone)' && standaloneQuery }),
-    navigator: { userAgent: MAC_SAFARI_16, maxTouchPoints: 0, standalone },
+    navigator: { userAgent, maxTouchPoints, standalone },
   });
   return target as unknown as Window;
 }
@@ -55,7 +67,12 @@ describe('startInstall', () => {
     expect(installer.state()).toBe('prompt');
   });
 
-  it('notices installing', () => {
+  it('reads the device from the navigator of the window', () => {
+    expect(startInstall(fakeWindow({ userAgent: MAC_SAFARI_17 })).state()).toBe('mac');
+    expect(startInstall(fakeWindow({ userAgent: MAC_SAFARI_17, maxTouchPoints: 5 })).state()).toBe('ios');
+  });
+
+  it('is installed once the browser sends appinstalled', () => {
     const target = fakeWindow();
     const installer = startInstall(target);
     target.dispatchEvent(new Event('appinstalled'));

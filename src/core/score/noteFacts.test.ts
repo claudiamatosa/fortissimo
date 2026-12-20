@@ -53,5 +53,13 @@ test('has only length and marks for a rest', () => {
     begins: [],
     ends: [],
     tied: false,
+    heldFrom: false,
   });
+});
+
+test('says that a note is held over from a tied note before it', () => {
+  const score = crotchets([{ midi: 69, tied: true }, { midi: 69 }, { midi: 69 }]);
+  expect(factsOf(score, 0).heldFrom).toBe(false);
+  expect(factsOf(score, 1).heldFrom).toBe(true);
+  expect(factsOf(score, 2).heldFrom).toBe(false);
 });

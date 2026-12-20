@@ -90,3 +90,10 @@ test('names the signs of a bar', () => {
     ),
   ).toBe('Start repeat | D.C., back to the beginning, then play to Fine | To Coda, jump to the coda');
 });
+
+test('says that a note is held over from the one before', () => {
+  const score = crotchets([{ midi: 69, tied: true }, { midi: 69 }]);
+  expect(said(score, (text) => text.describeFully(facts(score, score.notes[1]!), 'beat'))).toBe(
+    'A4, crotchet, open string on the A string, held from the one before, beat 2',
+  );
+});

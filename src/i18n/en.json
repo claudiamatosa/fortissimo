@@ -30,6 +30,7 @@
   "announce.ends": "{span} ends",
   "announce.finger": "{finger, select, 0 {open string} 1 {first finger} 2 {second finger} 3 {third finger} other {fourth finger}} on the {string} string",
   "announce.graces": "after {count, plural, one {a grace note} other {grace notes}}, {notes}",
+  "announce.heldFrom": "held from the one before",
   "announce.inTuplet": "in a {name}",
   "announce.meter": "{beats, number} {beatType, select, 1 {semibreves} 2 {minims} 4 {crotchets} 8 {quavers} 16 {semiquavers} other {beats}} in a bar",
   "announce.note": "{pitch}, {length}, {place}",

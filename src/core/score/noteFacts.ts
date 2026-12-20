@@ -18,6 +18,8 @@ export interface NoteFacts {
   /** Spans whose last note this is. */
   ends: Span[];
   tied: boolean;
+  /** Held over from a note tied to it, so it isn't played again. */
+  heldFrom: boolean;
 }
 
 /** What is worked out once for a whole line of notes, so that each note is quick to describe. */
@@ -26,22 +28,29 @@ export interface LineContext {
   places: Map<number, Place>;
   /** The spans that end on each note, by where it starts. */
   ends: Map<number, Span[]>;
+  /** Where the notes held over from a tied note start. */
+  held: Set<number>;
 }
 
-/** The fingering of the open violin, and where each of its spans ends, in one pass over its notes. */
+/** The fingering of the open violin, where each of its spans ends and which notes are held over, in one pass. */
 export function lineContext(score: Score): LineContext {
   const ends = new Map<number, Span[]>();
-  for (const { spans = {} } of score.notes)
+  const held = new Set<number>();
+  score.notes.forEach(({ spans = {}, tied, midi }, i) => {
     for (const [span, end] of Object.entries(spans) as [Span, number][])
       ends.set(end, [...(ends.get(end) ?? []), span]);
-  return { places: fingerings(score), ends };
+    const next = score.notes[i + 1];
+    if (tied && next?.midi === midi) held.add(next.start);
+  });
+  return { places: fingerings(score), ends, held };
 }
 
 /** What one item of the open violin says. `line` comes from `lineContext`, worked out once for the whole line. */
-export function noteFacts(score: Score, item: ScoreItem, { places, ends: endsAt }: LineContext): NoteFacts {
+export function noteFacts(score: Score, item: ScoreItem, { places, ends: endsAt, held }: LineContext): NoteFacts {
   const tuplet = tupletAt(score, item.start)?.actual;
   const marks = item.marks ?? [];
-  if (!isNote(item)) return { item, ...(tuplet && { tuplet }), graces: [], marks, begins: [], ends: [], tied: false };
+  if (!isNote(item))
+    return { item, ...(tuplet && { tuplet }), graces: [], marks, begins: [], ends: [], tied: false, heldFrom: false };
   const place = places.get(item.start);
   const ends = endsAt.get(item.start) ?? [];
   return {
@@ -54,5 +63,6 @@ export function noteFacts(score: Score, item: ScoreItem, { places, ends: endsAt 
     begins: Object.keys(item.spans ?? {}) as Span[],
     ends,
     tied: Boolean(item.tied),
+    heldFrom: held.has(item.start),
   };
 }

@@ -63,7 +63,7 @@ export function useItemText() {
       : t('panel.measures', { from: measure(from), to: measure(to) });
   /** Every part of a note in words, then the place in the score, or only the beat under a heading for its bar. */
   const describeFully = (
-    { item, tuplet, place: where, graces, marks, loudness, begins, ends, tied }: NoteFacts,
+    { item, tuplet, place: where, graces, marks, loudness, begins, ends, tied, heldFrom }: NoteFacts,
     at: 'place' | 'beat',
   ) => {
     const where_ = at === 'place' ? place(item.start) : t('announce.beat', { beat: beat(item.start) });
@@ -84,6 +84,7 @@ export function useItemText() {
       ...begins.map((span) => t('announce.begins', { span: lower(t(`symbol.${span}`), locale) })),
       ...ends.map((span) => t('announce.ends', { span: lower(t(`symbol.${span}`), locale) })),
       ...(loudness ? [lower(t(`symbol.${loudness}`), locale)] : []),
+      ...(heldFrom ? [t('announce.heldFrom')] : []),
       ...(tied ? [t('announce.tied')] : []),
       where_,
     ];

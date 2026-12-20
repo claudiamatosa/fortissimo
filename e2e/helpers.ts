@@ -296,3 +296,48 @@ export async function newSong(page: Page) {
   await expect(page.getByRole('application')).toBeFocused();
   await page.getByTestId('score-view').locator('svg').first().waitFor();
 }
+
+/**
+ * Makes the browser offer to install the app, as Chrome and Edge do: sends a `beforeinstallprompt` event whose sheet
+ * ends in the given answer. The app must be open already. `installSheets` counts how often the sheet was opened.
+ */
+export async function offerInstall(page: Page, outcome: 'accepted' | 'dismissed') {
+  await page.evaluate((outcome) => {
+    const event = new Event('beforeinstallprompt', { cancelable: true });
+    const state = window as unknown as { installSheets?: number };
+    state.installSheets = 0;
+    Object.assign(event, {
+      prompt: async () => {
+        state.installSheets = (state.installSheets ?? 0) + 1;
+      },
+      userChoice: Promise.resolve({ outcome }),
+    });
+    window.dispatchEvent(event);
+  }, outcome);
+}
+
+/** How many times the install sheet offered with `offerInstall` was opened. */
+export const installSheets = (page: Page) =>
+  page.evaluate(() => (window as unknown as { installSheets?: number }).installSheets ?? 0);
+
+/** Makes every page of the context open as the installed app does, in a window of its own. Call it before opening the app. */
+export async function asInstalled(page: Page) {
+  await page.addInitScript(() => {
+    const matchMedia = window.matchMedia.bind(window);
+    // A list of matches has only getters, so the answer is a copy that says it matches.
+    window.matchMedia = (query: string) => {
+      const list = matchMedia(query);
+      if (!query.includes('display-mode: standalone')) return list;
+      return {
+        media: query,
+        matches: true,
+        onchange: null,
+        addEventListener: list.addEventListener.bind(list),
+        removeEventListener: list.removeEventListener.bind(list),
+        addListener: list.addListener.bind(list),
+        removeListener: list.removeListener.bind(list),
+        dispatchEvent: list.dispatchEvent.bind(list),
+      };
+    };
+  });
+}

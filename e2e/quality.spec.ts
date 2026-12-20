@@ -4,6 +4,7 @@ import {
   chooseFile,
   download,
   newSong,
+  offerInstall,
   openApp,
   openForSheet,
   openMusic,
@@ -147,6 +148,28 @@ const screens: Record<string, (page: Page) => Promise<unknown>> = {
   settings: async (page) => {
     await screens.songs(page);
     await page.getByRole('button', { name: 'Settings' }).click();
+  },
+  'install suggestion': async (page) => {
+    await screens.songs(page);
+    await offerInstall(page, 'accepted');
+    await page.getByText('fortissimo works as an app too').waitFor();
+  },
+  'install steps': async (page) => {
+    await page.context().addInitScript(() => {
+      Object.defineProperty(navigator, 'userAgent', {
+        value:
+          'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
+      });
+    });
+    await screens.songs(page);
+    await page.getByRole('button', { name: 'Install fortissimo' }).click();
+    await page.getByRole('dialog', { name: 'Adding fortissimo to your Home Screen' }).waitFor();
+  },
+  'settings with install': async (page) => {
+    await screens.songs(page);
+    await offerInstall(page, 'accepted');
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('heading', { name: 'Install', exact: true }).waitFor();
   },
   'deleting a song': async (page) => {
     await screens.songs(page);

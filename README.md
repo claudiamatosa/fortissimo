@@ -57,6 +57,7 @@ Committing runs Biome on the staged files. If it stops a commit, `npm run format
 - `audio` decodes, plays and renders sound.
 - `project` describes the open song and its undo history, saves songs in IndexedDB (`library.ts`), and reads and writes `.fortissimo` files.
 - `offline` is the service worker (`serviceWorker.ts`, built as `sw.js` with the names of every file of the build), what it keeps, and checking for updates.
+- `install` works out how the app can be installed (`installState.ts`), keeps the browser install event for a button to use later (`installer.ts`), and asks the browser to keep saved songs (`persist.ts`).
 
 `src/design-system`, `src/i18n` and `src/shared` hold the design kit, text and small helpers. In `src/app`, routing, providers and interface helpers have folders of their own, and `src/shared` is divided into `dom`, `hooks` and `text`.
 
@@ -75,6 +76,17 @@ A song is kept in the browser and saved there after every change. A `.fortissimo
 End-to-end tests run as a browser that can only download. A test that needs one of the other two sets `fileAccess` to `files` or `share` (`e2e/test.ts`).
 
 Addresses use `#` because GitHub Pages cannot redirect paths. Each song's pages include its ID, so refreshing opens the same song.
+
+### Installing
+
+The app can be installed from Chrome and Edge, and added to the Home Screen or Dock from Safari. `src/core/install` tells the cases apart, and the songs page suggests installing once there is a song. The icons in `public/icons` and the screenshots in `public/screenshots` are made by scripts, and are committed:
+
+```sh
+npm run icons        # the PNG icons, from public/icon.svg
+npm run screenshots  # the pictures shown when installing, from the build for end to end tests
+```
+
+Run `npm run icons` again after changing `public/icon.svg`. Run `npm run screenshots` again after changing the songs page, so that the pictures match it.
 
 ## Languages
 

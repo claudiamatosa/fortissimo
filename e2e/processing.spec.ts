@@ -127,6 +127,18 @@ test.describe('waiting for Let’s practise!', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Add a piece' })).toBeVisible();
   });
 
+  test('brings the details into view on phones once the score is ready', async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) > 700, 'Larger screens show the details beside the steps.');
+    // A short phone, where the steps fill the screen.
+    await page.setViewportSize({ width: 360, height: 480 });
+    await openApp(page, 'slow');
+    await chooseFile(page);
+    const name = page.getByLabel('Song name');
+    await expect(name).not.toBeInViewport();
+    await expect(page.getByRole('region', { name: 'Ready when you are' })).toBeVisible({ timeout: 30_000 });
+    await expect(name).toBeInViewport();
+  });
+
   test('keeps the name, who it is by and the link typed while the score is made', async ({ page }) => {
     const isPhone = (page.viewportSize()?.width ?? 0) <= 700;
     await openApp(page, 'slow');

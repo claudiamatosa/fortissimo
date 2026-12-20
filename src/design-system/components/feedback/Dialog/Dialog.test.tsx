@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { expect, test, vi } from 'vitest';
 import { Dialog } from './Dialog';
 
@@ -42,4 +43,25 @@ test('takes other actions in place of its buttons', () => {
     </Dialog>,
   );
   expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(['Choose another']);
+});
+
+function Opener() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Open
+      </button>
+      {open && <Dialog title="Shown" close="Close" onCancel={() => setOpen(false)} />}
+    </>
+  );
+}
+
+test('puts the keyboard back where it was once closed', async () => {
+  render(<Opener />);
+  await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+  screen.getByRole('button', { name: 'Close' }).focus();
+  await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Open' })).toHaveFocus();
 });

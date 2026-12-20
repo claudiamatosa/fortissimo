@@ -39,7 +39,16 @@ export function Dialog({
 }: DialogProps) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => dialog.current!.showModal(), []);
+  useEffect(() => {
+    const element = dialog.current!;
+    // The dialog goes with the component, so the keyboard would be left on the page itself.
+    const before = document.activeElement;
+    element.showModal();
+    return () => {
+      if (element.open) element.close();
+      if (before instanceof HTMLElement && before.isConnected) before.focus();
+    };
+  }, []);
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: clicking outside is a shortcut; the keyboard has Escape and the button.
     <dialog

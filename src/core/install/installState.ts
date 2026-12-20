@@ -10,6 +10,20 @@ export interface InstallFacts {
   touchPoints: number;
 }
 
+type Standalone = Navigator & { standalone?: boolean };
+
+/** Whether the app is open as its own window: the display mode elsewhere, and `navigator.standalone` on iPhone and iPad. */
+export function isStandalone(target: Window): boolean {
+  try {
+    return (
+      !!target.matchMedia?.('(display-mode: standalone)')?.matches ||
+      (target.navigator as Standalone)?.standalone === true
+    );
+  } catch {
+    return false;
+  }
+}
+
 /** The first Safari that can add a website to the Dock. */
 const MAC_SAFARI_INSTALL = 17;
 

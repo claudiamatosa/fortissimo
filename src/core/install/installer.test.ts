@@ -79,6 +79,20 @@ describe('startInstall', () => {
     expect(installer.state()).toBe('installed');
   });
 
+  it('asks again for songs to be kept once installed', async () => {
+    const target = fakeWindow();
+    const persist = vi.fn(async () => true);
+    Object.assign(target.navigator, { storage: { persisted: async () => false, persist } });
+    localStorage.setItem('storage-asked', '1');
+    try {
+      startInstall(target);
+      target.dispatchEvent(new Event('appinstalled'));
+      await vi.waitFor(() => expect(persist).toHaveBeenCalledOnce());
+    } finally {
+      localStorage.removeItem('storage-asked');
+    }
+  });
+
   it('starts installed in a standalone display mode', () => {
     expect(startInstall(fakeWindow({ standaloneQuery: true })).state()).toBe('installed');
   });

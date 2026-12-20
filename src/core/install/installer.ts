@@ -1,4 +1,5 @@
-import { type InstallState, installState } from './installState';
+import { type InstallState, installState, isStandalone } from './installState';
+import { keepSongs } from './persist';
 
 /** Not in the TypeScript library: the event Chrome and Edge send when the app can be installed. */
 interface BeforeInstallPromptEvent extends Event {
@@ -13,13 +14,10 @@ export interface Installer {
   install: () => Promise<boolean>;
 }
 
-type Standalone = Navigator & { standalone?: boolean };
-
 function listen(target: Window): Installer {
   const listeners = new Set<() => void>();
   let event: BeforeInstallPromptEvent | undefined;
-  let installed =
-    target.matchMedia?.('(display-mode: standalone)')?.matches || (target.navigator as Standalone).standalone === true;
+  let installed = isStandalone(target);
   const tell = () => {
     for (const listener of listeners) listener();
   };
@@ -34,6 +32,8 @@ function listen(target: Window): Installer {
     installed = true;
     event = undefined;
     tell();
+    // Browsers that refused to keep songs in a tab often agree for an installed app.
+    void keepSongs(target.navigator.storage, undefined, true);
   });
 
   return {

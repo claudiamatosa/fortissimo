@@ -13,12 +13,39 @@ const fakeMemory = () => {
   } as unknown as Storage;
 };
 
-test('asks once', async () => {
+test('asks once in a browser tab', async () => {
   const { storage, asked } = fakeStorage(false);
   const memory = fakeMemory();
-  await keepSongs(storage, memory);
-  await keepSongs(storage, memory);
+  await keepSongs(storage, memory, false);
+  await keepSongs(storage, memory, false);
   expect(asked).toHaveBeenCalledTimes(1);
+});
+
+test('asks again once installed, after a refusal in the browser tab', async () => {
+  const { storage, asked } = fakeStorage(false, async () => false);
+  const memory = fakeMemory();
+  await keepSongs(storage, memory, false);
+  await keepSongs(storage, memory, true);
+  expect(asked).toHaveBeenCalledTimes(2);
+});
+
+test('doesn’t ask the installed app when already kept', async () => {
+  const { storage, asked } = fakeStorage(true);
+  await keepSongs(storage, fakeMemory(), true);
+  expect(asked).not.toHaveBeenCalled();
+});
+
+test('finds out by itself whether the app is open as its own window', async () => {
+  const { storage, asked } = fakeStorage(false);
+  const memory = fakeMemory();
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(display-mode: standalone)' }));
+  try {
+    await keepSongs(storage, memory);
+    await keepSongs(storage, memory);
+    expect(asked).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
 
 test('doesn’t ask when already kept', async () => {

@@ -36,7 +36,9 @@ test('finds the Music as text switch by its name, from the score', async ({ page
     reader,
     /^image, Full violin score for Ode to Joy\. You can read every note in words with Music as text, under Show\.$/,
   );
-  expect(await listenFor(reader, /^switch, Music as text/)).toBe('switch, Music as text, not checked');
+  expect(await listenFor(reader, /^switch, Music as text/)).toBe(
+    'switch, Music as text, Every note written out in words, bar by bar, in place of the drawn music. It will stay on for every song., not checked',
+  );
   await reader.act();
   await expect(page.getByRole('switch', { name: 'Music as text' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByRole('heading', { level: 3, name: 'Bar 1', exact: true })).toBeVisible();

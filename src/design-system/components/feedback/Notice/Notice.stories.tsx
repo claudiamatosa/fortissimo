@@ -13,7 +13,16 @@ export const Default: StoryObj = {
 };
 export const Reminder: StoryObj = {
   render: () => (
-    <Notice kind="reminder" title="What is worth doing" actions={<Button appearance="primary">Do it</Button>}>
+    <Notice
+      kind="reminder"
+      title="What is worth doing"
+      actions={
+        <>
+          <Button appearance="quiet">Not now</Button>
+          <Button appearance="on-dark">Do it</Button>
+        </>
+      }
+    >
       Why, in a few words.
     </Notice>
   ),

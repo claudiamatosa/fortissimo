@@ -1,8 +1,10 @@
 # fortissimo
 
-A violin practice app that allows students to practise their own pieces, and teachers to arrange and compose music for students. The music the user uploads stays in their browser and is processed there, so it's completely private.
+An app that helps students practise violin pieces by playing along, and teachers to arrange and compose music for students. The music the user uploads stays in their browser and is processed there, so it's completely private.
 
-What the app does, part by part, is in [docs/functionality](docs/functionality/README.md).
+Preview at: [fortissimo.claudiamatosa.dev](https://fortissimo.claudiamatosa.dev)
+
+Functionality docs: [docs/functionality](docs/functionality/README.md)
 
 ## Technical purpose
 

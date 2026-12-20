@@ -44,9 +44,11 @@ try {
     const page = await context.newPage();
     await page.goto(`${ORIGIN}/?engine=ok#/add`);
     await page.getByLabel('Choose a file').setInputFiles('e2e/fixtures/northbound.mp3');
+    // A new score waits here, so that the details can be finished.
+    await page.getByRole('button', { name: 'Let’s practise!' }).click();
     await page.getByRole('heading', { level: 1, name: 'Practice northbound' }).waitFor();
-    await page.getByTestId('save-status').waitFor();
-    await page.getByText('Saved in this browser').waitFor();
+    // Not shown on phones, but there all the same.
+    await page.getByTestId('save-status').filter({ hasText: 'Saved in this browser' }).waitFor({ state: 'attached' });
     await page.getByRole('banner').getByRole('link', { name: 'Your music' }).click();
     await page.getByRole('searchbox', { name: 'Find a song' }).waitFor();
     await page.locator('[data-song]').first().waitFor();

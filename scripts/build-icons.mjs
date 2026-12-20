@@ -2,7 +2,8 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
-const BACKGROUND = '#4a3f54';
+// The colour of the square in the icon, so that the icon and what surrounds it are one surface once a phone has cut the shape.
+const BACKGROUND = '#352c3e';
 const svg = readFileSync('public/icon.svg', 'utf8');
 mkdirSync('public/icons', { recursive: true });
 

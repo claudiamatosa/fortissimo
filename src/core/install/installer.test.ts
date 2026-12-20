@@ -1,0 +1,87 @@
+import { describe, expect, it, vi } from 'vitest';
+import { startInstall } from './installer';
+
+const MAC_SAFARI_16 =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Safari/605.1.15';
+
+function fakeWindow({ standaloneQuery = false, standalone }: { standaloneQuery?: boolean; standalone?: boolean } = {}) {
+  const target = new EventTarget();
+  Object.assign(target, {
+    matchMedia: (query: string) => ({ matches: query === '(display-mode: standalone)' && standaloneQuery }),
+    navigator: { userAgent: MAC_SAFARI_16, maxTouchPoints: 0, standalone },
+  });
+  return target as unknown as Window;
+}
+
+function promptEvent(outcome: 'accepted' | 'dismissed') {
+  const event = new Event('beforeinstallprompt', { cancelable: true });
+  const prompt = vi.fn(async () => {});
+  Object.assign(event, { prompt, userChoice: Promise.resolve({ outcome }) });
+  return { event, prompt };
+}
+
+describe('startInstall', () => {
+  it('keeps the event', () => {
+    const target = fakeWindow();
+    const installer = startInstall(target);
+    const listener = vi.fn();
+    installer.subscribe(listener);
+    const { event } = promptEvent('accepted');
+    target.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(installer.state()).toBe('prompt');
+    expect(listener).toHaveBeenCalled();
+  });
+
+  it('opens the sheet', async () => {
+    const target = fakeWindow();
+    const installer = startInstall(target);
+    const { event, prompt } = promptEvent('accepted');
+    target.dispatchEvent(event);
+    await expect(installer.install()).resolves.toBe(true);
+    expect(prompt).toHaveBeenCalledTimes(1);
+  });
+
+  it('can’t use an event twice', async () => {
+    const target = fakeWindow();
+    const installer = startInstall(target);
+    const first = promptEvent('dismissed');
+    target.dispatchEvent(first.event);
+    await expect(installer.install()).resolves.toBe(false);
+    expect(installer.state()).not.toBe('prompt');
+    await expect(installer.install()).resolves.toBe(false);
+    expect(first.prompt).toHaveBeenCalledTimes(1);
+    target.dispatchEvent(promptEvent('dismissed').event);
+    expect(installer.state()).toBe('prompt');
+  });
+
+  it('notices installing', () => {
+    const target = fakeWindow();
+    const installer = startInstall(target);
+    target.dispatchEvent(new Event('appinstalled'));
+    expect(installer.state()).toBe('installed');
+  });
+
+  it('starts installed in a standalone display mode', () => {
+    expect(startInstall(fakeWindow({ standaloneQuery: true })).state()).toBe('installed');
+  });
+
+  it('starts installed when Safari says it is standalone', () => {
+    expect(startInstall(fakeWindow({ standalone: true })).state()).toBe('installed');
+  });
+
+  it('stops telling', () => {
+    const target = fakeWindow();
+    const installer = startInstall(target);
+    const listener = vi.fn();
+    const stop = installer.subscribe(listener);
+    stop();
+    target.dispatchEvent(promptEvent('accepted').event);
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('returns the same installer for the same window', () => {
+    const target = fakeWindow();
+    expect(startInstall(target)).toBe(startInstall(target));
+  });
+});

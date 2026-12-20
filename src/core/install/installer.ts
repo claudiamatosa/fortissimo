@@ -1,0 +1,75 @@
+import { type InstallState, installState } from './installState';
+
+/** Not in the TypeScript library: the event Chrome and Edge send when the app can be installed. */
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+export interface Installer {
+  state: () => InstallState;
+  subscribe: (listener: () => void) => () => void;
+  /** Opens the browser install sheet. `false` when there is no event to use or the sheet was dismissed. */
+  install: () => Promise<boolean>;
+}
+
+type Standalone = Navigator & { standalone?: boolean };
+
+function listen(target: Window): Installer {
+  const listeners = new Set<() => void>();
+  let event: BeforeInstallPromptEvent | undefined;
+  let installed =
+    target.matchMedia('(display-mode: standalone)').matches || (target.navigator as Standalone).standalone === true;
+  const tell = () => {
+    for (const listener of listeners) listener();
+  };
+
+  // The event is kept, so that the sheet opens from a button later instead of when the browser decides.
+  target.addEventListener('beforeinstallprompt', (next) => {
+    next.preventDefault();
+    event = next as BeforeInstallPromptEvent;
+    tell();
+  });
+  target.addEventListener('appinstalled', () => {
+    installed = true;
+    event = undefined;
+    tell();
+  });
+
+  return {
+    state: () =>
+      installState({
+        standalone: installed,
+        hasPrompt: !!event,
+        userAgent: target.navigator.userAgent,
+        touchPoints: target.navigator.maxTouchPoints,
+      }),
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    install: async () => {
+      const used = event;
+      if (!used) return false;
+      // An event opens the sheet once, whatever the answer.
+      event = undefined;
+      tell();
+      await used.prompt();
+      return (await used.userChoice).outcome === 'accepted';
+    },
+  };
+}
+
+const started = new WeakMap<Window, Installer>();
+
+/** Starts listening on the first call for a window, and returns that same installer on later calls. */
+export function startInstall(target: Window = window): Installer {
+  let installer = started.get(target);
+  if (!installer) {
+    installer = listen(target);
+    started.set(target, installer);
+  }
+  return installer;
+}

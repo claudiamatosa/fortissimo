@@ -9,6 +9,7 @@ import { createRoot } from 'react-dom/client';
 import { showColours } from '@/app/hooks/useColours';
 import { createRouter } from '@/app/routing/router';
 import { browserEngine } from '@/core/engine/browserEngine';
+import { startInstall } from '@/core/install/installer';
 import { startOffline } from '@/core/offline/updates';
 import { browserLibrary } from '@/core/project/library';
 import { I18nProvider } from '@/i18n/I18nProvider';
@@ -32,6 +33,8 @@ async function chooseSheetReader() {
 showColours();
 // Only built apps: the development server changes its files all the time.
 if (import.meta.env.PROD) void startOffline();
+// In every mode, as the browser can offer installing before the page is drawn.
+startInstall();
 const [engine, reader, language] = await Promise.all([chooseEngine(), chooseSheetReader(), loadLocale()]);
 const router = createRouter(engine, browserLibrary(), reader);
 createRoot(document.getElementById('root')!).render(

@@ -71,7 +71,7 @@ export function PlayingHelp({ position, follow, onFollow }: PlayingHelpProps) {
         <ViolinChoice surface="dark" className={styles.violins} value={violins.shown} onChange={violins.show} />
       )}
       <h3 className={styles.heading}>{t('help.show')}</h3>
-      <ShowSwitches surface="dark" follow={follow} onFollow={onFollow} />
+      <ShowSwitches surface="dark" follow={follow} onFollow={onFollow} musicText />
     </SidePanel>
   );
 }

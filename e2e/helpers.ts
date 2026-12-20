@@ -76,6 +76,15 @@ export async function openShow(page: Page) {
 }
 export const close = (page: Page) => page.keyboard.press('Escape');
 
+/** Turns on Music as text, in Playing help, or under More on phones. */
+export async function turnOnMusicText(page: Page) {
+  await openShow(page);
+  const music = page.getByRole('switch', { name: 'Music as text' });
+  await music.click();
+  await expect(music).toHaveAttribute('aria-checked', 'true');
+  await close(page);
+}
+
 /** Changes the level above the music, or under More on phones. */
 export async function chooseLevel(page: Page, level: string) {
   const button = page.getByRole('button', { name: /^Level, / });

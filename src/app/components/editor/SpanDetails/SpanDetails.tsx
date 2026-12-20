@@ -1,5 +1,5 @@
-import { useItemText } from '@/app/components/editor/useItemText';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
+import { useItemText } from '@/app/hooks/useItemText';
 import { useOpenProject } from '@/core/project/projectStore';
 import type { Span, WrittenNote } from '@/core/score/types';
 import { Button } from '@/design-system/components/actions/Button/Button';

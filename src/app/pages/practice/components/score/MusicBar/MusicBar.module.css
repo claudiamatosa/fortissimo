@@ -1,0 +1,75 @@
+/* The heading beside the notes, as drawn in Figma. Bars out of view are left until they are scrolled to. */
+.bar {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: var(--space-16);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 160px;
+}
+
+.bar h3 {
+  font: var(--type-heading-item);
+  color: var(--text-primary);
+}
+
+.contents,
+.line {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.sign {
+  font: var(--type-label-small);
+  color: var(--text-accent);
+}
+
+.violin {
+  font: var(--type-label-small);
+  color: var(--text-secondary);
+}
+
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  min-height: 44px;
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-8);
+  background: var(--surface-paper);
+  font: var(--type-body-default);
+  color: var(--text-primary);
+  text-align: start;
+}
+
+.note:hover {
+  border-color: var(--border-strong);
+}
+
+/* The note playback is at. */
+.note[aria-current='true'] {
+  border: 2px solid var(--score-current-note);
+  padding: calc(var(--space-8) - 1px) calc(var(--space-12) - 1px);
+  background: var(--score-current-note-background);
+}
+
+/* Phones: the heading above the notes, and one note to a line. */
+@media (max-width: 700px) {
+  .bar {
+    grid-template-columns: 1fr;
+  }
+
+  .notes {
+    flex-direction: column;
+  }
+
+  .note {
+    width: 100%;
+  }
+}

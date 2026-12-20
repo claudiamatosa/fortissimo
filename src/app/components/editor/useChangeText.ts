@@ -1,5 +1,5 @@
 import { isJump, JUMPS } from '@/app/components/editor/jumps';
-import { useItemText } from '@/app/components/editor/useItemText';
+import { useItemText } from '@/app/hooks/useItemText';
 import type { ScoreChange, SymbolName } from '@/core/score/describe';
 import { isNote } from '@/core/score/items';
 import type { ScoreItem, ViolinString } from '@/core/score/types';

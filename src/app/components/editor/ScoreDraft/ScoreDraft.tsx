@@ -1,10 +1,10 @@
 import { DraftNote } from '@/app/components/editor/DraftNote/DraftNote';
 import { DraftRest } from '@/app/components/editor/DraftRest/DraftRest';
-import { useItemText } from '@/app/components/editor/useItemText';
 import { type Draft, draftPitch } from '@/app/components/editor/useScoreEditor';
 import { type Anchor, heightOf, xOf } from '@/app/components/score/ScoreView/geometry';
 import type { DrawnMeasure } from '@/app/components/score/ScoreView/useDrawnScore';
 import scoreStyles from '@/app/components/score/score.module.css';
+import { useItemText } from '@/app/hooks/useItemText';
 import { useOpenProject } from '@/core/project/projectStore';
 import { keyAtTick } from '@/core/score/movements';
 import { SIXTEENTH } from '@/core/score/ticks';

@@ -1,6 +1,6 @@
-import { useItemText } from '@/app/components/editor/useItemText';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
 import { Fingerboard } from '@/app/components/score/Fingerboard/Fingerboard';
+import { useItemText } from '@/app/hooks/useItemText';
 import { useOpenProject } from '@/core/project/projectStore';
 import { keyAtTick } from '@/core/score/movements';
 import { type Place, placesFor } from '@/core/score/strings';

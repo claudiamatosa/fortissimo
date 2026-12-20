@@ -20,3 +20,10 @@ export const linkedFile = ({ copy }: Copied) => copy?.file;
 /** After a change that the last file doesn't have. */
 export const outdated = <T extends Copied>(song: T): T =>
   song.copy && !song.copy.changed ? { ...song, copy: { ...song.copy, changed: true } } : song;
+
+/** After a file couldn't be written: the next save asks where to put it. */
+export const unlinked = <T extends Copied>(song: T): T => {
+  if (!song.copy?.file) return song;
+  const { file: _, ...copy } = song.copy;
+  return { ...song, copy };
+};

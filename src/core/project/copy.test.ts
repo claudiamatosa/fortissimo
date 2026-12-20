@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { isCopied, linkedFile, outdated, withCopy } from './copy';
+import { isCopied, linkedFile, outdated, unlinked, withCopy } from './copy';
 
 test('knows whether the latest version is in a file', () => {
   vi.spyOn(Date, 'now').mockReturnValue(1000);
@@ -35,4 +35,11 @@ test('drops the link when a file is saved somewhere else', () => {
   const linked = withCopy({ copy: undefined }, file);
   expect(linkedFile(withCopy(linked))).toBeUndefined();
   expect(linkedFile({ copy: undefined })).toBeUndefined();
+});
+
+test('unlinks a song from a file that couldn’t be written, keeping what is known about its last copy', () => {
+  const linked = outdated(withCopy({ copy: undefined }, file));
+  expect(unlinked(linked).copy).toEqual({ at: expect.any(Number), changed: true });
+  const plain = { copy: { at: 1 } };
+  expect(unlinked(plain)).toBe(plain);
 });

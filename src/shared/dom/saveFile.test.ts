@@ -1,40 +1,10 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { fakeFile } from '@/test/fakeFile';
 import * as downloads from './download';
 import { linkOf, saveFile, saveWay } from './saveFile';
 
 const content = new Blob(['song'], { type: 'application/octet-stream' });
 const error = (name: string) => new DOMException(name, name);
-
-interface Fake {
-  permission?: PermissionState;
-  /** Moved or deleted since it was linked. */
-  gone?: boolean;
-  /** No room left, or locked by another program. */
-  full?: boolean;
-}
-
-function fakeFile({ permission = 'granted', gone, full }: Fake = {}) {
-  const written: Blob[] = [];
-  const abort = vi.fn(async () => {});
-  const link = {
-    kind: 'file',
-    name: 'song.fortissimo',
-    requestPermission: vi.fn(async () => permission),
-    getFile: vi.fn(async () => {
-      if (gone) throw error('NotFoundError');
-      return new File([], 'song.fortissimo');
-    }),
-    createWritable: vi.fn(async () => ({
-      write: async (blob: Blob) => {
-        if (full) throw error('QuotaExceededError');
-        written.push(blob);
-      },
-      close: async () => {},
-      abort,
-    })),
-  };
-  return { link: link as unknown as FileSystemFileHandle, written, abort, asked: link.requestPermission };
-}
 
 const build = () => vi.fn(async () => content);
 const options = (more: { link?: FileSystemFileHandle; content?: () => Promise<Blob> } = {}) => ({

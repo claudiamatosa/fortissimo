@@ -17,7 +17,7 @@ import {
   type Step,
   type Update,
 } from '@/core/engine/types';
-import { isCopied, outdated, withCopy } from '@/core/project/copy';
+import { isCopied, linkedFile, outdated, unlinked, withCopy } from '@/core/project/copy';
 import { moveEndings } from '@/core/project/endings';
 import { EXAMPLE_ID, exampleSong, isExample } from '@/core/project/example';
 import { WORTH_RETRYING } from '@/core/project/failures';
@@ -70,6 +70,7 @@ import { withViolin } from '@/core/score/violins';
 import type { SheetReader, SheetUpdate } from '@/core/sheet/types';
 import { useT } from '@/i18n/useT';
 import { download } from '@/shared/dom/download';
+import { saveFile as saveToFile } from '@/shared/dom/saveFile';
 import { fileSlug, formatTime } from '@/shared/text/format';
 
 const DEFAULT_SETTINGS: PracticeSettings = { difficulty: 'Beginner', accompaniment: 'backing-metronome', position: 0 };
@@ -104,6 +105,9 @@ export function ProjectProvider({
   const [hardToRead, setHardToRead] = useState<{ fileName: string; song: Project }>();
   const [project, setProject] = useState<Project>();
   const [opened, setOpened] = useState<{ id: string; linked: boolean }>();
+  const [fileSaving, setFileSaving] = useState<'saving' | 'failed'>();
+  // Known at once, where the state is only known after the next drawing.
+  const savingFile = useRef(false);
   // Sheet music in MusicXML, read and waiting for its details.
   const [naming, setNaming] = useState<{ song: Project; details: SongDetails }>();
   const [songs, setSongs] = useState<SavedSong[]>();
@@ -490,9 +494,21 @@ export function ProjectProvider({
   };
 
   const saveFile = async () => {
-    if (!project) return;
-    await downloadSong(project);
-    setProject((p) => (p?.id === project.id ? withCopy(p) : p));
+    if (!project || isBlank(project) || isExample(project) || savingFile.current) return;
+    savingFile.current = true;
+    setFileSaving('saving');
+    const result = await saveToFile({
+      name: `${fileSlug(project.title)}${FILE_ENDING}`,
+      description: t('file.kind'),
+      content: () => fileOf(project),
+      link: linkedFile(project),
+    });
+    savingFile.current = false;
+    setFileSaving(result.state === 'failed' ? 'failed' : undefined);
+    const isSame = (song?: Project): song is Project => song?.id === project.id;
+    if (result.state === 'saved') setProject((p) => (isSame(p) ? withCopy(p, result.link) : p));
+    // The same file would most likely fail again, so the next save asks where to put it.
+    if (result.state === 'failed') setProject((p) => (isSame(p) ? unlinked(p) : p));
   };
 
   const store: ProjectStore = {
@@ -605,6 +621,8 @@ export function ProjectProvider({
     resetScore: () => changeHistory(reset),
     skipCopy: () => setProject((p) => p && { ...p, reminded: true }),
     saveFile,
+    fileSaving,
+    dismissFileProblem: () => setFileSaving(undefined),
     saveCopy,
     saveMusic: async (ids, onPiece, signal) => {
       // One song is the file it has always been, which older versions of the app open too.

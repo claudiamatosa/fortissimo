@@ -197,6 +197,7 @@
   "failure.unsupported.text": "An update to this browser may be all it takes. Until then, saved songs will still open here.",
   "failure.unsupported.title": "Scores can’t be made in this browser",
   "file.copy": "Save a copy",
+  "file.kind": "fortissimo song",
   "file.open": "Open saved music",
   "fingers.all": "On every note",
   "fingers.hint": "Such as a 4th finger in place of an open string. A note higher up a lower string counts too.",

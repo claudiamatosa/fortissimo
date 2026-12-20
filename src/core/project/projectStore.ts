@@ -166,8 +166,15 @@ export interface ProjectStore {
   resetScore: () => void;
   /** Answers the reminder to save a copy of the open song with "Not now". It isn't shown again for this song. */
   skipCopy: () => void;
-  /** Downloads the open song as a .fortissimo file. */
-  saveFile: () => void;
+  /**
+   * Saves the open song as a .fortissimo file: over the file it is linked to, through the share sheet of a phone or
+   * tablet, or as a download, whichever the browser can do. Nothing happens while an earlier save is still going.
+   */
+  saveFile: () => Promise<void>;
+  /** A file is being saved, or the last one couldn't be written. */
+  fileSaving?: 'saving' | 'failed';
+  /** Closes the notice about a file that couldn't be written. */
+  dismissFileProblem: () => void;
   /** Downloads a song from the list, without opening it. */
   saveCopy: (id: string) => Promise<void>;
   /**

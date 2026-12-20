@@ -3,6 +3,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { decodeSong } from '@/core/audio/decode';
 import { type Analysis, type Engine, EngineError, type Update } from '@/core/engine/types';
+import { EXAMPLE_ID } from '@/core/project/example';
 import type { Library } from '@/core/project/library';
 import { openPracticeFile, savePracticeFile } from '@/core/project/practiceFile';
 import { type ProjectStore, useProjectStore } from '@/core/project/projectStore';
@@ -14,6 +15,7 @@ import type { SheetReader, SheetReading, SheetUpdate } from '@/core/sheet/types'
 import english from '@/i18n/en.json';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { download } from '@/shared/dom/download';
+import { fakeFile } from '@/test/fakeFile';
 import { bytes, musicXml, note, odeToJoy } from '@/test/musicXml';
 import { sampleProject } from '@/test/projects';
 import { savedSong } from '@/test/songs';
@@ -126,6 +128,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   vi.mocked(download).mockClear();
 });
 
@@ -361,6 +364,107 @@ test('saves the open song to the computer', async () => {
   await act(async () => store().saveFile());
   expect(download).toHaveBeenCalledWith('winter-song.fortissimo', expect.any(Blob));
   expect(savePracticeFile).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'winter' }), undefined, {});
+});
+
+test('writes over the file that a song was opened from', async () => {
+  vi.mocked(openPracticeFile).mockResolvedValue(sampleProject());
+  const { link, written } = fakeFile();
+  const { store } = setUp();
+  await act(() => store().openFile(new File([], 'a.fortissimo'), link));
+  const { score } = store().open!;
+  act(() => store().changeScore(remove(score, score.notes[0]).score));
+  expect(store().open!.project.copy).toMatchObject({ changed: true, file: link });
+  await act(async () => store().saveFile());
+  expect(written).toHaveLength(1);
+  expect(store().open!.project.copy).toEqual({ at: expect.any(Number), file: link });
+  expect(download).not.toHaveBeenCalled();
+});
+
+test('asks where to save a song once, and writes to that file from then on', async () => {
+  const { link, written } = fakeFile();
+  const picker = vi.fn(async () => link);
+  vi.stubGlobal('showSaveFilePicker', picker);
+  const { store } = setUp(fakeLibrary(sampleProject()));
+  await act(() => store().openSong('winter'));
+  await act(async () => store().saveFile());
+  expect(picker).toHaveBeenCalledWith(expect.objectContaining({ suggestedName: 'winter-song.fortissimo' }));
+  expect(store().open!.project.copy).toEqual({ at: expect.any(Number), file: link });
+  await act(async () => store().saveFile());
+  expect(picker).toHaveBeenCalledOnce();
+  expect(written).toHaveLength(2);
+});
+
+test('changes nothing when the window for saving is closed', async () => {
+  vi.stubGlobal('showSaveFilePicker', async () => {
+    throw new DOMException('closed', 'AbortError');
+  });
+  const { store } = setUp(fakeLibrary(sampleProject()));
+  await act(() => store().openSong('winter'));
+  await act(async () => store().saveFile());
+  expect(store().open!.project.copy).toBeUndefined();
+  expect(store().fileSaving).toBeUndefined();
+});
+
+test('says when a file couldn’t be written, and asks where to save the next time', async () => {
+  vi.mocked(openPracticeFile).mockResolvedValue(sampleProject());
+  const broken = fakeFile({ full: true });
+  const fresh = fakeFile();
+  const picker = vi.fn(async () => fresh.link);
+  vi.stubGlobal('showSaveFilePicker', picker);
+  const { store } = setUp();
+  await act(() => store().openFile(new File([], 'a.fortissimo'), broken.link));
+  const { score } = store().open!;
+  act(() => store().changeScore(remove(score, score.notes[0]).score));
+  await act(async () => store().saveFile());
+  expect(store().fileSaving).toBe('failed');
+  expect(store().open!.project.copy).toEqual({ at: expect.any(Number), changed: true });
+  await act(async () => store().saveFile());
+  expect(picker).toHaveBeenCalledOnce();
+  expect(store().fileSaving).toBeUndefined();
+  expect(store().open!.project.copy).toEqual({ at: expect.any(Number), file: fresh.link });
+  expect(fresh.written).toHaveLength(1);
+});
+
+test('saves a file once when it is asked for again before it is done', async () => {
+  const { link, written } = fakeFile();
+  let choose = (_: FileSystemFileHandle) => {};
+  const picker = vi.fn(
+    () =>
+      new Promise<FileSystemFileHandle>((resolve) => {
+        choose = resolve;
+      }),
+  );
+  vi.stubGlobal('showSaveFilePicker', picker);
+  const { store } = setUp(fakeLibrary(sampleProject()));
+  await act(() => store().openSong('winter'));
+  let saves: Promise<void>[] = [];
+  await act(async () => {
+    saves = [store().saveFile(), store().saveFile()];
+  });
+  expect(store().fileSaving).toBe('saving');
+  await act(async () => {
+    choose(link);
+    await Promise.all(saves);
+  });
+  expect(store().fileSaving).toBeUndefined();
+  expect(picker).toHaveBeenCalledOnce();
+  expect(written).toHaveLength(1);
+});
+
+test('has nothing to save for the example of a walkthrough', async () => {
+  const { store } = setUp();
+  await act(() => store().openSong(EXAMPLE_ID));
+  await act(async () => store().saveFile());
+  expect(download).not.toHaveBeenCalled();
+});
+
+test('unlinks a song when a copy of it is downloaded from the list', async () => {
+  vi.mocked(openPracticeFile).mockResolvedValue(sampleProject());
+  const { link } = fakeFile();
+  const { store } = setUp();
+  await act(() => store().openFile(new File([], 'a.fortissimo'), link));
+  await act(() => store().saveCopy('winter'));
+  expect(store().open!.project.copy).toEqual({ at: expect.any(Number) });
 });
 
 test('saves a copy of a song from the list, without opening it', async () => {

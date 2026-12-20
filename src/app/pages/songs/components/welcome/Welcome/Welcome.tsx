@@ -21,7 +21,13 @@ export function Welcome({ onCompose }: { onCompose?: () => void }) {
   const startWalkthrough = useWalkthrough();
   const drawn = { __html: logo };
   const open = (className: string | undefined, words: string) => (
-    <FileButton appearance="quiet" className={className} accept={ACCEPTED_FILES} onFile={(file) => void openFile(file)}>
+    <FileButton
+      linked
+      appearance="quiet"
+      className={className}
+      accept={ACCEPTED_FILES}
+      onFile={(file, link) => void openFile(file, link)}
+    >
       {words}
     </FileButton>
   );

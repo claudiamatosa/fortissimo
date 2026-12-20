@@ -5,6 +5,7 @@ import { FileButton } from '@/design-system/components/actions/FileButton/FileBu
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { useT } from '@/i18n/useT';
 import { opensCamera } from '@/shared/dom/camera';
+import { linkOf } from '@/shared/dom/saveFile';
 import { cx } from '@/shared/text/cx';
 import styles from './DropZone.module.css';
 
@@ -21,7 +22,8 @@ interface DropZoneProps {
   onFiles: (files: File[]) => void;
   /** Files that can be chosen. */
   accept: string;
-  onSaved: (file: File) => void;
+  /** With the link to the file, when it was dropped in a browser that can write to it again. */
+  onSaved: (file: File, link?: FileSystemFileHandle) => void;
   initialState?: DropZoneState;
 }
 
@@ -30,9 +32,12 @@ export function DropZone({ onFiles, accept, onSaved, initialState = 'default' }:
   const t = useT();
   const id = useId();
   const [state, setState] = useState(initialState);
-  const choose = (files: File[]) => {
+  const choose = (files: File[], link?: Promise<FileSystemFileHandle | undefined>) => {
     if (!files.length) return setState('default');
-    if (files.length === 1 && files[0].name.toLowerCase().endsWith(SAVED_FILES)) return onSaved(files[0]);
+    if (files.length === 1 && files[0].name.toLowerCase().endsWith(SAVED_FILES)) {
+      if (!link) return onSaved(files[0]);
+      return void link.then((file) => onSaved(files[0], file));
+    }
     const accepted = files.every((file) => isAcceptedFile(file.name));
     setState(accepted ? 'default' : 'wrong-file');
     if (accepted) onFiles(files);
@@ -53,7 +58,10 @@ export function DropZone({ onFiles, accept, onSaved, initialState = 'default' }:
       }}
       onDrop={(event) => {
         event.preventDefault();
-        choose([...event.dataTransfer.files]);
+        const files = [...event.dataTransfer.files];
+        const item = event.dataTransfer.items?.[0];
+        // Asked for now: once the drop is over, the browser no longer says where a file came from.
+        choose(files, files.length === 1 && item ? linkOf(item) : undefined);
       }}
     >
       <label htmlFor={id} data-testid="drop-icon">
@@ -73,7 +81,7 @@ export function DropZone({ onFiles, accept, onSaved, initialState = 'default' }:
           size="large"
           accept={accept}
           onFile={(file) => choose([file])}
-          onFiles={choose}
+          onFiles={(files) => choose(files)}
         >
           {t('drop.choose')}
         </FileButton>
@@ -95,7 +103,7 @@ export function DropZone({ onFiles, accept, onSaved, initialState = 'default' }:
         <div>
           <dt>{t('drop.saved')}</dt>
           <dd>
-            <FileButton className={styles.link} accept={SAVED_FILES} onFile={onSaved}>
+            <FileButton linked className={styles.link} accept={SAVED_FILES} onFile={onSaved}>
               {t('file.open')}
             </FileButton>
           </dd>

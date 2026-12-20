@@ -130,7 +130,7 @@ export function ImportPage() {
               )}
               {another(retry ? 'secondary' : 'primary')}
               {NEEDS_SAVED.has(problem.reason) && (
-                <FileButton size="large" accept={SAVED_FILES} onFile={(file) => void openFile(file)}>
+                <FileButton linked size="large" accept={SAVED_FILES} onFile={(file, link) => void openFile(file, link)}>
                   {t('file.open')}
                 </FileButton>
               )}
@@ -143,7 +143,7 @@ export function ImportPage() {
         <DropZone
           accept={ACCEPTED_FILES}
           onFiles={(files) => void importFiles(files)}
-          onSaved={(file) => void openFile(file)}
+          onSaved={(file, link) => void openFile(file, link)}
         />
       )}
       {slowFile

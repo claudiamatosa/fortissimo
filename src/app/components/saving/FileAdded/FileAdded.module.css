@@ -1,0 +1,10 @@
+/* Over the top of the music, so that it doesn't move. */
+.added {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+}
+
+.added .notice {
+  box-shadow: 0 8px 24px rgb(2 27 32 / 35%);
+}

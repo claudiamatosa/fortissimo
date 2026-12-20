@@ -127,7 +127,11 @@ export interface ProjectStore {
   speed: () => Promise<Speed>;
   /** Opens an empty page to write a song in. */
   startSong: () => Promise<void>;
-  openFile: (file: File) => Promise<void>;
+  /** `link` is the file itself, in browsers that can write to it again. A file with several pieces isn't linked. */
+  openFile: (file: File, link?: FileSystemFileHandle) => Promise<void>;
+  /** The song that was just added from a file, until the notice about it is closed. */
+  opened?: { id: string; linked: boolean };
+  dismissOpened: () => void;
   /** A file with several pieces that was opened, until the person has chosen what to add. */
   adding?: MusicToAdd;
   /** Adds the chosen pieces to this browser. Says how many were added, and whether the rest couldn't be. */

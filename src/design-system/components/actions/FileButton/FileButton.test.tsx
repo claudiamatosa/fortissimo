@@ -29,3 +29,50 @@ test('lets every file be chosen on an iPhone, where files with endings such as .
   expect(screen.getByLabelText('Choose file')).not.toHaveAttribute('accept');
   vi.restoreAllMocks();
 });
+
+const linkedTo = (file: File) => ({ kind: 'file', getFile: async () => file }) as unknown as FileSystemFileHandle;
+const linkedButton = (onFile = vi.fn()) => {
+  render(
+    <FileButton linked accept=".fortissimo" onFile={onFile}>
+      Open saved music
+    </FileButton>,
+  );
+  return { onFile, input: screen.getByLabelText<HTMLInputElement>('Open saved music') };
+};
+
+test('hands over the link to the file as well, in browsers that can write to it again', async () => {
+  const file = new File(['x'], 'song.fortissimo');
+  const link = linkedTo(file);
+  const picker = vi.fn(async () => [link]);
+  vi.stubGlobal('showOpenFilePicker', picker);
+  const { onFile } = linkedButton();
+  await userEvent.click(screen.getByText('Open saved music'));
+  expect(picker).toHaveBeenCalledWith({ types: [{ accept: { 'application/octet-stream': ['.fortissimo'] } }] });
+  expect(onFile).toHaveBeenCalledExactlyOnceWith(file, link);
+  vi.unstubAllGlobals();
+});
+
+test('does nothing when the window for choosing a linked file is closed', async () => {
+  vi.stubGlobal('showOpenFilePicker', async () => {
+    throw new DOMException('closed', 'AbortError');
+  });
+  const { onFile } = linkedButton();
+  await userEvent.click(screen.getByText('Open saved music'));
+  expect(onFile).not.toHaveBeenCalled();
+  vi.unstubAllGlobals();
+});
+
+test('chooses a file the usual way where links aren’t available, or when asking for one fails', async () => {
+  const file = new File(['x'], 'song.fortissimo');
+  const { onFile, input } = linkedButton();
+  await userEvent.upload(input, file);
+  expect(onFile).toHaveBeenCalledExactlyOnceWith(file);
+  vi.stubGlobal('showOpenFilePicker', async () => {
+    throw new TypeError('not these types');
+  });
+  const opened = vi.fn();
+  input.showPicker = opened;
+  await userEvent.click(screen.getByText('Open saved music'));
+  await vi.waitFor(() => expect(opened).toHaveBeenCalledOnce());
+  vi.unstubAllGlobals();
+});

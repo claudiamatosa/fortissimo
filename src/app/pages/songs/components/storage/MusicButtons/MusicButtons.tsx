@@ -40,10 +40,11 @@ export function MusicButtons({ songs }: { songs: SavedSong[] }) {
         appearance={isSmall ? 'secondary' : 'on-bar'}
         icon="upload"
         className={styles.button}
+        linked
         accept={ACCEPTED_FILES}
-        onFile={(file) => {
+        onFile={(file, link) => {
           close?.();
-          void openFile(file);
+          void openFile(file, link);
         }}
       >
         {t('file.open')}

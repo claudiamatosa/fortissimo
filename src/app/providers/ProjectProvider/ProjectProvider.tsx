@@ -103,6 +103,7 @@ export function ProjectProvider({
   // A song read from pictures that may be hard to read, until the person decides.
   const [hardToRead, setHardToRead] = useState<{ fileName: string; song: Project }>();
   const [project, setProject] = useState<Project>();
+  const [opened, setOpened] = useState<{ id: string; linked: boolean }>();
   // Sheet music in MusicXML, read and waiting for its details.
   const [naming, setNaming] = useState<{ song: Project; details: SongDetails }>();
   const [songs, setSongs] = useState<SavedSong[]>();
@@ -384,7 +385,7 @@ export function ProjectProvider({
     return true;
   };
 
-  const openFile = async (file: File) => {
+  const openFile = async (file: File, link?: FileSystemFileHandle) => {
     try {
       if (await listMusic(file)) return;
     } catch (error) {
@@ -395,8 +396,9 @@ export function ProjectProvider({
     if (!(await mayReplaceSong())) return;
     setHardToRead(undefined);
     try {
-      const song = withCopy(await openPracticeFile(file));
+      const song = withCopy(await openPracticeFile(file), link);
       setProject(song);
+      setOpened({ id: song.id, linked: Boolean(link) });
       setProblem(undefined);
       void navigate(songPath(song.id, 'practice'));
     } catch (error) {
@@ -533,6 +535,8 @@ export function ProjectProvider({
     speed: () => engine.speed(),
     startSong,
     openFile,
+    opened,
+    dismissOpened: () => setOpened(undefined),
     openSong,
     readSongs,
     editSong: async (id, { title, composer, link }) => {

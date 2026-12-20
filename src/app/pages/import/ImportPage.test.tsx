@@ -12,7 +12,7 @@ test('starts with an audio file or a saved file', async () => {
   expect(store.process).toHaveBeenLastCalledWith(expect.objectContaining({ fileName: 'song.mp3' }));
   const practice = new File(['x'], 'song.fortissimo');
   await user.upload(screen.getByLabelText('Open saved music'), practice);
-  expect(store.openFile).toHaveBeenCalledExactlyOnceWith(practice);
+  expect(store.openFile).toHaveBeenCalledExactlyOnceWith(practice, undefined);
 });
 
 test('leaves a missing song to the songs page', () => {

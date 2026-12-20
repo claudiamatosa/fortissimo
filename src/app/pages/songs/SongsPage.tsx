@@ -74,7 +74,12 @@ export function SongsPage() {
             <Notice
               title={t('failure.song-not-found.title')}
               actions={
-                <FileButton appearance="primary" accept={ACCEPTED_FILES} onFile={(file) => void openFile(file)}>
+                <FileButton
+                  linked
+                  appearance="primary"
+                  accept={ACCEPTED_FILES}
+                  onFile={(file, link) => void openFile(file, link)}
+                >
                   {t('file.open')}
                 </FileButton>
               }

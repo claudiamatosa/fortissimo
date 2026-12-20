@@ -15,7 +15,7 @@ test('offers to add a piece, compose and open saved music where there is room to
   expect(screen.queryByText(sentence)).not.toBeInTheDocument();
   const file = new File(['x'], 'song.fortissimo');
   await user.upload(screen.getByLabelText('Open saved music'), file);
-  expect(store.openFile).toHaveBeenCalledExactlyOnceWith(file);
+  expect(store.openFile).toHaveBeenCalledExactlyOnceWith(file, undefined);
 });
 
 test('opens saved music from the second button where music can’t be written, and says where it can', async () => {
@@ -29,7 +29,7 @@ test('opens saved music from the second button where music can’t be written, a
   expect(add.compareDocumentPosition(open) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   const file = new File(['x'], 'song.fortissimo');
   await user.upload(open, file);
-  expect(store.openFile).toHaveBeenCalledExactlyOnceWith(file);
+  expect(store.openFile).toHaveBeenCalledExactlyOnceWith(file, undefined);
 });
 
 test('starts the walkthrough for students from the words that offer to show how it works', async () => {

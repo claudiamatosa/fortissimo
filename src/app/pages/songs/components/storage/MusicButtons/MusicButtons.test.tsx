@@ -32,7 +32,7 @@ test('opens saved music', async () => {
   const { user, store } = renderInApp(<MusicButtons songs={[copied]} />);
   const file = new File(['x'], 'music.fortissimo');
   await user.upload(screen.getByLabelText('Open saved music'), file);
-  expect(store.openFile).toHaveBeenCalledExactlyOnceWith(file);
+  expect(store.openFile).toHaveBeenCalledExactlyOnceWith(file, undefined);
 });
 
 test('keeps the two behind one button on a phone', async () => {

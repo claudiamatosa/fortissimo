@@ -6,6 +6,7 @@ import { RepeatPanel } from '@/app/components/playback/RepeatPanel/RepeatPanel';
 import { SoundPanel } from '@/app/components/playback/SoundPanel/SoundPanel';
 import { SpeedPanel } from '@/app/components/playback/SpeedPanel/SpeedPanel';
 import { CopyReminder } from '@/app/components/saving/CopyReminder/CopyReminder';
+import { FileAdded } from '@/app/components/saving/FileAdded/FileAdded';
 import { useMovements } from '@/app/hooks/useMovements';
 import { usePencil } from '@/app/hooks/usePencil';
 import { useReturnFocus } from '@/app/hooks/useReturnFocus';
@@ -113,6 +114,7 @@ export function PracticePage() {
     >
       <div className={styles.music}>
         <CopyReminder />
+        <FileAdded />
         <ScoreReader {...music} pencil={pencil} />
       </div>
       {!isSmall && <PlayingHelp position={written} follow={follow} onFollow={setFollow} />}

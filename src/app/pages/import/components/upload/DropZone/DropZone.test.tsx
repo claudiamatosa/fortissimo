@@ -82,6 +82,15 @@ test('opens a saved song, dropped or chosen', async () => {
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 
+test('gives the link to a dropped saved song, in browsers that can write to it again', async () => {
+  const { zone, onSaved } = setUp();
+  const saved = new File(['x'], 'Song.fortissimo');
+  const link = { kind: 'file' } as unknown as FileSystemFileHandle;
+  const items = [{ getAsFileSystemHandle: async () => link }];
+  fireEvent.drop(zone, { dataTransfer: { files: [saved], items } });
+  await vi.waitFor(() => expect(onSaved).toHaveBeenCalledExactlyOnceWith(saved, link));
+});
+
 test('takes a photo of sheet music where the camera can open', async () => {
   vi.spyOn(camera, 'opensCamera').mockReturnValue(true);
   const { user, onFiles } = setUp();

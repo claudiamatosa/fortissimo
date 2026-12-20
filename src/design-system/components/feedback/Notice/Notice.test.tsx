@@ -12,3 +12,14 @@ test('announces the problem and offers what to do next', () => {
   expect(alert).toHaveTextContent('Something went wrongClose other tabs.');
   expect(alert).toContainElement(screen.getByRole('button', { name: 'Try again' }));
 });
+
+test('shows another icon when it is given one', () => {
+  const { container, rerender } = render(<Notice title="Added">Saved here.</Notice>);
+  const usual = container.querySelector('svg')!.outerHTML;
+  rerender(
+    <Notice title="Added" icon="save">
+      Saved here.
+    </Notice>,
+  );
+  expect(container.querySelector('svg')!.outerHTML).not.toBe(usual);
+});

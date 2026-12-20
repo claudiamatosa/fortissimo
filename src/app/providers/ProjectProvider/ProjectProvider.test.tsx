@@ -313,6 +313,26 @@ test('opens a file straight into practice, and keeps it', async () => {
   expect(library.kept.has('winter')).toBe(true);
 });
 
+test('keeps the link to an opened file, and says once that the song was added', async () => {
+  vi.mocked(openPracticeFile).mockResolvedValue(sampleProject());
+  const link = { kind: 'file', name: 'a.fortissimo' } as unknown as FileSystemFileHandle;
+  const { library, store } = setUp();
+  await act(() => store().openFile(new File([], 'a.fortissimo'), link));
+  expect(store().open!.project.copy).toMatchObject({ file: link });
+  expect(library.kept.get('winter')!.copy).toMatchObject({ file: link });
+  expect(store().opened).toEqual({ id: 'winter', linked: true });
+  act(() => store().dismissOpened());
+  expect(store().opened).toBeUndefined();
+});
+
+test('opens a file without a link where the browser has none to give', async () => {
+  vi.mocked(openPracticeFile).mockResolvedValue(sampleProject());
+  const { store } = setUp();
+  await act(() => store().openFile(new File([], 'a.fortissimo')));
+  expect(store().open!.project.copy).not.toHaveProperty('file');
+  expect(store().opened).toEqual({ id: 'winter', linked: false });
+});
+
 test('stays on import when a practice file cannot be opened', async () => {
   vi.mocked(openPracticeFile).mockRejectedValue(new EngineError('not-practice'));
   const { store, path } = setUp();

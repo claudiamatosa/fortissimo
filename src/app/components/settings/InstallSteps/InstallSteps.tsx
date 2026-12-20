@@ -1,23 +1,32 @@
-import { useT } from '@/i18n/useT';
+import { useIntl } from 'react-intl';
+import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import styles from './InstallSteps.module.css';
 
 const KEYS = {
-  ios: { lead: 'install.ios.lead', steps: ['install.ios.1', 'install.ios.2', 'install.ios.3'] },
-  mac: { lead: 'install.mac.lead', steps: ['install.mac.1', 'install.mac.2', 'install.mac.3'] },
+  ios: { steps: ['install.ios.1', 'install.ios.2', 'install.ios.3'], done: 'install.ios.done' },
+  mac: { steps: ['install.mac.1', 'install.mac.2', 'install.mac.3'], done: 'install.mac.done' },
 } as const;
 
 /** The three steps for installing from Safari, which has no install button for the page to use. */
 export function InstallSteps({ device }: { device: 'ios' | 'mac' }) {
-  const t = useT();
-  const { lead, steps } = KEYS[device];
+  const intl = useIntl();
+  const { steps, done } = KEYS[device];
+  // Only the first step on iOS has a tag: the menu icon, drawn inline with a text alternative.
+  const menu = () => (
+    <span role="img" aria-label={intl.formatMessage({ id: 'install.ios.menu' })}>
+      <Icon name="menu-short" />
+    </span>
+  );
   return (
     <div className={styles.steps}>
-      <p>{t(lead)}</p>
       <ol>
         {steps.map((step) => (
-          <li key={step}>{t(step)}</li>
+          <li key={step}>
+            <span>{intl.formatMessage({ id: step }, { menu })}</span>
+          </li>
         ))}
       </ol>
+      <p>{intl.formatMessage({ id: done })}</p>
     </div>
   );
 }

@@ -48,6 +48,7 @@ export type IconName =
   | 'help'
   | 'hold'
   | 'left'
+  | 'menu-short'
   | 'mf'
   | 'minus'
   | 'mordent'

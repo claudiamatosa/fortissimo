@@ -32,7 +32,7 @@ function listen(target: Window): Installer {
     installed = true;
     event = undefined;
     tell();
-    // Browsers that refused to keep songs in a tab often agree for an installed app.
+    // Chrome and Safari often refuse a tab, and allow an installed app.
     void keepSongs(target.navigator.storage, undefined, true);
   });
 

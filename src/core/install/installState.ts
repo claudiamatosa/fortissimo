@@ -30,7 +30,7 @@ const MAC_SAFARI_INSTALL = 17;
 /** Browsers inside other apps, whose Share menu has no “Add to Home Screen”. */
 const IN_APP = /FBAN|FBAV|Instagram|Line\/|LinkedInApp|Twitter|TikTok|musical_ly|Snapchat|GSA\//;
 
-/** On iPhone and iPad, every browser of its own adds `Safari/`, and a web view inside an app leaves it out. */
+/** On iPhone and iPad, browsers put `Safari/` in the user agent, and web views inside other apps leave it out. */
 function canAddToHomeScreen(userAgent: string) {
   return /Safari\//.test(userAgent) && !IN_APP.test(userAgent);
 }

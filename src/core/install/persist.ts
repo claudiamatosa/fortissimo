@@ -3,9 +3,9 @@ import { isStandalone } from './installState';
 const ASKED = 'storage-asked';
 
 /**
- * Asks the browser not to clear the saved songs when space runs short. In a browser tab it is asked once: some
- * browsers show a question each time. The installed app asks every time songs aren't kept yet, as browsers that
- * refuse a tab often agree for an installed app, and answer without a question. Never fails, as songs are saved either
+ * Asks the browser not to clear the saved songs when space runs short. In a browser tab it is asked once, as some
+ * browsers show a question each time. In the installed app it is asked every time songs aren't kept yet: Chrome and
+ * Safari often refuse a tab and allow an installed app, without a question. Never fails, as songs are saved either
  * way.
  */
 export async function keepSongs(

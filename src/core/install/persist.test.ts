@@ -35,7 +35,7 @@ test('doesn’t ask the installed app when already kept', async () => {
   expect(asked).not.toHaveBeenCalled();
 });
 
-test('finds out by itself whether the app is open as its own window', async () => {
+test('reads the display mode when not told whether the app is installed', async () => {
   const { storage, asked } = fakeStorage(false);
   const memory = fakeMemory();
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(display-mode: standalone)' }));

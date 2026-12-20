@@ -22,7 +22,7 @@ async function openSettings(page: Page) {
 }
 
 test('nothing is offered where the browser has no way to install', async ({ page, browserName }) => {
-  test.skip(browserName === 'webkit', 'Safari on a Mac has steps for adding the app to the Dock');
+  test.skip(browserName === 'webkit', 'There are steps for the Dock in Safari on a Mac');
   await reachSongs(page);
   await expect(suggestion(page)).toBeHidden();
   const settings = await openSettings(page);

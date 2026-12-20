@@ -24,7 +24,7 @@
     "format": "biome check --write"
   },
   "dependencies": {
-    "@claudiamatosa/homr-web": "github:claudiamatosa/homr-web#782f590d668b1f089b665f8fea606d807b24cbc9",
+    "@claudiamatosa/homr-web": "github:claudiamatosa/homr-web#33021eb54d7524ad9c600aa06d856ea34cd0e696",
     "@fontsource-variable/besley": "5.3.1",
     "@fontsource-variable/cabin": "5.3.1",
     "@fontsource/kalam": "5.3.1",
@@ -66,6 +66,6 @@
     "vitest": "5.1.2"
   },
   "allowScripts": {
-    "github:claudiamatosa/homr-web#782f590d668b1f089b665f8fea606d807b24cbc9": true
+    "github:claudiamatosa/homr-web#33021eb54d7524ad9c600aa06d856ea34cd0e696": true
   }
 }

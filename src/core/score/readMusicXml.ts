@@ -66,7 +66,7 @@ const LARGEST_FILE = 20_000_000;
 const MOST_GRACES = 8;
 const MOST_NOTES = 20_000;
 const MOST_MEASURES = 3000;
-const DEFAULT_BPM = 96;
+export const DEFAULT_BPM = 96;
 /** Slower than this is more likely a mistake in the file than music. */
 const SLOWEST_BPM = 20;
 /** More changes of speed than any piece has. */

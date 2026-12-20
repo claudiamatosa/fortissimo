@@ -10,7 +10,10 @@ const result = (warnings: unknown[] = []) => ({ musicXml: '<score-partwise/>', p
 
 /** A homr-web whose reader does what the test says, and remembers being closed. */
 function fake(
-  read: (onProgress: (p: { step: 'pages'; done: number; total: number }) => void) => Promise<unknown>,
+  read: (
+    onProgress: (p: { step: 'pages'; done: number; total: number; quarters?: number }) => void,
+    signal?: AbortSignal,
+  ) => Promise<unknown>,
   isHandheld = false,
   readStrips: ReadStrips = vi.fn(async () => []),
 ) {
@@ -23,7 +26,11 @@ function fake(
     }) => {
       await options.loadModel({ bytes: 10 } as never);
       await options.loadModel({ bytes: 30 } as never);
-      return { read: () => read((p) => options.onProgress?.(p)), close };
+      return {
+        read: (_files: unknown, { signal }: { signal?: AbortSignal } = {}) =>
+          read((p) => options.onProgress?.(p), signal),
+        close,
+      };
     },
   );
   const loadModel = vi.fn(async (model: { bytes: number }, onBytes: (n: number) => void) => {
@@ -57,6 +64,36 @@ test('reports model bytes and pages as progress', async () => {
     { step: 'pages', done: 0, total: 0 },
     { step: 'pages', done: 1, total: 2 },
   ]);
+});
+
+/** A read of two pages that stops, as homr-web does, when its signal is aborted after the first. */
+const twoPages = (quarters: number) => {
+  const pagesRead: number[] = [];
+  const homr = fake(async (progress, signal) => {
+    progress({ step: 'pages', done: 1, total: 2, quarters });
+    pagesRead.push(1);
+    signal?.throwIfAborted();
+    progress({ step: 'pages', done: 2, total: 2, quarters: quarters * 2 });
+    pagesRead.push(2);
+    return result();
+  });
+  return { ...homr, pagesRead };
+};
+
+test('stops reading as soon as the music is longer than ten minutes', async () => {
+  // At 96 crotchets a minute, ten minutes are 960 of them.
+  const { reader, close, pagesRead } = twoPages(961);
+  await expect(reader.read(files, () => {}, new AbortController().signal)).rejects.toMatchObject({
+    reason: 'too-long',
+  });
+  expect(pagesRead).toEqual([1]);
+  expect(close).toHaveBeenCalled();
+});
+
+test('keeps reading music up to ten minutes long', async () => {
+  const { reader, pagesRead } = twoPages(480);
+  await reader.read(files, () => {}, new AbortController().signal);
+  expect(pagesRead).toEqual([1, 2]);
 });
 
 test('says a piece is hard to read when a page is low-resolution', async () => {

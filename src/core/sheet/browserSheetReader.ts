@@ -1,5 +1,7 @@
 import { createReader, MODELS, type Model, ReadError, type ReadErrorKind } from '@claudiamatosa/homr-web';
+import { MAX_SECONDS } from '@/core/audio/decode';
 import { EngineError, type FailureReason } from '@/core/engine/types';
+import { DEFAULT_BPM } from '@/core/score/readMusicXml';
 import { loadSheetModel } from './models';
 import { type ReadStrips, wordsOnPages } from './recognise';
 import { readStripsInBrowser } from './textRecognition';
@@ -16,6 +18,11 @@ const REASONS: Record<ReadErrorKind, FailureReason> = {
 /** The limits of homr-web, checked here as well so that nobody waits for the models first. */
 const LARGEST_FILE = 200 * 1024 ** 2;
 const MOST_FILES = 200;
+/**
+ * Music longer than this can't become a song, so reading stops as soon as the pages read so far add up to more. The
+ * tempo printed in the music isn't known until the end, which checks again.
+ */
+const MOST_QUARTERS = (MAX_SECONDS * DEFAULT_BPM) / 60;
 
 interface Parts {
   createReader: typeof createReader;
@@ -35,6 +42,10 @@ export function makeSheetReader({ createReader, loadModel, models, isHandheld, r
       if (files.length > MOST_FILES || files.some((file) => file.size > LARGEST_FILE))
         throw new EngineError('too-large');
       let finished = 0;
+      // Stops the read for a stop from outside, or once the music is too long.
+      const reading = new AbortController();
+      const stop = () => reading.abort(signal.reason);
+      signal.addEventListener('abort', stop, { once: true });
       const reader = await createReader({
         // The models are fetched by a worker: the page itself may only contact its own site.
         loadModel: async (model) => {
@@ -47,14 +58,17 @@ export function makeSheetReader({ createReader, loadModel, models, isHandheld, r
           finished += model.bytes;
           return bytes;
         },
-        onProgress: ({ step, done, total: pages }) => {
-          if (step === 'pages') onUpdate({ step, done, total: pages });
+        onProgress: ({ step, done, total: pages, quarters = 0 }) => {
+          if (step !== 'pages') return;
+          onUpdate({ step, done, total: pages });
+          if (quarters > MOST_QUARTERS) reading.abort(new EngineError('too-long'));
         },
         assets: new URL('pdfjs/', document.baseURI),
         // On an iPhone the graphics card took about 1 GB more as reading started, and the page was closed. Without
         // it a page takes about four times longer to read.
         providers: isHandheld() ? 'wasm' : 'auto',
       }).catch((error) => {
+        signal.removeEventListener('abort', stop);
         throw error instanceof ReadError ? new EngineError(REASONS[error.kind], error.message) : error;
       });
       let read: Awaited<ReturnType<typeof reader.read>>;
@@ -62,11 +76,13 @@ export function makeSheetReader({ createReader, loadModel, models, isHandheld, r
         signal.throwIfAborted();
         // Says that reading has started: homr-web reports a page only once it is read.
         onUpdate({ step: 'pages', done: 0, total: 0 });
-        read = await reader.read(files, { signal });
+        read = await reader.read(files, { signal: reading.signal });
       } catch (error) {
+        if (reading.signal.reason instanceof EngineError) throw reading.signal.reason;
         if (error instanceof ReadError) throw new EngineError(REASONS[error.kind], error.message);
         throw error;
       } finally {
+        signal.removeEventListener('abort', stop);
         // Closing ends the worker, which is what gives back the memory of the models.
         reader.close();
       }

@@ -73,6 +73,7 @@ export type IconName =
   | 'rest-sixteenth'
   | 'rest-whole'
   | 'right'
+  | 'save'
   | 'saved'
   | 'saving'
   | 'search'

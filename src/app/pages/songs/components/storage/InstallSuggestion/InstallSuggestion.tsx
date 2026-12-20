@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useInstall } from '@/app/hooks/useInstall';
 import { InstallStepsDialog } from '@/app/pages/songs/components/storage/InstallStepsDialog/InstallStepsDialog';
 import { useCopiesReminder } from '@/app/pages/songs/useCopiesReminder';
@@ -8,7 +8,11 @@ import type { SavedSong } from '@/core/project/library';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { Notice } from '@/design-system/components/feedback/Notice/Notice';
 import { useT } from '@/i18n/useT';
+import { cx } from '@/shared/text/cx';
 import styles from './InstallSuggestion.module.css';
+
+/** Whether the notice has appeared since the page loaded: it wiggles only the first time. */
+let appeared = false;
 
 /**
  * Over the end of the list, once there is a song to keep: install from the browser sheet, or see the steps where
@@ -21,26 +25,29 @@ export function InstallSuggestion({ songs, state: shown }: { songs: SavedSong[];
   const { isDue, notNow } = useInstallSuggestion(songs, state);
   const copiesDue = useCopiesReminder(songs).isDue;
   const [steps, setSteps] = useState(false);
-  const [installed, setInstalled] = useState(false);
-  if (copiesDue || !isDue || installed) return null;
-  const start = async () => {
-    if (state === 'prompt') {
-      if (await install.install()) setInstalled(true);
-    } else setSteps(true);
-  };
+  const shows = isDue && !copiesDue;
+  // Decided once, as the notice first shows, so that it doesn't stop halfway when the page draws again.
+  const wiggles = useRef<boolean>(undefined);
+  if (shows && wiggles.current === undefined) wiggles.current = !appeared;
+  useEffect(() => {
+    if (shows) appeared = true;
+  }, [shows]);
+  if (!shows) return null;
+  // The browser sheet is used once, after which the state is no longer `prompt` and the notice goes.
+  const start = () => (state === 'prompt' ? void install.install() : setSteps(true));
   return (
     <>
       <div className={styles.suggestion}>
         <Notice
           kind="reminder"
-          className={styles.notice}
+          className={cx(styles.notice, wiggles.current && styles.wiggle)}
           title={t('install.suggestion.title')}
           actions={
             <>
               <Button appearance="quiet" onClick={notNow}>
                 {t('install.notNow')}
               </Button>
-              <Button appearance="on-dark" onClick={() => void start()}>
+              <Button appearance="on-dark" onClick={start}>
                 {t('install.button')}
               </Button>
             </>

@@ -9,6 +9,10 @@
 
 .suggestion .notice {
   box-shadow: 0 8px 24px rgb(2 27 32 / 35%);
+}
+
+/* The first time it appears after the page loads. */
+.suggestion .wiggle {
   animation: wiggle 0.6s ease-in-out 1;
 }
 
@@ -33,7 +37,7 @@ html:has(.suggestion) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .suggestion .notice {
+  .suggestion .wiggle {
     animation: none;
   }
 }

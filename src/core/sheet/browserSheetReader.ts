@@ -19,8 +19,8 @@ const REASONS: Record<ReadErrorKind, FailureReason> = {
 const LARGEST_FILE = 200 * 1024 ** 2;
 const MOST_FILES = 200;
 /**
- * Music longer than this can't become a song, so reading stops as soon as the pages read so far add up to more. The
- * tempo printed in the music isn't known until the end, which checks again.
+ * Music longer than this can't become a song, so reading stops as soon as the pages read so far add up to more. Music
+ * read from pages has no tempo, so the check at the end uses 96 a minute too.
  */
 const MOST_QUARTERS = (MAX_SECONDS * DEFAULT_BPM) / 60;
 
@@ -61,7 +61,9 @@ export function makeSheetReader({ createReader, loadModel, models, isHandheld, r
         onProgress: ({ step, done, total: pages, quarters = 0 }) => {
           if (step !== 'pages') return;
           onUpdate({ step, done, total: pages });
-          if (quarters > MOST_QUARTERS) reading.abort(new EngineError('too-long'));
+          // After the last page nothing is saved by stopping, and the check at the end gives the precise reason, such
+          // as a time signature that was misread.
+          if (quarters > MOST_QUARTERS && done < pages) reading.abort(new EngineError('too-long'));
         },
         assets: new URL('pdfjs/', document.baseURI),
         // On an iPhone the graphics card took about 1 GB more as reading started, and the page was closed. Without

@@ -96,6 +96,18 @@ test('keeps reading music up to ten minutes long', async () => {
   expect(pagesRead).toEqual([1, 2]);
 });
 
+test('leaves the last page to the check at the end, which knows a misread time signature from a long piece', async () => {
+  // A 4/4 misread as 44/4 on a one-page piece: nothing is left to read, so nothing is saved by stopping.
+  const { reader } = fake(async (progress, signal) => {
+    progress({ step: 'pages', done: 1, total: 1, quarters: 1100 });
+    signal?.throwIfAborted();
+    return result();
+  });
+  await expect(reader.read(files, () => {}, new AbortController().signal)).resolves.toMatchObject({
+    musicXml: '<score-partwise/>',
+  });
+});
+
 test('says a piece is hard to read when a page is low-resolution', async () => {
   const low = fake(async () => result([{ kind: 'low-resolution', file: 1, page: 1, staffSpace: 7 }]));
   expect(await low.reader.read(files, () => {}, new AbortController().signal)).toEqual({

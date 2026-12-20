@@ -15,6 +15,10 @@ class FakeContext {
   }
 }
 
+const inChrome = (isChrome: boolean) =>
+  isChrome
+    ? Object.defineProperty(navigator, 'userAgentData', { value: {}, configurable: true })
+    : Reflect.deleteProperty(navigator, 'userAgentData');
 const onComputer = (isComputer: boolean) =>
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(pointer: fine)' && isComputer }));
 
@@ -22,8 +26,12 @@ beforeEach(() => {
   made.length = 0;
   vi.stubGlobal('AudioContext', FakeContext);
   onComputer(true);
+  inChrome(true);
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  inChrome(false);
+});
 
 test('plays silence while the work runs, and stops with it', () => {
   const { rerender } = renderHook(({ isWorking }) => useFullSpeedWhenHidden(isWorking), {
@@ -49,6 +57,12 @@ test('stops when the page closes midway', () => {
 
 test('does nothing on phones and tablets, where sound could pause music in other apps', () => {
   onComputer(false);
+  renderHook(() => useFullSpeedWhenHidden(true));
+  expect(made).toHaveLength(0);
+});
+
+test('does nothing in Safari and Firefox, where playing straight after the silence could stay at the start', () => {
+  inChrome(false);
   renderHook(() => useFullSpeedWhenHidden(true));
   expect(made).toHaveLength(0);
 });

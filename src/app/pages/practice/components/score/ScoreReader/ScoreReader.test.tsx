@@ -1,8 +1,39 @@
-import { screen } from '@testing-library/react';
-import { expect, test, vi } from 'vitest';
+import { act, screen } from '@testing-library/react';
+import { type ComponentProps, useState } from 'react';
+import { beforeEach, expect, test, vi } from 'vitest';
 import { sampleOpen, sheetProject } from '@/test/projects';
 import { renderInApp } from '@/test/renderInApp';
 import { ScoreReader } from './ScoreReader';
+
+const played = vi.hoisted(() => [] as number[]);
+vi.mock('@/core/audio/noteSound', () => ({
+  NoteSound: class {
+    play(midi: number) {
+      played.push(midi);
+    }
+    close() {}
+  },
+}));
+beforeEach(() => {
+  played.length = 0;
+});
+
+/** What a screen reader is told, from the part of the page that is read out when it changes. */
+const announced = () => document.querySelector('[aria-live="polite"]')?.textContent ?? '';
+type Props = ComponentProps<typeof ScoreReader>;
+let change: (props: Props) => void = () => {};
+function Host(initial: Props) {
+  const [props, setProps] = useState(initial);
+  change = setProps;
+  return <ScoreReader {...props} />;
+}
+/** Renders inside the app, with props that can change as Practice changes them. */
+const hosted = (props: Props) => {
+  const view = renderInApp(<Host {...props} />, { open: sampleOpen() });
+  return { ...view, rerender: (next: Props) => act(() => change(next)) };
+};
+
+const LABEL = 'Full violin score for Winter Song. You can read every note in words with Music as text, under Show.';
 
 test('shows the whole score in an area the keyboard can scroll', () => {
   renderInApp(<ScoreReader position={0} />, { open: sampleOpen() });
@@ -10,7 +41,7 @@ test('shows the whole score in an area the keyboard can scroll', () => {
   expect(reader).toHaveTextContent('Winter Song');
   expect(screen.getByRole('region', { name: /^Score, scrollable/ })).toHaveAttribute('tabindex', '0');
   expect(screen.getByRole('button', { name: 'Level, Beginner' })).toBeInTheDocument();
-  expect(screen.getByRole('img', { name: 'Full violin score for Winter Song' })).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: LABEL })).toBeInTheDocument();
 });
 
 test('has no level for a song from sheet music', () => {
@@ -52,7 +83,7 @@ test('is only the music when it is on the full screen', () => {
   renderInApp(<ScoreReader position={0} full />, { open: sampleOpen() });
   expect(screen.getByRole('region', { name: /^Score, scrollable/ })).toBeInTheDocument();
   expect(screen.queryByRole('heading')).not.toBeInTheDocument();
-  expect(screen.getByRole('img', { name: 'Full violin score for Winter Song' })).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: LABEL })).toBeInTheDocument();
 });
 
 test('opens the original from the top right, only when the song has a link', () => {
@@ -61,4 +92,43 @@ test('opens the original from the top right, only when the song has a link', () 
   unmount();
   renderInApp(<ScoreReader position={0} />, { open: sampleOpen({ link: 'https://example.org/winter' }) });
   expect(screen.getByRole('link', { name: 'View original' })).toHaveAttribute('href', 'https://example.org/winter');
+});
+
+test('reads out the whole note once playback is at the chosen note', async () => {
+  const { notes } = sampleOpen().score;
+  const at = notes.findIndex((n) => n.start === NOTE);
+  const next = notes[at + 1]!.start;
+  const { user, rerender } = hosted({ position: NOTE, onChoose: () => {} });
+  screen.getByRole('region', { name: /^Score, scrollable/ }).focus();
+  await user.keyboard('{ArrowRight}');
+  rerender({ position: next, onChoose: () => {} });
+  expect(announced()).toMatch(
+    /^[A-G][♯♭]?\d, \w.*, (open string|\w+ finger) on the [GDAE] string, .*Bar \d+, beat \d+$/,
+  );
+});
+
+test('plays the chosen note', async () => {
+  const { notes } = sampleOpen().score;
+  const at = notes.findIndex((n) => n.start === NOTE);
+  const { user } = renderInApp(<ScoreReader position={NOTE} onChoose={() => {}} />, { open: sampleOpen() });
+  screen.getByRole('region', { name: /^Score, scrollable/ }).focus();
+  await user.keyboard('{ArrowRight}');
+  expect(played).toEqual([notes[at + 1]!.midi]);
+});
+
+test('says where playback stopped', () => {
+  const place = 'Bar 12 of 20 · Beat 3';
+  const { rerender } = hosted({ position: NOTE, playing: true, place });
+  expect(announced()).toBe('');
+  rerender({ position: NOTE, playing: false, place });
+  expect(announced()).toBe('Stopped at Bar 12 of 20 · Beat 3');
+});
+
+test('says nothing while playing', () => {
+  const { notes } = sampleOpen().score;
+  const { rerender } = hosted({ position: notes[0]!.start, playing: true, place: 'Bar 1' });
+  for (const note of notes.slice(1, 4)) {
+    rerender({ position: note.start, playing: true, place: 'Bar 1' });
+    expect(announced()).toBe('');
+  }
 });

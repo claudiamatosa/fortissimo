@@ -164,7 +164,7 @@ test('repeats the whole piece', async () => {
   expect(audio.sounding[0].loop).toEqual([0, 16]);
 });
 
-test('moves to a note chosen with the keyboard, and says where it is', async () => {
+test('moves to a note chosen with the keyboard, and reads out the whole note', async () => {
   const { user } = renderInApp(<PracticePage />, {
     open: sampleOpen({ settings: settings('none') }),
     path: '/practice',
@@ -172,7 +172,7 @@ test('moves to a note chosen with the keyboard, and says where it is', async () 
   screen.getByRole('region', { name: /^Score, scrollable/ }).focus();
   await user.keyboard('{ArrowRight}{ArrowRight}');
   expect(measure()).toBe('Bar 1 of 8 · Beat 3');
-  expect(screen.getAllByText('Bar 1 of 8 · Beat 3')).toHaveLength(2);
+  expect(document.querySelector('[aria-live="polite"]')).toHaveTextContent(/ on the [GDAE] string, Bar 1, beat 3$/);
   await user.keyboard('{ArrowLeft}');
   expect(measure()).toBe('Bar 1 of 8 · Beat 2');
   await user.click(screen.getByRole('button', { name: 'Play' }));

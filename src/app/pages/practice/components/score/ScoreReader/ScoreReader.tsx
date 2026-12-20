@@ -1,14 +1,18 @@
-import { type KeyboardEvent, useState } from 'react';
+import { type KeyboardEvent, useMemo, useState } from 'react';
 import { LevelChoice } from '@/app/components/score/LevelChoice/LevelChoice';
 import { PencilTools } from '@/app/components/score/PencilTools/PencilTools';
 import { ScoreSheet } from '@/app/components/score/ScoreSheet/ScoreSheet';
 import { ScoreView } from '@/app/components/score/ScoreView/ScoreView';
+import { useItemText } from '@/app/hooks/useItemText';
+import { useNoteSound } from '@/app/hooks/useNoteSound';
 import type { Pencil } from '@/app/hooks/usePencil';
 import { useShownViolins } from '@/app/hooks/useShownViolins';
 import { useViolins } from '@/app/hooks/useViolins';
 import { useOpenProject } from '@/core/project/projectStore';
 import { beatAt } from '@/core/score/bars';
+import { noteFacts } from '@/core/score/noteFacts';
 import type { Section } from '@/core/score/section';
+import { fingerings } from '@/core/score/strings';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
 import { SMALL_SCREEN, useMediaQuery } from '@/shared/hooks/useMediaQuery';
@@ -23,7 +27,7 @@ interface ScoreReaderProps {
   beatMarker?: boolean;
   /** The part that repeats, in ticks. */
   marked?: { from: number; to: number };
-  /** The place in words, read out when a note is chosen. */
+  /** The place in words, read out when playback stops. */
   place?: string;
   /** Moves playback to a note. */
   onChoose?: (start: number) => void;
@@ -59,12 +63,31 @@ export function ScoreReader({
   const { musicXml, areBoth } = useShownViolins();
   const violins = useViolins();
   const { title } = project;
+  const text = useItemText();
+  const play = useNoteSound();
+  const places = useMemo(() => fingerings(score), [score]);
   const [chosen, setChosen] = useState<number>();
   const isAtChosen = !playing && chosen !== undefined && Math.abs(position - chosen) < AT_NOTE;
+  // Whether playback has just stopped, worked out while drawing, as the place is read out once.
+  const [wasPlaying, setWasPlaying] = useState(playing);
+  const [hasStopped, setStopped] = useState(false);
+  if (Boolean(playing) !== Boolean(wasPlaying)) {
+    setWasPlaying(playing);
+    setStopped(!playing);
+  }
   const choose = (start: number) => {
     setChosen(start);
+    setStopped(false);
+    const note = score.notes.find((n) => n.start === start);
+    if (note) play(note.midi);
     onChoose?.(start);
   };
+  const chosenNote = isAtChosen ? score.notes.find((n) => n.start === chosen) : undefined;
+  const announcement = chosenNote
+    ? text.describeFully(noteFacts(score, chosenNote, places), 'place')
+    : hasStopped && place
+      ? t('practice.stopped', { place })
+      : '';
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
     const { notes } = score;
@@ -114,7 +137,7 @@ export function ScoreReader({
         {music}
       </ScoreSheet>
       <p className={shared.visuallyHidden} aria-live="polite">
-        {isAtChosen && place}
+        {announcement}
       </p>
     </>
   );

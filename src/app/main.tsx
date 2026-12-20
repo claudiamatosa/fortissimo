@@ -33,7 +33,7 @@ async function chooseSheetReader() {
 showColours();
 // Only built apps: the development server changes its files all the time.
 if (import.meta.env.PROD) void startOffline();
-// In every mode, as the browser can offer installing before the page is drawn.
+// In every mode: the event can come before the page is drawn.
 startInstall();
 const [engine, reader, language] = await Promise.all([chooseEngine(), chooseSheetReader(), loadLocale()]);
 const router = createRouter(engine, browserLibrary(), reader);

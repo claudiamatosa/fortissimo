@@ -66,8 +66,34 @@ describe('startInstall', () => {
     expect(startInstall(fakeWindow({ standaloneQuery: true })).state()).toBe('installed');
   });
 
-  it('starts installed when Safari says it is standalone', () => {
+  it('starts installed when navigator.standalone is true', () => {
     expect(startInstall(fakeWindow({ standalone: true })).state()).toBe('installed');
+  });
+
+  it('resolves false when prompt rejects', async () => {
+    const target = fakeWindow();
+    const installer = startInstall(target);
+    const { event, prompt } = promptEvent('accepted');
+    prompt.mockRejectedValue(new Error('InvalidStateError'));
+    target.dispatchEvent(event);
+    await expect(installer.install()).resolves.toBe(false);
+  });
+
+  it('resolves false when userChoice rejects', async () => {
+    const target = fakeWindow();
+    const installer = startInstall(target);
+    const { event } = promptEvent('accepted');
+    const rejected = Promise.reject(new Error('failed'));
+    rejected.catch(() => {});
+    Object.assign(event, { userChoice: rejected });
+    target.dispatchEvent(event);
+    await expect(installer.install()).resolves.toBe(false);
+  });
+
+  it('starts in a window without matchMedia', () => {
+    const target = fakeWindow();
+    Object.assign(target, { matchMedia: undefined });
+    expect(startInstall(target).state()).not.toBe('installed');
   });
 
   it('stops telling', () => {

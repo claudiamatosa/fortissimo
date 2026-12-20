@@ -19,7 +19,7 @@ function listen(target: Window): Installer {
   const listeners = new Set<() => void>();
   let event: BeforeInstallPromptEvent | undefined;
   let installed =
-    target.matchMedia('(display-mode: standalone)').matches || (target.navigator as Standalone).standalone === true;
+    target.matchMedia?.('(display-mode: standalone)')?.matches || (target.navigator as Standalone).standalone === true;
   const tell = () => {
     for (const listener of listeners) listener();
   };
@@ -56,8 +56,13 @@ function listen(target: Window): Installer {
       // An event opens the sheet once, whatever the answer.
       event = undefined;
       tell();
-      await used.prompt();
-      return (await used.userChoice).outcome === 'accepted';
+      try {
+        await used.prompt();
+        return (await used.userChoice).outcome === 'accepted';
+      } catch {
+        // Refused without a user gesture, or the event was used already.
+        return false;
+      }
     },
   };
 }

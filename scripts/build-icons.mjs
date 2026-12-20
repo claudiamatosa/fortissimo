@@ -25,7 +25,7 @@ try {
   await draw('icon-192.png', 192);
   await draw('icon-512.png', 512);
   await draw('maskable-512.png', 512, { share: 0.8, fill: BACKGROUND });
-  // iPhones add their own rounded corners, and show transparent pixels as black.
+  // iPhones round the corners of the icon, and show transparent pixels as black.
   await draw('apple-touch-icon.png', 180, { fill: BACKGROUND });
 } finally {
   await browser.close();

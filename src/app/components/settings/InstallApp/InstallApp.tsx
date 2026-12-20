@@ -6,7 +6,7 @@ import { useT } from '@/i18n/useT';
 
 /**
  * The Install section of Settings. Where the browser has an install sheet there is a button for it, in Safari the
- * steps are shown, and once installed a line says so. Nothing is shown where installing isn't possible. `state`
+ * steps are shown, and once installed a line shows that it is. Nothing is shown where installing isn't possible. `state`
  * replaces the detected one, to draw each case in stories.
  */
 export function InstallApp({ state: shown }: { state?: InstallState }) {

@@ -79,7 +79,7 @@ Addresses use `#` because GitHub Pages cannot redirect paths. Each song's pages 
 
 ### Installing
 
-The app can be installed from Chrome and Edge, and added to the Home Screen or Dock from Safari. `src/core/install` tells the cases apart, and the songs page suggests installing once there is a song. The icons in `public/icons` and the screenshots in `public/screenshots` are made by scripts, and are committed:
+The app can be installed from Chrome and Edge, and added to the Home Screen or Dock from Safari. `src/core/install` tells the cases apart, and the songs page suggests installing once there is a song. The suggestion waits while the reminder about saving copies is due, and the steps end with a line about “Save music”, because songs saved in Safari don’t carry over to an app added from it. The icons in `public/icons` and the screenshots in `public/screenshots` are made by scripts, and are committed:
 
 ```sh
 npm run icons        # the PNG icons, from public/icon.svg

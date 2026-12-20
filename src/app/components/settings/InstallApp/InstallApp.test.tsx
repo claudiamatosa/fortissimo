@@ -34,7 +34,7 @@ test.each(['ios', 'mac'] as const)('%s: shows the steps and no button', (state) 
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
 });
 
-test('installed: says so, with no hint, button or steps', () => {
+test('installed: shows that it is installed, with no hint, button or steps', () => {
   useState('installed');
   renderInApp(<InstallApp />);
   expect(screen.getByRole('heading', { name: 'Install' })).toBeInTheDocument();

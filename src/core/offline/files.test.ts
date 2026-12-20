@@ -23,3 +23,11 @@ test('leaves out itself, Storybook and source maps', () => {
   ]);
   expect(chosen).toEqual({ kept: ['./'], later: [] });
 });
+
+test('leaves out the screenshots shown when installing, and keeps the icons', () => {
+  const chosen = chooseFiles([
+    { path: 'screenshots/wide.png', bytes: 100_000 },
+    { path: 'icons/icon-192.png', bytes: 4000 },
+  ]);
+  expect(chosen).toEqual({ kept: ['./', 'icons/icon-192.png'], later: [] });
+});

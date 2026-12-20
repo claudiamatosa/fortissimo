@@ -8,6 +8,8 @@
     "prepare": "git config core.hooksPath .githooks || exit 0",
     "tokens": "node scripts/build-tokens.mjs",
     "assets": "node scripts/copy-runtime.mjs",
+    "icons": "node scripts/build-icons.mjs",
+    "screenshots": "node scripts/build-screenshots.mjs",
     "dev": "npm run tokens && npm run assets && vite",
     "build": "npm run tokens && npm run assets && tsc --noEmit && vite build",
     "preview": "vite preview",

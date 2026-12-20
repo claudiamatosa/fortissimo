@@ -1,6 +1,7 @@
 import { decodeSound } from '@/core/audio/opus';
 import { SAMPLE_RATE, type Stereo } from '@/core/audio/types';
 import { encodeWav } from '@/core/audio/wav';
+import { keepSongs } from '@/core/install/persist';
 import { findKey, makeScore } from '@/core/score/score';
 import type { Key, Score } from '@/core/score/types';
 import { withOwnAccompaniment } from './accompaniment';
@@ -239,8 +240,8 @@ export function browserLibrary(): Library {
       );
     },
 
-    save: ({ original, backing, compressed, voices, ...project }) =>
-      transact('readwrite', async (details, audio) => {
+    save: async ({ original, backing, compressed, voices, ...project }) => {
+      await transact('readwrite', async (details, audio) => {
         const before = await result<Details | undefined>(details.get(project.id));
         const voiceBytes = await writeVoices(audio, { ...project, voices }, before?.voiceBytes);
         const put = (recordings: number) =>
@@ -265,9 +266,10 @@ export function browserLibrary(): Library {
         };
         put(sizeOf(sound));
         await writeAudio(audio, project.id, sound);
-        // Asks the browser not to clear songs by itself when space runs low.
-        void navigator.storage?.persist?.().catch(() => {});
-      }),
+      });
+      // Asks the browser not to clear songs by itself when space runs low.
+      void keepSongs();
+    },
 
     edit: (id, { title, composer, link }) =>
       transact('readwrite', async (details) => {

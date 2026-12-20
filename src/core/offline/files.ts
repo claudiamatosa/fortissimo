@@ -11,8 +11,9 @@ export interface OfflineFiles {
 /** Larger files wait until they are used. Together, the smaller ones are about 8 MB. */
 export const LARGEST_KEPT = 2_000_000;
 
-/** What the service worker doesn't look after: itself, Storybook and source maps. */
-const isLeftOut = (path: string) => path === 'sw.js' || path.startsWith('storybook/') || path.endsWith('.map');
+/** What the service worker doesn't look after: itself, Storybook, the screenshots shown when installing, and source maps. */
+const isLeftOut = (path: string) =>
+  path === 'sw.js' || path.startsWith('storybook/') || path.startsWith('screenshots/') || path.endsWith('.map');
 
 /** Splits the files of a build into those kept at once and those kept once used. */
 export function chooseFiles(files: { path: string; bytes: number }[]): Omit<OfflineFiles, 'version'> {

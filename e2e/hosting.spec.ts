@@ -78,3 +78,17 @@ test.describe('when a new version has replaced the files of an open tab', () => 
     await expect(page.getByRole('button', { name: 'Save as PDF' })).toBeEnabled();
   });
 });
+
+test('serves every icon and screenshot the manifest and the page ask for', async ({ page, request }) => {
+  const manifest = await (await request.get('/manifest.webmanifest')).json();
+  const sources: string[] = [...manifest.icons, ...manifest.screenshots].map(({ src }: { src: string }) => src);
+  expect(sources.length).toBeGreaterThan(4);
+  for (const src of sources) {
+    const response = await request.get(`/${src}`);
+    expect(response.status(), src).toBe(200);
+    expect(response.headers()['content-type'], src).toMatch(/^image\//);
+  }
+  await page.goto('/');
+  const href = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href');
+  expect((await request.get(href ?? '')).status()).toBe(200);
+});

@@ -422,3 +422,11 @@ test('keeps the link to the file of a song between visits, until a copy is saved
   await library.copied('a');
   expect((await browserLibrary().open('a'))!.copy).not.toHaveProperty('file');
 });
+
+test('asks the browser to keep songs once one is saved', async () => {
+  const persist = vi.fn(async () => true);
+  vi.stubGlobal('navigator', { ...navigator, storage: { persisted: async () => false, persist } });
+  await browserLibrary().save(sampleProject({ id: 'a' }));
+  await vi.waitFor(() => expect(persist).toHaveBeenCalled());
+  vi.unstubAllGlobals();
+});

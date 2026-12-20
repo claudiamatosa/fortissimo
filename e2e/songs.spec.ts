@@ -485,7 +485,7 @@ test.describe('with a song that could not be saved', { tag: '@chrome' }, () => {
     await expect(page.getByRole('heading', { level: 1, name: importTitle })).toBeVisible();
     await chooseFile(page, 'tone.wav');
     const started = page.waitForEvent('download');
-    await question.getByRole('button', { name: 'Save a copy' }).click();
+    await question.getByRole('button', { name: 'Save file' }).click();
     expect((await started).suggestedFilename()).toBe('northbound.fortissimo');
     await expect(page.getByRole('heading', { level: 1, name: 'tone' })).toBeVisible();
   });

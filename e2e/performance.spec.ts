@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from 'fflate';
-import { keptRecordings, openApp, shrunk, toArrange, toPractice, toSongs, withSong } from './helpers';
+import { keptRecordings, openApp, saved, shrunk, toArrange, toPractice, toSongs, withSong } from './helpers';
 import { expect, type Page, test } from './test';
 
 const SECONDS = 120;
@@ -43,7 +43,7 @@ test('does not collect copies of a song while it is used, and lets go of it at t
     .setInputFiles({ name: 'long.fortissimo', mimeType: 'application/octet-stream', buffer: longSong() });
   const drawn = page.locator('.vf-note').nth(50);
   await drawn.waitFor();
-  await expect(page.getByText(/^(Only in this browser|Copy saved|Changed since)/)).toBeVisible();
+  await saved(page);
   // Copies made to compress the song are gone as well.
   await shrunk(page, 'chromium');
   const before = await measure(page);
@@ -82,7 +82,7 @@ test('keeps a song whose recordings are too large for one value in Chrome', asyn
   await page
     .getByLabel('Open saved music')
     .setInputFiles({ name: 'long.fortissimo', mimeType: 'application/octet-stream', buffer: longSong(seconds) });
-  await expect(page.getByText(/^(Only in this browser|Copy saved|Changed since)/)).toBeVisible({ timeout: 30_000 });
+  await saved(page, { timeout: 30_000 });
   const bytes = 44 + seconds * 44_100 * 4;
   expect(await keptRecordings(page)).toEqual([
     { kind: 'original', format: 'wav', bytes },

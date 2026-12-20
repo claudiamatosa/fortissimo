@@ -1,4 +1,4 @@
-import { toArrange, toPractice } from './helpers';
+import { saved, toArrange, toPractice } from './helpers';
 import { expect, test } from './test';
 
 // Uses the real models on a real song. Set SONG to the path of an audio file with clear singing.
@@ -31,7 +31,7 @@ test('makes a score with the real audio models @real', async ({ page }) => {
   const score = page.getByRole('application');
   while (!(await page.getByText('Selected note').isVisible())) await score.press('ArrowRight');
   await score.press('ArrowUp');
-  await expect(page.getByText(/^(Only in this browser|Copy saved|Changed since)/)).toBeVisible();
+  await saved(page);
   await page.reload();
   await expect(page.getByTestId('changes')).toHaveText('1 change');
   await page.locator('.vf-note').first().waitFor();

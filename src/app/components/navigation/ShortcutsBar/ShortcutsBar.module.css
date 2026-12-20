@@ -85,4 +85,10 @@
   .bar {
     padding: 0 var(--space-16);
   }
+
+  /* At the start of the bar, as drawn for phones, with the three buttons at the end. */
+  .about {
+    margin-right: auto;
+    margin-left: 0;
+  }
 }

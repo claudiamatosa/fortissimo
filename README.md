@@ -62,6 +62,18 @@ Committing runs Biome on the staged files. If it stops a commit, `npm run format
 
 Components are grouped by what they are for, such as `actions`, `playback` or `score`, in three places: `src/design-system/components` for general ones, `src/app/components` for those used on several pages, and `pages/<page>/components` for those used on one page. Storybook uses the same groups. Each component has a separate folder with styles, tests and a story. `src/stories` has what stories need to run inside an open song, and a test that renders all of them. `npm run lint` enforces one component per file. Imports from other folders start with `@/`.
 
+### Saving
+
+A song is kept in the browser and saved there after every change. A `.fortissimo` file is a copy of it: opening one adds the song to the browser, and later changes reach the file only through "Save file" or Ctrl S. The bar at the bottom of a song shows both: whether the changes are saved in the browser, and whether the file has them.
+
+"Save file" uses the first of three ways that is available (`src/shared/dom/saveFile.ts`):
+
+1. Chrome and Edge on a computer write over the file the song came from, or ask once where to save it. The link to that file is kept with the song in IndexedDB, never in a file.
+2. Phones and tablets with a share sheet that accepts the file open it.
+3. Everything else gets a download.
+
+End-to-end tests run as a browser that can only download. A test that needs one of the other two sets `fileAccess` to `files` or `share` (`e2e/test.ts`).
+
 Addresses use `#` because GitHub Pages cannot redirect paths. Each song's pages include its ID, so refreshing opens the same song.
 
 ## Languages

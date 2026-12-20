@@ -137,7 +137,7 @@ test('opens again from a file, with the measures it has', async ({ page }) => {
   needsRoom();
   await newSong(page);
   await page.keyboard.type('1cdefg');
-  const file = await exported(page, 'Save a copy .fortissimo');
+  const file = await exported(page, 'Save file .fortissimo');
   await page.goto('/?engine=ok');
   await page.getByRole('banner').getByRole('link', { name: 'Add a piece' }).click();
   // Your music has a button of the same name, so the Add a piece page has to be there first.

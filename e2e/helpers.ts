@@ -156,8 +156,9 @@ export async function withSong(page: Page, title: string, choice: string) {
     .click();
 }
 
-export const saved = (page: Page) =>
-  expect(page.getByText(/^(Only in this browser|Copy saved|Changed since)/)).toBeVisible();
+/** The latest changes are in the browser. Phones don't show these words, so they are read and not looked for. */
+export const saved = (page: Page, options?: { timeout?: number }) =>
+  expect(page.getByTestId('save-status')).toHaveText('Saved in this browser', options);
 
 export async function download(page: Page, button: string | RegExp) {
   const started = page.waitForEvent('download');
@@ -166,7 +167,7 @@ export async function download(page: Page, button: string | RegExp) {
   return { name: file.suggestedFilename(), bytes: readFileSync(await file.path()) };
 }
 
-export const SAVE_FILE = 'Save a copy';
+export const SAVE_FILE = 'Save file';
 
 /** Two songs in the list: northbound, from a recording, and Ode to Joy, from sheet music. */
 export async function reachTwoSongs(page: Page) {
@@ -180,7 +181,7 @@ export async function reachTwoSongs(page: Page) {
 }
 
 /** Shows "Save music" and "Open saved music" on Your music, which phones keep behind one button. */
-async function showMusicButtons(page: Page) {
+export async function showMusicButtons(page: Page) {
   const both = page.getByRole('button', { name: 'Save or open music' });
   if (await both.isVisible()) await both.click();
 }

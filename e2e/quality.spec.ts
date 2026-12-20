@@ -185,6 +185,15 @@ const screens: Record<string, (page: Page) => Promise<unknown>> = {
     await toPractice(page);
     await page.getByRole('button', { name: 'Not now' }).waitFor();
   },
+  'song opened from a file': async (page) => {
+    await reachPractice(page);
+    const file = await download(page, SAVE_FILE);
+    await page.goto('/?engine=ok#/add');
+    await page
+      .getByLabel('Open saved music')
+      .setInputFiles({ name: file.name, mimeType: 'application/octet-stream', buffer: file.bytes });
+    await page.getByRole('button', { name: 'Got it' }).waitFor();
+  },
   'missing song': async (page) => {
     await page.goto('/?engine=ok#/songs/missing/practice');
     await page.getByRole('alert').waitFor();

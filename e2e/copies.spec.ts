@@ -17,33 +17,33 @@ import {
 } from './helpers';
 import { expect, type Page, test } from './test';
 
-const status = (page: Page) => page.getByTestId('save-status');
+const status = (page: Page) => page.getByTestId('file-status');
 const reminder = (page: Page) => page.getByRole('status').filter({ hasText: 'only in this browser' });
 const DAY = 86_400_000;
 
 test('reminds to save a copy after a change, and says when it is out of date', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Phones cannot change notes');
   await reachEditor(page);
-  await expect(status(page)).toHaveText('Only in this browser');
+  await expect(status(page)).toHaveText('No file yet');
   await page.getByRole('application').press('ArrowRight');
   await page.getByRole('application').press('ArrowUp');
   await toPractice(page);
   await expect(reminder(page)).toBeVisible();
   const started = page.waitForEvent('download');
-  await reminder(page).getByRole('button', { name: 'Save a copy' }).click();
+  await reminder(page).getByRole('button', { name: 'Save file' }).click();
   expect((await started).suggestedFilename()).toBe('northbound.fortissimo');
   await expect(reminder(page)).toHaveCount(0);
-  await expect(status(page)).toHaveText('Copy saved today');
+  await expect(status(page)).toHaveText('File saved today');
 
   // Practice settings don't count as changes.
   await openSetting(page, 'Speed');
   await page.getByRole('button', { name: 'Slower' }).click();
   await close(page);
-  await expect(status(page)).toHaveText('Copy saved today');
+  await expect(status(page)).toHaveText('File saved today');
   await page.keyboard.press('ControlOrMeta+z');
-  await expect(status(page)).toHaveText('Changed since the last copy');
+  await expect(status(page)).toHaveText('Not in the file yet');
   await page.reload();
-  await expect(status(page)).toHaveText('Changed since the last copy');
+  await expect(status(page)).toHaveText('Not in the file yet');
   await expect(reminder(page)).toHaveCount(0);
 });
 
@@ -57,7 +57,7 @@ test('asks once for each song', async ({ page, isMobile }) => {
   await expect(reminder(page)).toHaveCount(0);
   await saved(page);
   await page.reload();
-  await expect(status(page)).toHaveText('Only in this browser');
+  await expect(status(page)).toHaveText('No file yet');
   await expect(reminder(page)).toHaveCount(0);
 });
 
@@ -83,7 +83,7 @@ test('reminds on Your music after a week, and saves the music that is ticked', a
   await page.getByLabel('Song name').fill('Southbound');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.getByRole('button', { name: 'More for Southbound' }).click();
-  await expect(page.getByText('Changed since the last copy')).toBeVisible();
+  await expect(page.getByText('Changed since the file was saved')).toBeVisible();
 });
 
 test('leaves the reminder for a month after "Not now"', async ({ page }) => {
@@ -111,7 +111,7 @@ test('counts a song opened from a file as saved', async ({ page }) => {
   await page
     .getByLabel('Open saved music')
     .setInputFiles({ name: file.name, mimeType: 'application/octet-stream', buffer: file.bytes });
-  await expect(status(page)).toHaveText('Copy saved today');
+  await expect(status(page)).toHaveText('File saved today');
 });
 
 test('opens a song with its play button', async ({ page }) => {
@@ -130,7 +130,7 @@ test('saves all the music as one file, and finds it already here when that file 
   expect(file.name).toMatch(/^fortissimo-music-\d{4}-\d\d-\d\d\.fortissimo$/);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('button', { name: 'More for northbound' }).click();
-  await expect(page.getByText('Copy saved today')).toBeVisible();
+  await expect(page.getByText('File saved today')).toBeVisible();
   await close(page);
 
   const adding = await openMusic(page, file);
@@ -150,7 +150,7 @@ test('ticks the music without a copy, saves one piece as its own file, and stops
   expect((await download(page, 'Save 1 piece')).name).toBe('ode-to-joy.fortissimo');
   // What has a copy is no longer ticked.
   const again = await chooseMusicToSave(page);
-  await expect(again.getByRole('checkbox', { name: /Ode to Joy Copy saved today/ })).not.toBeChecked();
+  await expect(again.getByRole('checkbox', { name: /Ode to Joy File saved today/ })).not.toBeChecked();
   await expect(again.getByRole('checkbox', { name: /northbound .*No copy yet/ })).toBeChecked();
   await again.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);

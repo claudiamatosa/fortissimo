@@ -1,4 +1,7 @@
 import { useUndoKeys } from '@/app/hooks/useUndoKeys';
+import { isCopied } from '@/core/project/copy';
+import { isExample } from '@/core/project/example';
+import { isBlank } from '@/core/project/newSong';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { useT } from '@/i18n/useT';
@@ -10,11 +13,15 @@ interface UndoRedoProps {
   onRedo?: () => void;
 }
 
-/** Takes changes to the score back, in every mode. */
+/**
+ * Takes changes to the score back, in every mode, and saves the file. Save file is greyed out when the file has every
+ * change, and where there is nothing to save. Phones and small tablets leave it out: the bar at the bottom has it.
+ */
 export function UndoRedo({ onUndo, onRedo }: UndoRedoProps) {
   const t = useT();
   const store = useProjectStore();
-  const { canUndo, canRedo } = useOpenProject();
+  const { canUndo, canRedo, project } = useOpenProject();
+  const nothingToSave = isCopied(project) || isBlank(project) || isExample(project);
   const undo = onUndo ?? store.undo;
   const redo = onRedo ?? store.redo;
   useUndoKeys(undo, redo);
@@ -25,6 +32,15 @@ export function UndoRedo({ onUndo, onRedo }: UndoRedoProps) {
       </button>
       <button type="button" aria-label={t('history.redo')} disabled={!canRedo} onClick={redo}>
         <Icon name="redo" />
+      </button>
+      <button
+        type="button"
+        className={styles.save}
+        aria-label={t('file.save')}
+        disabled={nothingToSave}
+        onClick={store.saveFile}
+      >
+        <Icon name="save" />
       </button>
     </div>
   );

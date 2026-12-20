@@ -2,7 +2,11 @@ import { reachEditor, reachPractice, saved, showMusicButtons, toArrange, toPract
 import { expect, type Page, test } from './test';
 
 const inFile = (page: Page) => page.getByTestId('file-status');
-const saveButton = (page: Page) => page.getByRole('button', { name: 'Save file' }).first();
+/** The button with the words, on the bar at the bottom. */
+const saveButton = (page: Page) =>
+  page.getByRole('button', { name: 'Save file' }).filter({ hasText: 'Save file' }).first();
+/** The one with only the icon, after redo. */
+const saveIcon = (page: Page) => page.getByRole('button', { name: 'Save file' }).filter({ hasNotText: 'Save file' });
 const added = (page: Page) => page.getByRole('status').filter({ hasText: 'Added to your music' });
 /** How often the window that asks where to save has opened since the page loaded. */
 const asked = (page: Page) => page.evaluate(() => (window as unknown as { chosen: string[] }).chosen);
@@ -50,6 +54,23 @@ test.describe('in a browser that writes to files', () => {
     await saveButton(page).click();
     await expect(inFile(page)).toHaveText('File saved today');
     expect(await asked(page)).toEqual([]);
+  });
+
+  test('saves from the icon after redo, which is greyed out while the file has every change', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Phones cannot change notes, and narrow pages leave the icon out');
+    await reachEditor(page);
+    await expect(saveIcon(page)).toBeEnabled();
+    await saveIcon(page).click();
+    await expect(inFile(page)).toHaveText('File saved today');
+    await expect(saveIcon(page)).toBeDisabled();
+    await change(page);
+    await expect(saveIcon(page)).toBeEnabled();
+    await saveIcon(page).click();
+    await expect(saveIcon(page)).toBeDisabled();
+    expect(await asked(page)).toHaveLength(1);
   });
 
   test('says that a song opened from a file is now in the browser, and writes over that file', async ({
@@ -185,4 +206,13 @@ test('downloads the file once while the keys for saving are held down', async ({
   await expect.poll(() => downloads).toEqual(['northbound.fortissimo']);
   await page.waitForTimeout(500);
   expect(downloads).toHaveLength(1);
+});
+
+test('leaves the icon for saving out of the bar at the top on a narrow page, where the bar at the bottom has the button', async ({
+  page,
+}) => {
+  test.skip((page.viewportSize()?.width ?? 0) > 833, 'A wide page shows the icon');
+  await reachPractice(page);
+  await expect(saveButton(page)).toBeVisible();
+  await expect(saveIcon(page)).toBeHidden();
 });

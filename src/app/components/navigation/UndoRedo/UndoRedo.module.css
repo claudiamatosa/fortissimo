@@ -24,3 +24,10 @@
   color: var(--text-on-dark-disabled);
   opacity: 0.6;
 }
+
+/* On phones and small tablets the name of the song needs the room, and the bar at the bottom has Save file. */
+@media (max-width: 833px) {
+  .undoRedo .save {
+    display: none;
+  }
+}

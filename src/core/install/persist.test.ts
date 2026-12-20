@@ -49,3 +49,34 @@ test('still asks when memory refuses', async () => {
   await keepSongs(storage, memory);
   expect(asked).toHaveBeenCalledTimes(1);
 });
+
+test('still asks when reading the browser storage itself is refused', async () => {
+  const { storage, asked } = fakeStorage(false);
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    get: () => {
+      throw new DOMException('blocked', 'SecurityError');
+    },
+  });
+  try {
+    await expect(keepSongs(storage)).resolves.toBeUndefined();
+    expect(asked).toHaveBeenCalledTimes(1);
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'localStorage', original);
+    else Reflect.deleteProperty(globalThis, 'localStorage');
+  }
+});
+
+test('is silent when reading navigator.storage is refused', async () => {
+  vi.stubGlobal('navigator', {
+    get storage() {
+      throw new DOMException('blocked', 'SecurityError');
+    },
+  });
+  try {
+    await expect(keepSongs()).resolves.toBeUndefined();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

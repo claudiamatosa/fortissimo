@@ -1,12 +1,19 @@
 import { screen, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
+import type { InstallState } from '@/core/install/installState';
 import { renderInApp } from '@/test/renderInApp';
 import { savedSongs } from '@/test/songs';
 import { SongsPage } from './SongsPage';
 
+let installState: InstallState = 'unavailable';
+vi.mock('@/app/hooks/useInstall', () => ({ useInstall: () => ({ state: installState, install: vi.fn() }) }));
+
 const songs = savedSongs();
 const rows = () => screen.queryAllByRole('rowheader').map((heading) => heading.textContent.trim());
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  installState = 'unavailable';
+});
 
 test('lists saved songs, the latest first, with the same ones above as sheets', () => {
   const { store } = renderInApp(<SongsPage />, { songs });
@@ -129,4 +136,17 @@ test('starts a song with the button or the letter C, where there is room to writ
   await phone.user.keyboard('c');
   expect(phone.store.startSong).not.toHaveBeenCalled();
   vi.unstubAllGlobals();
+});
+
+test('shows only the reminder about copies when the suggestion to install is due as well', () => {
+  installState = 'prompt';
+  renderInApp(<SongsPage />, { songs });
+  expect(screen.getByText(/only in this browser/)).toBeInTheDocument();
+  expect(screen.queryByText('fortissimo works as an app too')).not.toBeInTheDocument();
+});
+
+test('suggests installing when there is nothing to remind about', () => {
+  installState = 'prompt';
+  renderInApp(<SongsPage />, { songs: songs.map((song) => ({ ...song, copy: { at: Date.now() } })) });
+  expect(screen.getByText('fortissimo works as an app too')).toBeInTheDocument();
 });

@@ -1,0 +1,51 @@
+/* Same place as the reminder about copies, which never shows together with this. */
+.suggestion {
+  position: sticky;
+  z-index: 2;
+  bottom: 32px;
+  padding: var(--space-12) var(--space-24);
+  background: var(--surface-paper);
+  animation: wiggle 0.6s ease-in-out 1;
+}
+
+.suggestion .notice {
+  box-shadow: 0 8px 24px rgb(2 27 32 / 35%);
+}
+
+/* Whatever the keyboard reaches stays clear of it. */
+html:has(.suggestion) {
+  scroll-padding-bottom: 170px;
+}
+
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  12.5%,
+  62.5% {
+    transform: rotate(1.5deg);
+  }
+  37.5%,
+  87.5% {
+    transform: rotate(-1.5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suggestion {
+    animation: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .suggestion {
+    bottom: 44px;
+  }
+}
+
+@media (max-width: 700px) {
+  .suggestion {
+    padding-inline: var(--space-10);
+  }
+}

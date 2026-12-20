@@ -24,6 +24,7 @@ import { SongFilters } from './components/list/SongFilters/SongFilters';
 import { SongTable } from './components/list/SongTable/SongTable';
 import { RecentSongs } from './components/recent/RecentSongs/RecentSongs';
 import { CopiesReminder } from './components/storage/CopiesReminder/CopiesReminder';
+import { InstallSuggestion } from './components/storage/InstallSuggestion/InstallSuggestion';
 import { MusicButtons } from './components/storage/MusicButtons/MusicButtons';
 import { Welcome } from './components/welcome/Welcome/Welcome';
 import styles from './SongsPage.module.css';
@@ -132,6 +133,7 @@ export function SongsPage() {
         )}
       </main>
       {songs && <CopiesReminder songs={songs} />}
+      {songs && <InstallSuggestion songs={songs} />}
       {songs && (
         <ShortcutsBar
           shortcuts={[

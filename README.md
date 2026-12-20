@@ -50,7 +50,7 @@ Committing runs Biome on the staged files. If it stops a commit, `npm run format
 
 `src/core` holds the logic, and never imports from `app`:
 
-- `engine` separates the voice (HTDemucs), finds its notes (Basic Pitch) and the beats (Beat This!), in a worker.
+- `engine` separates the voice (HTDemucs), two minutes at a time, each part in a worker of its own, then finds its notes (Basic Pitch) and the beats (Beat This!) in one more.
 - `score` turns notes into melody, rhythm and notation. `edit.ts` has every change the editor can make, and keeps measures full.
 - `audio` decodes, plays and renders sound.
 - `project` describes the open song and its undo history, saves songs in IndexedDB (`library.ts`), and reads and writes `.fortissimo` files.

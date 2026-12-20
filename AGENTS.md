@@ -77,6 +77,8 @@ A recording takes about 20 MB a minute in memory for each copy, and the audio mo
 
 - Make copies of recordings only when they are heard or exported, as `lazyTrack` and `arrangeTracks` do.
 - Keep long work in the worker and end it with `terminate()`, which is what frees the models.
+- Separating the voice takes more memory the longer the song, so `browserEngine` separates two minutes at a time, each part in a worker of its own (`parts.ts`), and finds the notes and the beat in one more.
+- A PDF stops being read as soon as the pages read so far add up to more than 10 minutes, rather than at the end.
 - `e2e/performance.spec.ts` fails if copies are left behind.
 
 ## Before finishing

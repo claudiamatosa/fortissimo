@@ -1,6 +1,6 @@
 import { act, screen } from '@testing-library/react';
 import { type ComponentProps, useState } from 'react';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { sampleOpen, sheetProject } from '@/test/projects';
 import { renderInApp } from '@/test/renderInApp';
 import { ScoreReader } from './ScoreReader';
@@ -17,6 +17,14 @@ vi.mock('@/core/audio/noteSound', () => ({
 beforeEach(() => {
   played.length = 0;
 });
+afterEach(() => localStorage.clear());
+
+/** Turns Music as text on or off, as its switch does from anywhere on the page. */
+const musicText = (on: boolean) =>
+  act(() => {
+    localStorage.setItem('music-text', on ? 'on' : 'off');
+    window.dispatchEvent(new Event('music-text-changed'));
+  });
 
 /** What a screen reader is told, from the part of the page that is read out when it changes. */
 const announced = () => document.querySelector('[aria-live="polite"]')?.textContent ?? '';
@@ -131,4 +139,44 @@ test('says nothing while playing', () => {
     rerender({ position: note.start, playing: true, place: 'Bar 1' });
     expect(announced()).toBe('');
   }
+});
+
+test('shows the music as text in place of the drawn score when the switch is on', () => {
+  localStorage.setItem('music-text', 'on');
+  const { unmount } = renderInApp(<ScoreReader position={0} />, { open: sampleOpen() });
+  expect(screen.queryByRole('img', { name: LABEL })).not.toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 3, name: 'Bar 1' })).toBeInTheDocument();
+  unmount();
+  renderInApp(<ScoreReader position={0} full />, { open: sampleOpen() });
+  expect(screen.queryByRole('img', { name: LABEL })).not.toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 3, name: 'Bar 1' })).toBeInTheDocument();
+});
+
+test('moves focus with the arrow keys in the text', async () => {
+  localStorage.setItem('music-text', 'on');
+  const { notes } = sampleOpen().score;
+  const at = notes.findIndex((n) => n.start === NOTE);
+  const next = notes[at + 1]!.start;
+  const onChoose = vi.fn();
+  const { user, rerender } = hosted({ position: NOTE, onChoose });
+  screen.getByRole('region', { name: /^Score, scrollable/ }).focus();
+  await user.keyboard('{ArrowRight}');
+  expect(onChoose).toHaveBeenLastCalledWith(next);
+  rerender({ position: next, onChoose });
+  expect(document.activeElement).toHaveAttribute('data-note-start', String(next));
+  // The button says the note when it has focus, so it isn't read out twice.
+  expect(announced()).toBe('');
+  await user.keyboard('{ArrowLeft}');
+  expect(onChoose).toHaveBeenLastCalledWith(NOTE);
+});
+
+test('keeps playing when the switch is turned on', () => {
+  const onChoose = vi.fn();
+  const { notes } = sampleOpen().score;
+  hosted({ position: notes[2]!.start + 1, playing: true, onChoose });
+  musicText(true);
+  const current = screen.getAllByRole('button').filter((b) => b.getAttribute('aria-current') === 'true');
+  expect(current).toHaveLength(1);
+  expect(current[0]).toHaveAttribute('data-note-start', String(notes[2]!.start));
+  expect(onChoose).not.toHaveBeenCalled();
 });

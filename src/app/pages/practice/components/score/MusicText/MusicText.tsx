@@ -57,7 +57,7 @@ export function MusicText({ position, playing, follow, onChoose }: MusicTextProp
   }, [playing, follow, position]);
 
   return (
-    <div ref={area} className={styles.text}>
+    <div ref={area} className={styles.text} data-music-text>
       {bars.map((bar) => (
         <Fragment key={bar.measure}>
           {bar.movement && <MovementHeading title={bar.movement} measure={bar.measure} className={styles.movement} />}

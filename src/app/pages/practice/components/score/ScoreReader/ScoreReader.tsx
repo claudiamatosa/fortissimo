@@ -1,13 +1,15 @@
-import { type KeyboardEvent, useMemo, useState } from 'react';
+import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { LevelChoice } from '@/app/components/score/LevelChoice/LevelChoice';
 import { PencilTools } from '@/app/components/score/PencilTools/PencilTools';
 import { ScoreSheet } from '@/app/components/score/ScoreSheet/ScoreSheet';
 import { ScoreView } from '@/app/components/score/ScoreView/ScoreView';
 import { useItemText } from '@/app/hooks/useItemText';
+import { useMusicText } from '@/app/hooks/useMusicText';
 import { useNoteSound } from '@/app/hooks/useNoteSound';
 import type { Pencil } from '@/app/hooks/usePencil';
 import { useShownViolins } from '@/app/hooks/useShownViolins';
 import { useViolins } from '@/app/hooks/useViolins';
+import { MusicText } from '@/app/pages/practice/components/score/MusicText/MusicText';
 import { useOpenProject } from '@/core/project/projectStore';
 import { beatAt } from '@/core/score/bars';
 import { noteFacts } from '@/core/score/noteFacts';
@@ -75,14 +77,30 @@ export function ScoreReader({
     setWasPlaying(playing);
     setStopped(!playing);
   }
-  const choose = (start: number) => {
+  const [isText] = useMusicText();
+  /** A note chosen with the keyboard, whose button in the text takes the focus once it is drawn. */
+  const focusing = useRef<number>(undefined);
+  /** Moves playback to a note without playing it, as the text plays what is pressed there. */
+  const pick = (start: number) => {
     setChosen(start);
     setStopped(false);
-    const note = score.notes.find((n) => n.start === start);
-    if (note) play(note.midi);
     onChoose?.(start);
   };
-  const chosenNote = isAtChosen ? score.notes.find((n) => n.start === chosen) : undefined;
+  const choose = (start: number) => {
+    const note = score.notes.find((n) => n.start === start);
+    if (note) play(note.midi);
+    pick(start);
+  };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once each chosen note is drawn, to give its button the focus.
+  useEffect(() => {
+    if (!isText || focusing.current === undefined) return;
+    const button = document.querySelector<HTMLElement>(
+      `[data-music-text] [data-note-start="${focusing.current}"][data-violin="${violins.open}"]`,
+    );
+    focusing.current = undefined;
+    button?.focus();
+  }, [chosen, isText, violins.open]);
+  const chosenNote = isAtChosen && !isText ? score.notes.find((n) => n.start === chosen) : undefined;
   const announcement = chosenNote
     ? text.describeFully(noteFacts(score, chosenNote, places), 'place')
     : hasStopped && place
@@ -99,13 +117,16 @@ export function ScoreReader({
           : undefined;
     if (!next) return;
     event.preventDefault();
+    focusing.current = next.start;
     choose(next.start);
   };
   const isSmall = useMediaQuery(SMALL_SCREEN);
   const isLarge = useMediaQuery(LARGE_SCREEN);
   // A music stand is further away than a hand.
   const zoom = isSmall ? 1 : !full ? 1.15 : isLarge ? 1.5 : 1.3;
-  const music = (
+  const music = isText ? (
+    <MusicText position={position} playing={Boolean(playing)} follow={follow} onChoose={pick} />
+  ) : (
     <ScoreView
       musicXml={musicXml}
       label={t('practice.scoreLabel', { title })}

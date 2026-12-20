@@ -29,6 +29,25 @@ test('opens Settings from the gear at the bottom of every page', async ({ page }
   await expect(sheet.getByRole('heading', { name: /^1 song uses/ })).toBeVisible();
 });
 
+test('links to the code on GitHub after the gear on every page, in a new tab', async ({ page }) => {
+  const code = page.getByRole('link', { name: 'Code on GitHub (opens in a new tab)' });
+  const checks = async () => {
+    await expect(code).toBeVisible();
+    await expect(code).toHaveAttribute('href', 'https://github.com/claudiamatosa/fortissimo');
+    await expect(code).toHaveAttribute('target', '_blank');
+    const gear = await page.getByRole('button', { name: 'Settings', exact: true }).boundingBox();
+    const mark = await code.boundingBox();
+    expect(mark?.x).toBeGreaterThan((gear?.x ?? 0) + (gear?.width ?? 0) - 1);
+  };
+  await openApp(page);
+  await checks();
+  await chooseFile(page);
+  await expect(page.getByRole('heading', { level: 1, name: 'Practice northbound' })).toBeVisible();
+  await checks();
+  await toSongs(page);
+  await checks();
+});
+
 test('opens the menus at the bottom in the middle of the screen on phones, where they fit', async ({ page }) => {
   await openApp(page);
   const width = page.viewportSize()!.width;

@@ -83,6 +83,7 @@
   "credits.basicPitch": "Basic Pitch by Spotify, Apache 2.0 licence",
   "credits.beatThis": "Beat This! by CPJKU, MIT licence",
   "credits.demucs": "HTDemucs by Meta, MIT licence",
+  "credits.github": "Code on GitHub",
   "credits.homr": "Uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0",
   "credits.homrWeb": "Runs in the browser with homr-web (https://github.com/claudiamatosa/homr-web), licensed under AGPL-3.0",
   "credits.homrWeights": "homr model weights by the homr contributors, https://github.com/liebharc/homr, licensed under CC BY-SA 4.0",

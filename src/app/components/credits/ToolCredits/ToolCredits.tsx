@@ -1,3 +1,4 @@
+import { REPOSITORY } from '@/app/helpers/repository';
 import shared from '@/design-system/shared.module.css';
 import type { Translate } from '@/i18n/useT';
 import { useT } from '@/i18n/useT';
@@ -17,8 +18,6 @@ const creditsIn = (t: Translate): Credit[] => [
   { text: t('credits.homrWeb'), href: 'https://github.com/claudiamatosa/homr-web' },
   { text: t('credits.homrWeights'), href: 'https://github.com/liebharc/homr' },
 ];
-
-const REPOSITORY = 'https://github.com/claudiamatosa/fortissimo';
 
 /** Says that music stays on the device, credits the open-source tools that make the score, and links to the code of the
  * app. Links open in a new tab, so that nothing in progress is lost. */

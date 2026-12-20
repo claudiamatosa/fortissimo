@@ -1,0 +1,21 @@
+/* The mark is 20 px in a larger target, so the margins put its edges where the drawing has them. */
+.link {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  min-height: 32px;
+  margin-inline: -6px;
+  color: inherit;
+}
+
+.link:hover {
+  color: var(--text-on-dark);
+}
+
+@media (pointer: coarse) {
+  .link {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

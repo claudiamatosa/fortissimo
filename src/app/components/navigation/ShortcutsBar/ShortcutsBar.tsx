@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from 'react';
+import { CodeOnGitHub } from '@/app/components/credits/CodeOnGitHub/CodeOnGitHub';
 import { AllShortcuts } from '@/app/components/navigation/AllShortcuts/AllShortcuts';
 import { Settings } from '@/app/components/settings/Settings/Settings';
 import { WalkthroughButton } from '@/app/components/walkthrough/WalkthroughButton/WalkthroughButton';
@@ -11,7 +12,7 @@ export interface Shortcut {
   does: string;
 }
 
-/** The line at the bottom: the shortcuts of this page, something about what is open, and Settings. Phones have no keys. */
+/** The line at the bottom: the shortcuts of this page, something about what is open, Settings and the code on GitHub. Phones have no keys. */
 export function ShortcutsBar({ shortcuts, children }: { shortcuts: Shortcut[]; children?: ReactNode }) {
   const t = useT();
   const [on] = useShortcutSetting();
@@ -36,6 +37,7 @@ export function ShortcutsBar({ shortcuts, children }: { shortcuts: Shortcut[]; c
       </button>
       <WalkthroughButton />
       <Settings />
+      <CodeOnGitHub />
       {showing && <AllShortcuts onClose={() => setShowing(false)} />}
     </footer>
   );

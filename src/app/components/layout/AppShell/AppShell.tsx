@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { CodeOnGitHub } from '@/app/components/credits/CodeOnGitHub/CodeOnGitHub';
 import { TopBar } from '@/app/components/layout/TopBar/TopBar';
 import { BackToSongs } from '@/app/components/navigation/BackToSongs/BackToSongs';
 import { Settings } from '@/app/components/settings/Settings/Settings';
@@ -45,6 +46,7 @@ export function AppShell({ title, songTitle, panel, bar, children, hidesSheetOnP
         <p>{t('app.private')}</p>
         <WalkthroughButton />
         <Settings />
+        <CodeOnGitHub />
       </footer>
     </div>
   );

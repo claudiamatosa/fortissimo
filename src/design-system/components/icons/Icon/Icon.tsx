@@ -43,6 +43,7 @@ export type IconName =
   | 'finger-4'
   | 'flat'
   | 'full-screen'
+  | 'github'
   | 'half'
   | 'help'
   | 'hold'

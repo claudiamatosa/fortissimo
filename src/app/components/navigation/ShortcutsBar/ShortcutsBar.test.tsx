@@ -38,3 +38,10 @@ test('opens Settings from the gear after All shortcuts', async () => {
   await user.click(gear);
   expect(screen.getByRole('group', { name: 'Settings' })).toBeInTheDocument();
 });
+
+test('links to the code on GitHub after the gear', () => {
+  renderInApp(bar);
+  const gear = screen.getByRole('button', { name: 'Settings' });
+  const code = screen.getByRole('link', { name: 'Code on GitHub (opens in a new tab)' });
+  expect(gear.compareDocumentPosition(code)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});

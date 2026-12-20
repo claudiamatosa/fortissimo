@@ -19,3 +19,10 @@
     min-height: 44px;
   }
 }
+
+/* The narrowest phones have no room for a third mark beside what is saved. The same link is in Settings. */
+@media (max-width: 399px) {
+  .link {
+    display: none;
+  }
+}

@@ -48,6 +48,14 @@ test('links to the code on GitHub after the gear on every page, in a new tab', a
   await checks();
 });
 
+test('leaves the GitHub mark out on the narrowest phones, where the link is in Settings', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openApp(page);
+  await expect(page.getByRole('link', { name: 'Code on GitHub (opens in a new tab)' })).toBeHidden();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await expect(page.getByRole('link', { name: /The code for fortissimo is on GitHub/ })).toBeVisible();
+});
+
 test('opens the menus at the bottom in the middle of the screen on phones, where they fit', async ({ page }) => {
   await openApp(page);
   const width = page.viewportSize()!.width;

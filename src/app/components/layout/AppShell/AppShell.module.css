@@ -62,7 +62,7 @@
 }
 
 /* The question mark and the gear stay together at the end. */
-.private p {
+.private > p {
   margin-right: auto;
 }
 
@@ -104,7 +104,7 @@
     padding: 0 var(--space-16);
   }
 
-  .private p {
+  .private > p {
     display: none;
   }
 }

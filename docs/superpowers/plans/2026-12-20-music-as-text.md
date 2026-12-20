@@ -442,3 +442,24 @@ git commit -m "Test reading the music without seeing it, and describe it"
 ```
 
 - [ ] **Step 6: Report** what changed in Figma, and anything that still differs between Figma and the code.
+
+---
+
+### Task 8: Testing with a screen reader
+
+Asked for by the person during the work (2026-12-20): test with a screen reader, even one made for testing, and make it part of the end-to-end tests.
+
+**Files:**
+
+- Modify: `package.json` (a pinned, exact version of a screen reader for tests, such as `@guidepup/virtual-screen-reader`, after checking its licence and that it needs no other site)
+- Create: `e2e/screenReader.ts` (helpers) and `e2e/screenReader.spec.ts`
+
+- [ ] **Step 1: Choose the tool.** Check whether `@guidepup/virtual-screen-reader` runs inside Playwright pages, and whether VoiceOver can be driven on this Mac (`@guidepup/guidepup`). Use the virtual one in the e2e flow, because it runs in CI on every browser. Try VoiceOver by hand once if it can run here.
+- [ ] **Step 2: Write the tests**, reading what the screen reader says:
+  - Practice: moving to the score and pressing Right announces the whole note.
+  - The Music as text switch is found by its name and announced as a switch, off then on.
+  - With the text on, moving by heading reaches `Bar 1`, then `Bar 2`; the next item is the first note, announced with its finger and string; pressing it announces nothing more than the note, and playback moves there.
+  - Stopping playback announces "Stopped at…".
+- [ ] **Step 3: Run them** on desktop, tablet and phone: `npx playwright test e2e/screenReader.spec.ts`. Expected: PASS.
+- [ ] **Step 4: Fix anything they show**, such as sharps read badly ("F♯4"), with a test first.
+- [ ] **Step 5: Run every check, then commit.**

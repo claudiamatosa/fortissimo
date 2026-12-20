@@ -19,7 +19,7 @@ test('says the music stays on the device, credits every tool, and links to the c
     'https://github.com/claudiamatosa/fortissimo',
   ]);
   expect(
-    screen.getByRole('link', { name: 'The code for fortissimo is on GitHub, MIT licence (opens in a new tab)' }),
+    screen.getByRole('link', { name: 'The code for fortissimo is on GitHub, AGPL-3.0 licence (opens in a new tab)' }),
   ).toHaveAttribute('target', '_blank');
 });
 

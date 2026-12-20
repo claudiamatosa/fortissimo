@@ -86,7 +86,7 @@ Firefox and Safari are tested as well, without holding back a deployment.
 
 ## Licence
 
-[MIT](LICENSE). The build lists the licences of everything it includes in `licenses.md`.
+[GNU Affero General Public License v3.0](LICENSE). Copyright © 2026 Claudia Matosa. The build lists the licences of everything it includes in `licenses.md`.
 
 Sheet music is read with [homr-web](https://github.com/claudiamatosa/homr-web), a port of [homr](https://github.com/liebharc/homr), licensed under AGPL-3.0 with a permission for apps that only call it. The permission requires the credit shown while sheet music is read. The homr model weights are licensed under CC BY-SA 4.0.
 

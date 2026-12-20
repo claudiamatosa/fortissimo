@@ -61,6 +61,8 @@ export interface Copy {
   at: number;
   /** The score or the name changed since. The speed, the place and other settings don't count. */
   changed?: boolean;
+  /** The file itself, in browsers that can write to it again. Kept in the browser, and never in a file. */
+  file?: FileSystemFileHandle;
 }
 
 /** What can be changed about a song in the list. Without a composer, none is shown. */

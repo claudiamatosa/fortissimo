@@ -410,3 +410,15 @@ test('keeps the notes of a piano from sheet music, not its sound, and makes the 
   const opened = (await browserLibrary().open(song.id))!;
   expect(opened.backing?.left).toEqual(song.backing?.left);
 });
+
+test('keeps the link to the file of a song between visits, until a copy is saved elsewhere', async () => {
+  const file = { kind: 'file', name: 'winter.fortissimo' } as unknown as FileSystemFileHandle;
+  const library = browserLibrary();
+  await library.save({ ...sampleProject({ id: 'a' }), copy: { at: 1000, file } });
+  const opened = (await browserLibrary().open('a'))!;
+  expect(opened.copy).toEqual({ at: 1000, file });
+  await library.save({ ...opened, edits });
+  expect((await browserLibrary().open('a'))!.copy).toEqual({ at: 1000, file });
+  await library.copied('a');
+  expect((await browserLibrary().open('a'))!.copy).not.toHaveProperty('file');
+});

@@ -5,8 +5,17 @@ type Copied = Pick<Project, 'copy'>;
 /** The latest score is also in a file. */
 export const isCopied = ({ copy }: Copied) => Boolean(copy && !copy.changed);
 
-/** Right after a file was saved, or a song was opened from one. */
-export const withCopy = <T extends Copied>(song: T): T => ({ ...song, copy: { at: Date.now() } });
+/**
+ * Right after a file was saved, or a song was opened from one. `file` is that file, where the browser can write to it
+ * again. Without one, the song is no longer linked to any: the latest file is somewhere this page can't reach.
+ */
+export const withCopy = <T extends Copied>(song: T, file?: FileSystemFileHandle): T => ({
+  ...song,
+  copy: { at: Date.now(), ...(file && { file }) },
+});
+
+/** The file that "Save file" writes over. */
+export const linkedFile = ({ copy }: Copied) => copy?.file;
 
 /** After a change that the last file doesn't have. */
 export const outdated = <T extends Copied>(song: T): T =>

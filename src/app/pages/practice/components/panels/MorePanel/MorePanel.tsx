@@ -154,7 +154,7 @@ export function MorePanel({ follow, onFollow, onPencil, movements }: MorePanelPr
                 )}
                 <div className={styles.show}>
                   <h3>{t('help.show')}</h3>
-                  <ShowSwitches follow={follow} onFollow={onFollow} />
+                  <ShowSwitches follow={follow} onFollow={onFollow} musicText />
                 </div>
               </>
             )}

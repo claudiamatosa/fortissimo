@@ -13,3 +13,14 @@
 .dark p {
   color: var(--text-on-dark-secondary);
 }
+
+/* Under Music as text, which is kept for every song. */
+.hint {
+  padding: var(--space-4) 0 var(--space-12);
+  font: var(--type-body-compact);
+  color: var(--text-secondary);
+}
+
+.hint.dark {
+  color: var(--text-on-dark-secondary);
+}

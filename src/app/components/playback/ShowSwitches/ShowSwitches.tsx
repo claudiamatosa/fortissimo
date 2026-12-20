@@ -1,4 +1,5 @@
 import { USUAL_FINGERS } from '@/app/helpers/shownHelp';
+import { useMusicText } from '@/app/hooks/useMusicText';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';
 import { SwitchList } from '@/design-system/components/forms/SwitchList/SwitchList';
@@ -11,12 +12,15 @@ interface ShowSwitchesProps {
   follow?: boolean;
   onFollow?: (on: boolean) => void;
   surface?: 'paper' | 'dark';
+  /** Offers the Music as text switch. Practice only. */
+  musicText?: boolean;
 }
 
 /** What is shown on the music: finger numbers, only where the string isn't the usual one or on every note, as when
- * printing, then pencil marks and the beat. */
-export function ShowSwitches({ follow, onFollow, surface }: ShowSwitchesProps) {
+ * printing, then pencil marks and the beat. In Practice, also the music as text, which is kept for every song. */
+export function ShowSwitches({ follow, onFollow, surface, musicText }: ShowSwitchesProps) {
   const t = useT();
+  const [isText, setText] = useMusicText();
   const { changeSettings } = useProjectStore();
   const { beatMarker = true, fingers = USUAL_FINGERS, pencil = true } = useOpenProject().project.settings;
   return (
@@ -54,8 +58,10 @@ export function ShowSwitches({ follow, onFollow, surface }: ShowSwitchesProps) {
           { name: t('help.pencil'), on: pencil, onChange: (on) => changeSettings({ pencil: on }) },
           { name: t('beatMarker.title'), on: beatMarker, onChange: (on) => changeSettings({ beatMarker: on }) },
           ...(onFollow ? [{ name: t('practice.follow'), on: Boolean(follow), onChange: onFollow }] : []),
+          ...(musicText ? [{ name: t('musicText.title'), on: isText, onChange: setText }] : []),
         ]}
       />
+      {musicText && <p className={cx(styles.hint, surface === 'dark' && styles.dark)}>{t('musicText.hint')}</p>}
     </>
   );
 }

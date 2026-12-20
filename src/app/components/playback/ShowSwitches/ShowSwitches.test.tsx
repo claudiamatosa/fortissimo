@@ -13,7 +13,8 @@ test('offers Music as text only where asked', async () => {
   const { user } = renderInApp(<ShowSwitches musicText />, { open: sampleOpen() });
   const music = screen.getByRole('switch', { name: 'Music as text' });
   expect(music).toHaveAttribute('aria-checked', 'false');
-  expect(music).toHaveAccessibleDescription(/It will stay on for every song\.$/);
+  expect(music).not.toHaveAccessibleDescription();
+  expect(screen.queryByText(/every song/)).not.toBeInTheDocument();
   await user.click(music);
   expect(music).toHaveAttribute('aria-checked', 'true');
   expect(localStorage.getItem('music-text')).toBe('on');

@@ -14,7 +14,7 @@ Nothing is read out while the music plays, so that it never talks over the music
 
 ## Music as text
 
-The Music as text switch, in Playing help under Show (and under More on phones), shows the music in words in place of the drawn score. It's kept in the browser for every song, not with each song, since someone who needs it needs it everywhere. A screen reader reads the hint below the switch with its name. It works on the full screen too.
+The Music as text switch, in Playing help under Show (and under More on phones), shows the music in words in place of the drawn score. It's kept in the browser for every song, not with each song, since someone who needs it needs it everywhere. It works on the full screen too.
 
 The text has a heading of its own, "Music as text", then a heading for each movement with a name and for each bar, so a screen reader can move through the piece by heading. At the start, and wherever they change, it gives the key, the time signature and, at the start, the speed: "D major, 4 crotchets in a bar, 96 beats a minute". Under each bar heading come the signs at its start (start repeat, first ending), a list of its notes and rests, then the signs at its end (end repeat, D.C., To Coda).
 

@@ -1,0 +1,22 @@
+/* Every bar, one under another, on the paper of the score. */
+.text {
+  display: grid;
+  gap: var(--space-24);
+  padding: var(--space-24);
+}
+
+/* The key, time signature and speed, at the start and wherever they change. */
+.change {
+  font: var(--type-body-large);
+  color: var(--text-secondary);
+}
+
+.movement {
+  margin-top: var(--space-12);
+}
+
+@media (max-width: 700px) {
+  .text {
+    padding: var(--space-16);
+  }
+}

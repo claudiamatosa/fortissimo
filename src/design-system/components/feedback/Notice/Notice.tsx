@@ -15,12 +15,13 @@ interface NoticeProps {
   actions?: ReactNode;
 }
 
-/** Says what went wrong or is worth doing, then offers the next thing to do. */
+/** Says what went wrong or is worth doing, then offers the next thing to do. A reminder is dark in both themes, so that it stands out from the page. */
 export function Notice({ kind = 'problem', title, icon, className, children, actions }: NoticeProps) {
   return (
     <div
       className={cx(styles.notice, kind === 'problem' ? styles.problem : styles.reminder, className)}
       role={kind === 'problem' ? 'alert' : 'status'}
+      data-colours={kind === 'reminder' ? 'dark' : undefined}
     >
       <Icon name={icon ?? (kind === 'problem' ? 'error' : 'download')} className={styles.icon} />
       <h2>{title}</h2>

@@ -23,3 +23,16 @@ test('shows another icon when it is given one', () => {
   );
   expect(container.querySelector('svg')!.outerHTML).not.toBe(usual);
 });
+
+test('a reminder keeps the dark colours in both themes, and a problem follows the page', () => {
+  render(
+    <>
+      <Notice kind="reminder" title="Worth doing">
+        Soon.
+      </Notice>
+      <Notice title="Went wrong">Try again.</Notice>
+    </>,
+  );
+  expect(screen.getByRole('status')).toHaveAttribute('data-colours', 'dark');
+  expect(screen.getByRole('alert')).not.toHaveAttribute('data-colours');
+});

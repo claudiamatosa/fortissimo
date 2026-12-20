@@ -24,8 +24,17 @@
   height: 26px;
 }
 
+.reminder {
+  background: var(--surface-panel);
+  color: var(--text-on-dark-secondary);
+}
+
 .reminder > .icon {
-  color: var(--action-primary);
+  color: var(--text-on-dark);
+}
+
+.reminder h2 {
+  color: var(--text-on-dark);
 }
 
 .notice h2 {

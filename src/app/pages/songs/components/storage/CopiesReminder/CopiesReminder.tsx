@@ -23,8 +23,10 @@ export function CopiesReminder({ songs }: { songs: SavedSong[] }) {
             title={t('copies.title', { count: without.length })}
             actions={
               <>
-                <Button onClick={later}>{t('copy.later')}</Button>
-                <Button appearance="primary" onClick={() => setChoosing(without.map(({ id }) => id))}>
+                <Button appearance="quiet" onClick={later}>
+                  {t('copy.later')}
+                </Button>
+                <Button appearance="on-dark" onClick={() => setChoosing(without.map(({ id }) => id))}>
                   {t('music.save')}
                 </Button>
               </>

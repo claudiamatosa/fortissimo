@@ -5,7 +5,7 @@ import { type TickItem, TickList } from './TickList';
 export default { title: 'Design system/Forms/TickList', parameters: { width: 520 } } satisfies Meta;
 
 const PIECES: TickItem[] = [
-  { id: 'ode', label: 'Ode to Joy', detail: 'Copy saved today' },
+  { id: 'ode', label: 'Ode to Joy', detail: 'File saved today' },
   { id: 'north', label: 'Northbound', detail: '14 MB · No copy yet' },
   { id: 'minuet', label: 'Minuet in G', detail: '3 MB · No copy yet' },
 ];

@@ -5,24 +5,58 @@
   white-space: nowrap;
 }
 
+.status {
+  display: flex;
+  gap: var(--space-6);
+}
+
 .problem {
-  font-weight: 700;
   color: var(--text-on-dark-heading);
 }
 
+.narrow {
+  display: none;
+}
+
 .saveStatus button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
   min-height: 32px;
   padding: 0;
   border: 0;
   background: none;
   color: var(--text-on-dark);
+}
+
+.saveStatus button span:last-child {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.icon :global(svg) {
+  width: 16px;
+  height: 16px;
 }
 
 @media (pointer: coarse) {
   .saveStatus button {
     min-width: 44px;
     min-height: 44px;
+  }
+}
+
+/* A phone has room for one of the two: the file, or the browser when that has a problem. */
+@media (max-width: 700px) {
+  .dot,
+  .wide,
+  .browser,
+  .withProblem .file {
+    display: none;
+  }
+
+  .withProblem .browser,
+  .narrow {
+    display: inline;
   }
 }

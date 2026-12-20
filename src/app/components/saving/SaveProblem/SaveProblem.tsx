@@ -7,12 +7,33 @@ import { Notice } from '@/design-system/components/feedback/Notice/Notice';
 import { useT } from '@/i18n/useT';
 import styles from './SaveProblem.module.css';
 
-/** Appears when the browser could not keep the latest changes. */
+/** Appears when the browser could not keep the latest changes, or when a file couldn't be written. */
 export function SaveProblem() {
   const t = useT();
-  const { saving, saveFile, open } = useProjectStore();
+  const { saving, fileSaving, saveFile, dismissFileProblem, open } = useProjectStore();
+  const isKept = saving !== 'no-space' && saving !== 'blocked';
+  if (isKept && fileSaving === 'failed') {
+    return (
+      <div className={styles.saveProblem}>
+        <Notice
+          className={styles.notice}
+          title={t('file.failed.title')}
+          actions={
+            <>
+              <Button onClick={dismissFileProblem}>{t('copy.later')}</Button>
+              <Button appearance="primary" onClick={saveFile}>
+                {t('file.save')}
+              </Button>
+            </>
+          }
+        >
+          {t('file.failed.text')}
+        </Notice>
+      </div>
+    );
+  }
   // With a copy of the latest version, nothing would be lost.
-  if ((saving !== 'no-space' && saving !== 'blocked') || (open && isCopied(open.project))) return null;
+  if (isKept || (open && isCopied(open.project))) return null;
   return (
     <div className={styles.saveProblem}>
       <Notice
@@ -21,7 +42,7 @@ export function SaveProblem() {
         actions={
           <>
             <Button appearance="primary" onClick={saveFile}>
-              {t('file.copy')}
+              {t('file.save')}
             </Button>
             {saving === 'no-space' && <ButtonLink to={PATHS.songs}>{t('save.chooseSongs')}</ButtonLink>}
           </>

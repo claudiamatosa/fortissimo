@@ -6,31 +6,48 @@ import { SaveStatus } from './SaveStatus';
 
 afterEach(() => void vi.useRealTimers());
 
+const inBrowser = () => screen.getByTestId('save-status');
+const inFile = () => screen.getByTestId('file-status');
+
 test.each([
-  ['saved', 'Only in this browser'],
+  ['saved', 'Saved in this browser'],
   ['saving', 'Saving…'],
-  ['no-space', 'Not saved'],
-  ['blocked', 'Not saved'],
-] as const)('says "%s" in words, beside the way to save a copy', async (saving, text) => {
+  // The longer words are for wide screens and the shorter for phones: the styles show one of them.
+  ['no-space', 'Not saved in this browserNot saved'],
+  ['blocked', 'Not saved in this browserNot saved'],
+] as const)('says "%s" in the browser in words, beside the button that saves the file', async (saving, text) => {
   const { user, store } = renderInApp(<SaveStatus />, { open: sampleOpen(), saving });
-  expect(screen.getByText(text)).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: 'Save a copy' }));
+  expect(inBrowser()).toHaveTextContent(text);
+  expect(inFile()).toHaveTextContent('No file yet');
+  await user.click(screen.getByRole('button', { name: 'Save file' }));
   expect(store.saveFile).toHaveBeenCalledOnce();
 });
 
 test.each([
-  [{ at: new Date(2026, 5, 10, 8).getTime() }, 'Copy saved today'],
-  [{ at: new Date(2026, 5, 9, 23).getTime() }, 'Copy saved yesterday'],
-  [{ at: new Date(2026, 5, 1).getTime() }, 'Copy saved on June 1'],
-  [{ at: new Date(2026, 5, 10, 8).getTime(), changed: true }, 'Changed since the last copy'],
-])('says when the last copy was saved, or that it is out of date', (copy, text) => {
+  [{ at: new Date(2026, 5, 10, 8).getTime() }, 'File saved today'],
+  [{ at: new Date(2026, 5, 9, 23).getTime() }, 'File saved yesterday'],
+  [{ at: new Date(2026, 5, 1).getTime() }, 'File saved on June 1'],
+  [{ at: new Date(2026, 5, 10, 8).getTime(), changed: true }, 'Not in the file yet'],
+])('says when the file was saved, or that it is behind, apart from what is in the browser', (copy, text) => {
   vi.useFakeTimers({ now: new Date(2026, 5, 10, 12), toFake: ['Date'] });
   renderInApp(<SaveStatus />, { open: sampleOpen({ copy }) });
-  expect(screen.getByText(text)).toBeInTheDocument();
+  expect(inBrowser()).toHaveTextContent('Saved in this browser');
+  expect(inFile()).toHaveTextContent(text);
+});
+
+test('says that the file is being saved, which can take a while for a long song', () => {
+  renderInApp(<SaveStatus />, { open: sampleOpen({ copy: { at: 1, changed: true } }), fileSaving: 'saving' });
+  expect(inFile()).toHaveTextContent('Saving the file…');
+});
+
+test('shows the save icon before the words of the button, and hides it from screen readers', () => {
+  renderInApp(<SaveStatus />, { open: sampleOpen() });
+  const button = screen.getByRole('button', { name: 'Save file' });
+  expect(button.querySelector('[aria-hidden="true"] svg')).toBeInTheDocument();
 });
 
 test('says nothing about the example of a walkthrough, which is kept nowhere', () => {
   renderInApp(<SaveStatus />, { open: sampleOpen({ id: 'example' }) });
   expect(screen.queryByTestId('save-status')).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Save a copy' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Save file' })).not.toBeInTheDocument();
 });

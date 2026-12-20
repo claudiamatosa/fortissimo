@@ -11,7 +11,7 @@ export const Default: StoryObj = {
         { keys: 'A', does: 'add a piece' },
       ]}
     >
-      Only in this browser
+      Saved in this browser · No file yet
     </ShortcutsBar>
   ),
 };

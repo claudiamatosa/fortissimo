@@ -21,7 +21,7 @@ export function LeaveDialog({ onStay, onLeave, onSave }: LeaveDialogProps) {
           <Button onClick={onStay}>{t('leave.stay')}</Button>
           <Button onClick={onLeave}>{t('leave.leave')}</Button>
           <Button appearance="primary" onClick={onSave}>
-            {t('file.copy')}
+            {t('file.save')}
           </Button>
         </>
       }

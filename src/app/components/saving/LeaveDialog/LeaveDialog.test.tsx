@@ -10,7 +10,7 @@ test('offers to stay, to leave, or to save a copy first', async () => {
   for (const [name, answer] of [
     ['Stay', answers.onStay],
     ['Leave', answers.onLeave],
-    ['Save a copy', answers.onSave],
+    ['Save file', answers.onSave],
   ] as const) {
     await user.click(screen.getByRole('button', { name }));
     expect(answer).toHaveBeenCalledOnce();

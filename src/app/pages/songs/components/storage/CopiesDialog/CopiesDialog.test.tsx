@@ -21,9 +21,9 @@ test('lists every song with its size or its copy, and ticks the ones it was give
   show();
   expect(screen.getByRole('dialog', { name: 'Save music to your computer' })).toBeVisible();
   expect(dialog().getByRole('checkbox', { name: 'All 3 pieces' })).not.toBeChecked();
-  expect(dialog().getByRole('checkbox', { name: 'Ode to Joy Copy saved today' })).not.toBeChecked();
+  expect(dialog().getByRole('checkbox', { name: 'Ode to Joy File saved today' })).not.toBeChecked();
   expect(dialog().getByRole('checkbox', { name: 'Northbound 14 MB · No copy yet' })).toBeChecked();
-  expect(dialog().getByRole('checkbox', { name: 'Minuet in G 3 MB · Changed since the last copy' })).toBeChecked();
+  expect(dialog().getByRole('checkbox', { name: 'Minuet in G 3 MB · Changed since the file was saved' })).toBeChecked();
 });
 
 test('saves what is ticked, in the order of the list, then closes', async () => {

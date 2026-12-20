@@ -22,7 +22,7 @@ export function CopyReminder() {
           <>
             <Button onClick={skipCopy}>{t('copy.later')}</Button>
             <Button appearance="primary" onClick={saveFile}>
-              {t('file.copy')}
+              {t('file.save')}
             </Button>
           </>
         }

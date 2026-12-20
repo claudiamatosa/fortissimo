@@ -45,7 +45,7 @@ export function ExportPanel() {
           <>
             <section aria-labelledby="export-song">
               <h2 id="export-song">{t('export.song')}</h2>
-              <DownloadRow label={t('export.keep')} format=".fortissimo" onClick={saveFile} />
+              <DownloadRow label={t('file.save')} format=".fortissimo" onClick={saveFile} />
             </section>
             <ScoreExports
               onPrint={() => {

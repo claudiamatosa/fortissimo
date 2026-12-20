@@ -9,7 +9,7 @@ const changed = (project = {}) => ({ open: { ...sampleOpen(project), changes: 1 
 test('reminds once there is a change to lose, with two answers', async () => {
   const { user, store } = renderInApp(<CopyReminder />, changed());
   expect(screen.getByRole('status')).toHaveTextContent('This song is only in this browser');
-  await user.click(screen.getByRole('button', { name: 'Save a copy' }));
+  await user.click(screen.getByRole('button', { name: 'Save file' }));
   expect(store.saveFile).toHaveBeenCalledOnce();
   await user.click(screen.getByRole('button', { name: 'Not now' }));
   expect(store.skipCopy).toHaveBeenCalledOnce();

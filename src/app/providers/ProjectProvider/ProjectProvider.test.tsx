@@ -891,7 +891,7 @@ test('saves a copy before leaving a song that can’t be kept here', async () =>
   expect(store().saving).toBe('no-space');
   expect(closingWarns()).toBe(true);
   await begin();
-  await answer('Save a copy');
+  await answer('Save file');
   expect(path()).toBe('/processing');
   expect(store().open!.project.copy).toEqual({ at: expect.any(Number) });
 });

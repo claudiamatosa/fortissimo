@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useCopyText } from '@/app/hooks/useCopyText';
+import { useFileText } from '@/app/hooks/useFileText';
 import { isCopied } from '@/core/project/copy';
 import type { SavedSong } from '@/core/project/library';
 import { useProjectStore } from '@/core/project/projectStore';
@@ -21,7 +21,7 @@ interface CopiesDialogProps {
 /** Music to save to a computer: some of it or all, in one file. */
 export function CopiesDialog({ songs, ticked: first, onClose }: CopiesDialogProps) {
   const t = useT();
-  const copyText = useCopyText();
+  const copyText = useFileText();
   const { saveMusic } = useProjectStore();
   const [ticked, setTicked] = useState(first);
   const [saving, setSaving] = useState<{ done: number; title: string; stop: AbortController }>();

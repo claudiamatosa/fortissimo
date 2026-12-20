@@ -1,8 +1,7 @@
-import { asInstalled, installSheets, offerInstall, reachPractice, toSongs } from './helpers';
+import { asInstalled, IPHONE, installSheets, offerInstall, reachPractice, toSongs } from './helpers';
 import { expect, type Page, test } from './test';
 
-const IPHONE =
-  'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+const LATER = '“Save music” on the Your music page will save them as a file, which you can then open in the app.';
 
 const suggestion = (page: Page) => page.getByText('fortissimo works as an app too');
 const install = (page: Page) => page.getByRole('button', { name: 'Install fortissimo' });
@@ -22,7 +21,8 @@ async function openSettings(page: Page) {
   return settings;
 }
 
-test('nothing is offered where the browser has no way to install', async ({ page }) => {
+test('nothing is offered where the browser has no way to install', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Safari on a Mac has steps for adding the app to the Dock');
   await reachSongs(page);
   await expect(suggestion(page)).toBeHidden();
   const settings = await openSettings(page);
@@ -77,8 +77,11 @@ test.describe('on an iPhone', () => {
 
     const dialog = page.getByRole('dialog', { name: 'Adding fortissimo to your Home Screen' });
     await expect(dialog.getByRole('listitem')).toHaveCount(3);
+    await expect(dialog.getByRole('listitem').first()).toHaveText('Tap Share (it might be under in this browser)');
+    await expect(dialog.getByRole('img', { name: 'the menu' })).toBeVisible();
     await expect(dialog.getByText('Find and tap “Add to Home Screen” down the list')).toBeVisible();
     await expect(dialog.getByText('That’s it! fortissimo will be an app on your device.')).toBeVisible();
+    await expect(dialog.getByText(`Songs you made in this browser won’t be in the app yet. ${LATER}`)).toBeVisible();
     await dialog.getByRole('button', { name: 'Done' }).click();
     await expect(dialog).toBeHidden();
     await expect(suggestion(page)).toBeVisible();
@@ -90,12 +93,43 @@ test.describe('on an iPhone', () => {
       .filter({ has: page.getByRole('heading', { name: 'Install', exact: true }) });
     await expect(section.getByRole('listitem')).toHaveCount(3);
     await expect(settings.getByText('Find and tap “Add to Home Screen” down the list')).toBeVisible();
+    await expect(section.getByText(`Songs you made in this browser won’t be in the app yet. ${LATER}`)).toBeVisible();
+    await expect(settings.getByRole('button', { name: 'Install fortissimo' })).toBeHidden();
+  });
+});
+
+test.describe('in Safari on a Mac', () => {
+  test('the steps for the Dock open in a dialog, which "Done" closes, and Settings shows them', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'webkit', 'Only Safari adds websites to the Dock');
+    await reachSongs(page);
+    await expect(suggestion(page)).toBeVisible();
+    await install(page).click();
+
+    const dialog = page.getByRole('dialog', { name: 'Adding fortissimo to your Dock' });
+    await expect(dialog.getByRole('listitem')).toHaveCount(3);
+    await expect(dialog.getByText('Click “Add to Dock”')).toBeVisible();
+    await expect(dialog.getByText('That’s it! fortissimo will be an app on your Mac.')).toBeVisible();
+    await expect(dialog.getByText(`Songs you made in Safari won’t be in the app yet. ${LATER}`)).toBeVisible();
+    await dialog.getByRole('button', { name: 'Done' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(suggestion(page)).toBeVisible();
+
+    const settings = await openSettings(page);
+    const section = settings
+      .locator('section')
+      .filter({ has: page.getByRole('heading', { name: 'Install', exact: true }) });
+    await expect(section.getByRole('listitem')).toHaveCount(3);
+    await expect(section.getByText('Click “Add to Dock”')).toBeVisible();
+    await expect(section.getByText(`Songs you made in Safari won’t be in the app yet. ${LATER}`)).toBeVisible();
     await expect(settings.getByRole('button', { name: 'Install fortissimo' })).toBeHidden();
   });
 });
 
 test.describe('as the installed app', () => {
-  test('Settings says so, and the songs page has no suggestion', async ({ page }) => {
+  test('Settings shows that it is installed, and the songs page has no suggestion', async ({ page }) => {
     await asInstalled(page);
     await reachSongs(page);
     await offerInstall(page, 'accepted');

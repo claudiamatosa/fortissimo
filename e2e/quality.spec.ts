@@ -3,6 +3,7 @@ import { chooseMode, openChanges, pressTool, shows } from './editor';
 import {
   chooseFile,
   download,
+  IPHONE,
   newSong,
   offerInstall,
   openApp,
@@ -155,12 +156,9 @@ const screens: Record<string, (page: Page) => Promise<unknown>> = {
     await page.getByText('fortissimo works as an app too').waitFor();
   },
   'install steps': async (page) => {
-    await page.context().addInitScript(() => {
-      Object.defineProperty(navigator, 'userAgent', {
-        value:
-          'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
-      });
-    });
+    await page.context().addInitScript((userAgent) => {
+      Object.defineProperty(navigator, 'userAgent', { value: userAgent });
+    }, IPHONE);
     await screens.songs(page);
     await page.getByRole('button', { name: 'Install fortissimo' }).click();
     await page.getByRole('dialog', { name: 'Adding fortissimo to your Home Screen' }).waitFor();

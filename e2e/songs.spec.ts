@@ -318,7 +318,8 @@ test('finds, filters and sorts songs, and says where practice stopped', async ({
 
   await page.getByRole('searchbox', { name: 'Find a song' }).fill('north');
   await expect(songs).toHaveCount(1);
-  await expect(page.getByRole('status')).toHaveText('1 of 2 songs');
+  // Safari on a Mac also shows the suggestion to install, which is a status too.
+  await expect(page.getByRole('status').filter({ hasText: / songs$/ })).toHaveText('1 of 2 songs');
   await page.getByRole('searchbox', { name: 'Find a song' }).fill('');
   await page.getByRole('button', { name: 'Filters' }).click();
   await page.getByRole('checkbox', { name: 'Sheet music' }).check();

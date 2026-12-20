@@ -297,9 +297,28 @@ export async function newSong(page: Page) {
   await page.getByTestId('score-view').locator('svg').first().waitFor();
 }
 
+/** Safari on an iPhone, which has steps for adding the app to the Home Screen. */
+export const IPHONE =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+
+/**
+ * Leaves out the suggestion to install, as after "Not now", for tests that click on the list where the notice could
+ * be. Call it before opening the app.
+ */
+export async function withoutInstallSuggestion(page: Page) {
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem('install-not-now', '1');
+    } catch {
+      // Pages with no storage of their own, such as about:blank.
+    }
+  });
+}
+
 /**
  * Makes the browser offer to install the app, as Chrome and Edge do: sends a `beforeinstallprompt` event whose sheet
- * ends in the given answer. The app must be open already. `installSheets` counts how often the sheet was opened.
+ * ends in the given answer, followed by `appinstalled` when it is accepted. The app must be open already.
+ * `installSheets` counts how often the sheet was opened.
  */
 export async function offerInstall(page: Page, outcome: 'accepted' | 'dismissed') {
   await page.evaluate((outcome) => {
@@ -309,6 +328,7 @@ export async function offerInstall(page: Page, outcome: 'accepted' | 'dismissed'
     Object.assign(event, {
       prompt: async () => {
         state.installSheets = (state.installSheets ?? 0) + 1;
+        if (outcome === 'accepted') setTimeout(() => window.dispatchEvent(new Event('appinstalled')));
       },
       userChoice: Promise.resolve({ outcome }),
     });
@@ -324,7 +344,7 @@ export const installSheets = (page: Page) =>
 export async function asInstalled(page: Page) {
   await page.addInitScript(() => {
     const matchMedia = window.matchMedia.bind(window);
-    // A list of matches has only getters, so the answer is a copy that says it matches.
+    // A list of matches has only getters, so the answer is a copy in which `matches` is true.
     window.matchMedia = (query: string) => {
       const list = matchMedia(query);
       if (!query.includes('display-mode: standalone')) return list;

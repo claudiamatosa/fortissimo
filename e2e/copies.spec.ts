@@ -13,6 +13,7 @@ import {
   songRows,
   toPractice,
   toSongs,
+  withoutInstallSuggestion,
   withSong,
 } from './helpers';
 import { expect, type Page, test } from './test';
@@ -115,6 +116,8 @@ test('counts a song opened from a file as saved', async ({ page }) => {
 });
 
 test('opens a song with its play button', async ({ page }) => {
+  // The mouse clicks where the button is, whatever is over it.
+  await withoutInstallSuggestion(page);
   await reachPractice(page);
   await saved(page);
   await toSongs(page);

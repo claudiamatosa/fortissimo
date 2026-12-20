@@ -6,6 +6,10 @@ const chrome = {
   launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] },
 };
 
+/** What other browsers than Chrome run: opening, playing and editing saved songs. */
+const SAVED_SONGS =
+  /(compose|copies|edit\w*|endings|fullScreen|import|navigation|pencil|practice|exports|recording|songs|walkthrough)\.spec/;
+
 export default defineConfig({
   testDir: './e2e',
   outputDir: '.tmp/test-results',
@@ -36,14 +40,10 @@ export default defineConfig({
     // Scores are made in Chrome or Edge, but saved songs open, play and can be edited anywhere. Tests that cause errors
     // on purpose (@chrome) stay there, because other browsers describe them differently.
     ...[
-      { name: 'firefox', use: devices['Desktop Firefox'] },
-      { name: 'safari', use: devices['Desktop Safari'] },
-    ].map((browser) => ({
-      ...browser,
-      testMatch:
-        /(compose|copies|edit\w*|endings|fullScreen|import|navigation|pencil|practice|exports|recording|songs|walkthrough)\.spec/,
-      grepInvert: /@real|@chrome/,
-    })),
+      { name: 'firefox', use: devices['Desktop Firefox'], testMatch: SAVED_SONGS },
+      // Safari on a Mac also has its own steps for installing.
+      { name: 'safari', use: devices['Desktop Safari'], testMatch: [SAVED_SONGS, /install\.spec/] },
+    ].map((browser) => ({ ...browser, grepInvert: /@real|@chrome/ })),
     // Downloads about 260 MB. 'real' needs a graphics chip; 'real-slow' runs without one: npm run e2e:real
     ...(process.env.REAL_MODELS
       ? [

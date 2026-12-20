@@ -1,0 +1,32 @@
+.steps {
+  display: grid;
+  gap: var(--space-8);
+  color: var(--text-secondary);
+}
+
+.steps p {
+  margin: 0;
+}
+
+.steps ol {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: flex;
+  gap: var(--space-8);
+  counter-increment: step;
+}
+
+.steps li::before {
+  flex: none;
+  width: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+  content: counter(step);
+}

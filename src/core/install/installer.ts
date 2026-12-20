@@ -24,7 +24,7 @@ function listen(target: Window): Installer {
     for (const listener of listeners) listener();
   };
 
-  // The event is kept, so that the sheet opens from a button later instead of when the browser decides.
+  // The event is kept, so that the sheet opens from a button later instead of when the browser sends the event.
   target.addEventListener('beforeinstallprompt', (next) => {
     next.preventDefault();
     event = next as BeforeInstallPromptEvent;

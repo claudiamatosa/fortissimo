@@ -13,20 +13,14 @@ import { MODELS, prepareModel, removeOldModels } from './models';
 import { halveSampleRate, toMono } from './signal';
 import { type Analysis, EngineError, type FailureReason, type LogEntry, type Step, type Update } from './types';
 
-/** A song is separated a part at a time, each in a worker of its own, then finished in one more. */
-export type Request =
-  | {
-      type: 'separate';
-      part: Stereo;
-      /** The first part also downloads the beat model, so that the tools are all ready in one step. */
-      first: boolean;
-      /** Run on the processor when there is no graphics card: the person chose to wait. */
-      allowSlow: boolean;
-    }
-  | { type: 'finish'; audio: Stereo; vocals: Stereo; pitchModelUrl: string; allowSlow: boolean };
+export interface Request {
+  audio: Stereo;
+  pitchModelUrl: string;
+  /** Run on the processor when there is no graphics card: the person chose to wait. */
+  allowSlow: boolean;
+}
 export type Reply =
   | { type: 'update'; update: Update }
-  | { type: 'separated'; vocals: Stereo }
   | { type: 'done'; analysis: Analysis }
   | { type: 'failed'; reason: FailureReason; detail: string };
 
@@ -44,52 +38,32 @@ self.addEventListener('unhandledrejection', (event) => {
 
 self.onmessage = async ({ data }: MessageEvent<Request>) => {
   try {
-    if (data.type === 'separate') {
-      const vocals = await separatePart(data);
-      reply({ type: 'separated', vocals }, [vocals.left.buffer, vocals.right.buffer]);
-    } else {
-      const analysis = await finish(data);
-      const { left, right } = analysis.backing;
-      reply({ type: 'done', analysis }, [left.buffer, right.buffer]);
-    }
+    const analysis = await analyse(data);
+    const { left, right } = analysis.backing;
+    reply({ type: 'done', analysis }, [left.buffer, right.buffer]);
   } catch (error) {
     const reason = error instanceof EngineError ? error.reason : 'failed';
     reply({ type: 'failed', reason, detail: String(error) });
   }
 };
 
-/** Fails before any download when the song could only be read on a graphics card that isn't there. */
-const providersFor = async (allowSlow: boolean) => beatProviders(await hasWebGpu(navigator.gpu), allowSlow);
-
-async function separatePart({ part, first, allowSlow }: Extract<Request, { type: 'separate' }>): Promise<Stereo> {
-  await providersFor(allowSlow);
+async function analyse({ audio, pitchModelUrl, allowSlow }: Request): Promise<Analysis> {
+  // Separation falls back to WebAssembly by itself; the beat model runs on the providers from beatProviders.
+  const providers = beatProviders(await hasWebGpu(navigator.gpu), allowSlow);
+  report('tools', 0);
   const { separation, beats } = MODELS;
-  let readSeparation: () => Promise<ArrayBuffer>;
-  if (first) {
-    report('tools', 0);
-    const total = separation.bytes + beats.bytes;
-    await removeOldModels().catch(() => {});
-    readSeparation = await prepareModel(separation, (n) => report('tools', n / total));
-    await prepareModel(beats, (n) => report('tools', (separation.bytes + n) / total));
-    report('tools', 1, { id: 'log.tools' });
-  } else readSeparation = await prepareModel(separation, () => {});
-  return separate(part, readSeparation);
-}
+  const total = separation.bytes + beats.bytes;
+  await removeOldModels().catch(() => {});
+  const readSeparation = await prepareModel(separation, (n) => report('tools', n / total));
+  const readBeats = await prepareModel(beats, (n) => report('tools', (separation.bytes + n) / total));
 
-async function finish({
-  audio,
-  vocals,
-  pitchModelUrl,
-  allowSlow,
-}: Extract<Request, { type: 'finish' }>): Promise<Analysis> {
-  const providers = await providersFor(allowSlow);
-  const readBeats = await prepareModel(MODELS.beats, () => {});
-  const backing = {
-    left: audio.left.map((v, i) => v - vocals.left[i]),
-    right: audio.right.map((v, i) => v - vocals.right[i]),
-  };
+  report('tools', 1, { id: 'log.tools' });
+
+  const { vocals, backing } = await separate(audio, readSeparation);
+  report('separate', 1, { id: 'log.separated' });
+
   report('notes', 0);
-  const { melody, tidied } = await findMelody(toMono(vocals.left, vocals.right), pitchModelUrl);
+  const { melody, tidied } = await findMelody(vocals, pitchModelUrl);
   if (melody.length < 8) throw new EngineError('no-melody');
   report('notes', 1, { id: 'log.notes', values: { found: melody.length, tidied } });
 
@@ -99,13 +73,17 @@ async function finish({
   return { melody, grid, backing };
 }
 
-async function separate({ left, right }: Stereo, readModel: () => Promise<ArrayBuffer>): Promise<Stereo> {
+async function separate({ left, right }: Stereo, readModel: () => Promise<ArrayBuffer>) {
   const demucs = new DemucsProcessor({ ort, onProgress: ({ progress }) => report('separate', progress) });
   report('separate', 0);
   await demucs.loadModel(await readModel());
   const { vocals } = await demucs.separate(left, right);
   await demucs.session?.release();
-  return vocals;
+  const backing = {
+    left: left.map((v, i) => v - vocals.left[i]),
+    right: right.map((v, i) => v - vocals.right[i]),
+  };
+  return { vocals: toMono(vocals.left, vocals.right), backing };
 }
 
 async function findMelody(vocals: Float32Array, modelUrl: string): Promise<{ melody: SungNote[]; tidied: number }> {

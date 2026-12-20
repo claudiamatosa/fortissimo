@@ -52,3 +52,16 @@ For PDFs, homr-web reports the length read so far with each page, and fortissimo
 - Unit: `partsOf` edges (under 150 s, exactly 150 s, a remainder shorter than the overlap), `joinParts` keeps the length and crossfades; `browserEngine` starts one worker per part and ends each, and cancelling between parts starts no more; the reader stops early on `quarters`.
 - homr-web: `quarters` grows page by page, including a change of time signature.
 - e2e: a long song still becomes a score (the e2e engine), and a long PDF ends with "That music is too long" before the last page.
+
+## Outcome (2026-12-20)
+
+The song parts were built, measured and taken out again. The first measurements ran WebGPU on SwiftShader, the software fallback of headless Chromium, which made the graphics process look large and long songs very slow. Measured again on the Mac graphics card (`--use-angle=metal`), with production builds:
+
+| Song       | Version | Page process, separating | Page process, at the end |
+| ---------- | ------- | ------------------------ | ------------------------ |
+| 2 minutes  | main    | 1.9 GB                   | 1.5 GB                   |
+| 2 minutes  | parts   | 1.7 GB                   | 1.5 GB                   |
+| 8½ minutes | main    | 2.5 GB                   | 2.8 GB                   |
+| 8½ minutes | parts   | 3.2 GB                   | 3.4 GB                   |
+
+The parts raised the peak of long songs, most likely because a worker ended with `terminate()` doesn't give its memory back before the next one starts. The growth with length is largest at the end, where the notes and the beat are found on the whole song, which the parts don't change. Only the early stop for long PDFs was kept. The next step, if phones still fail on songs, is measuring on a real phone.

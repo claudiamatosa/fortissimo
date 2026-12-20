@@ -14,6 +14,8 @@ import { useOpenProject } from '@/core/project/projectStore';
 import { beatAt } from '@/core/score/bars';
 import { lineContext, noteFacts } from '@/core/score/noteFacts';
 import type { Section } from '@/core/score/section';
+import type { Violin } from '@/core/score/types';
+import { withViolin } from '@/core/score/violins';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
 import { SMALL_SCREEN, useMediaQuery } from '@/shared/hooks/useMediaQuery';
@@ -85,8 +87,10 @@ export function ScoreReader({
     setStopped(false);
     onChoose?.(start);
   };
-  const choose = (start: number) => {
-    const note = score.notes.find((n) => n.start === start);
+  /** On the staff of the other violin, the notes are those of that violin, which only opens after this. */
+  const choose = (start: number, violin?: Violin) => {
+    const line = violin && violin !== violins.open ? withViolin(score, violin).notes : score.notes;
+    const note = line.find((n) => n.start === start);
     if (note) play(note.midi);
     pick(start);
   };

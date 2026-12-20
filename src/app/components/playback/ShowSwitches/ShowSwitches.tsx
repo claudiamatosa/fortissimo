@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { USUAL_FINGERS } from '@/app/helpers/shownHelp';
 import { useMusicText } from '@/app/hooks/useMusicText';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
@@ -21,6 +22,7 @@ interface ShowSwitchesProps {
 export function ShowSwitches({ follow, onFollow, surface, musicText }: ShowSwitchesProps) {
   const t = useT();
   const [isText, setText] = useMusicText();
+  const hint = useId();
   const { changeSettings } = useProjectStore();
   const { beatMarker = true, fingers = USUAL_FINGERS, pencil = true } = useOpenProject().project.settings;
   return (
@@ -58,10 +60,14 @@ export function ShowSwitches({ follow, onFollow, surface, musicText }: ShowSwitc
           { name: t('help.pencil'), on: pencil, onChange: (on) => changeSettings({ pencil: on }) },
           { name: t('beatMarker.title'), on: beatMarker, onChange: (on) => changeSettings({ beatMarker: on }) },
           ...(onFollow ? [{ name: t('practice.follow'), on: Boolean(follow), onChange: onFollow }] : []),
-          ...(musicText ? [{ name: t('musicText.title'), on: isText, onChange: setText }] : []),
+          ...(musicText ? [{ name: t('musicText.title'), on: isText, onChange: setText, describedBy: hint }] : []),
         ]}
       />
-      {musicText && <p className={cx(styles.hint, surface === 'dark' && styles.dark)}>{t('musicText.hint')}</p>}
+      {musicText && (
+        <p id={hint} className={cx(styles.hint, surface === 'dark' && styles.dark)}>
+          {t('musicText.hint')}
+        </p>
+      )}
     </>
   );
 }

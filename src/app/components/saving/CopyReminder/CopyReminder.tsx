@@ -20,8 +20,10 @@ export function CopyReminder() {
         title={t('copy.title')}
         actions={
           <>
-            <Button onClick={skipCopy}>{t('copy.later')}</Button>
-            <Button appearance="primary" onClick={saveFile}>
+            <Button appearance="quiet" onClick={skipCopy}>
+              {t('copy.later')}
+            </Button>
+            <Button appearance="on-dark" onClick={saveFile}>
               {t('file.save')}
             </Button>
           </>

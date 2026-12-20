@@ -69,7 +69,7 @@ test('shows nothing where installing is not possible, or there are no songs', ()
 
 test('wiggles once as it appears', () => {
   renderInApp(<InstallSuggestion songs={songs} />);
-  expect(screen.getByRole('status').parentElement).toHaveClass(styles.suggestion);
+  expect(screen.getByRole('status')).toHaveClass(styles.notice);
 });
 
 test('waits where the reminder about copies is due', () => {

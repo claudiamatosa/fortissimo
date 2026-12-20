@@ -28,7 +28,7 @@
   width: 20px;
   font-weight: 600;
   color: var(--text-primary);
-  content: counter(step);
+  content: counter(step) '.';
 }
 
 .steps li span[role='img'] {

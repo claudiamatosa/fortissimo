@@ -21,7 +21,7 @@ export function FileAdded() {
         className={styles.notice}
         title={t('opened.title')}
         actions={
-          <Button appearance="primary" onClick={dismissOpened}>
+          <Button appearance="on-dark" onClick={dismissOpened}>
             {t('opened.close')}
           </Button>
         }

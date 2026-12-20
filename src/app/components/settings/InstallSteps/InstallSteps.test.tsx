@@ -10,7 +10,7 @@ test('shows three taps for iOS, with the menu icon in the first, then the closin
   expect(items[0]).toHaveTextContent('Tap Share');
   expect(within(items[0]).getByRole('img', { name: 'menu' })).toBeInTheDocument();
   expect(items[1]).toHaveTextContent('Add to Home Screen');
-  const done = screen.getByText('That’s it! fortissimo will be an app on your iPhone or iPad.');
+  const done = screen.getByText('That’s it! fortissimo will be an app on your device.');
   expect(done.closest('li')).toBeNull();
 });
 

@@ -14,6 +14,7 @@ const GROUPS: [title: MessageId, shortcuts: [keys: string | { id: MessageId }, d
       ['P', 'shortcuts.pencil'],
       [{ id: 'shortcuts.exportKeys' }, 'shortcuts.export'],
       [{ id: 'shortcuts.pageKeys' }, 'shortcuts.movements'],
+      [{ id: 'shortcuts.saveKeys' }, 'shortcuts.save'],
     ],
   ],
   [

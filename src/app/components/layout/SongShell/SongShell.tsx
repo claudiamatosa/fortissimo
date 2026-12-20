@@ -7,8 +7,9 @@ import { type Shortcut, ShortcutsBar } from '@/app/components/navigation/Shortcu
 import { UndoRedo } from '@/app/components/navigation/UndoRedo/UndoRedo';
 import { SaveProblem } from '@/app/components/saving/SaveProblem/SaveProblem';
 import { SaveStatus } from '@/app/components/saving/SaveStatus/SaveStatus';
+import { useSaveKey } from '@/app/hooks/useSaveKey';
 import { useWindowTitle } from '@/app/hooks/useWindowTitle';
-import { useOpenProject } from '@/core/project/projectStore';
+import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { WholeText } from '@/design-system/components/feedback/WholeText/WholeText';
 import { useT } from '@/i18n/useT';
 import { cx } from '@/shared/text/cx';
@@ -45,7 +46,9 @@ export function SongShell({
 }: SongShellProps) {
   const t = useT();
   const { project } = useOpenProject();
+  const { saveFile } = useProjectStore();
   useWindowTitle(title);
+  useSaveKey(saveFile);
   const undo = { keys: t('shortcuts.undoKeys'), does: t('shortcuts.undo') };
   return (
     <div className={styles.shell}>

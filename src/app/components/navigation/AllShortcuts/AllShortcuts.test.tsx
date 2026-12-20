@@ -15,6 +15,7 @@ test('lists the keys of every page, and closes', async () => {
     'Your music',
   ]);
   expect(dialog.getByText('Shift 0 to 4')).toBeInTheDocument();
+  expect(dialog.getByText('Cmd S').closest('div')).toHaveTextContent('Cmd Ssave file');
   await user.click(dialog.getByRole('button', { name: 'Close' }));
   expect(onClose).toHaveBeenCalledOnce();
 });

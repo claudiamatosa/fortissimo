@@ -46,3 +46,9 @@ test('exports the whole song, and says where it is kept', async () => {
   await user.click(screen.getAllByRole('button', { name: 'Save file' })[0]);
   expect(store.saveFile).toHaveBeenCalledOnce();
 });
+
+test('saves the file with Ctrl S, in every mode', async () => {
+  const { user, store } = renderInApp(shell, { open: sampleOpen() });
+  await user.keyboard('{Control>}s{/Control}');
+  expect(store.saveFile).toHaveBeenCalledOnce();
+});

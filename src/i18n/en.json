@@ -597,6 +597,8 @@
   "shortcuts.redoKeys": "Shift Cmd Z",
   "shortcuts.repeat": "repeat",
   "shortcuts.rest": "write a rest",
+  "shortcuts.save": "save file",
+  "shortcuts.saveKeys": "Cmd S",
   "shortcuts.setting": "Shortcuts with one key",
   "shortcuts.slowerFaster": "slower and faster",
   "shortcuts.spaceKey": "Space",

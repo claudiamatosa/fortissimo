@@ -20,7 +20,7 @@ test('offers two ways out when the browser is full', async () => {
 
 test('does not suggest deleting songs when that would not help', () => {
   renderInApp(<SaveProblem />, { saving: 'blocked' });
-  expect(screen.getByRole('alert')).toHaveTextContent('Songs can’t be kept in this browser');
+  expect(screen.getByRole('alert')).toHaveTextContent('Songs can’t be kept in this app');
   expect(screen.queryByRole('link')).not.toBeInTheDocument();
 });
 
@@ -34,7 +34,7 @@ test('says when a file couldn’t be written, and offers to save again or leave 
   const alert = screen.getByRole('alert');
   expect(alert).toHaveTextContent('I couldn’t save the file');
   expect(alert).toHaveTextContent(
-    'Your changes are still safe in this browser. When you save again, you can choose where to put the file',
+    'Your changes are still safe in this app. When you save again, you can choose where to put the file',
   );
   await user.click(screen.getByRole('button', { name: 'Save file' }));
   expect(store.saveFile).toHaveBeenCalledOnce();
@@ -44,5 +44,5 @@ test('says when a file couldn’t be written, and offers to save again or leave 
 
 test('puts the browser first when it can’t keep the song either', () => {
   renderInApp(<SaveProblem />, { saving: 'blocked', fileSaving: 'failed' });
-  expect(screen.getByRole('alert')).toHaveTextContent('Songs can’t be kept in this browser');
+  expect(screen.getByRole('alert')).toHaveTextContent('Songs can’t be kept in this app');
 });

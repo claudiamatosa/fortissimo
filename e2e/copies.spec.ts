@@ -19,7 +19,7 @@ import {
 import { expect, type Page, test } from './test';
 
 const status = (page: Page) => page.getByTestId('file-status');
-const reminder = (page: Page) => page.getByRole('status').filter({ hasText: 'only in this browser' });
+const reminder = (page: Page) => page.getByRole('status').filter({ hasText: 'only in this app' });
 const DAY = 86_400_000;
 
 test('reminds to save a copy after a change, and says when it is out of date', async ({ page, isMobile }) => {
@@ -71,7 +71,7 @@ test('reminds on Your music after a week, and saves the music that is ticked', a
 
   await page.clock.setSystemTime(Date.now() + 8 * DAY);
   await page.reload();
-  await expect(reminder(page)).toContainText('1 song is only in this browser');
+  await expect(reminder(page)).toContainText('1 song is only in this app');
   await reminder(page).getByRole('button', { name: 'Save music' }).click();
   const dialog = page.getByRole('dialog', { name: 'Save music to your computer' });
   await expect(dialog.getByRole('checkbox', { name: /northbound/ })).toBeChecked();

@@ -351,7 +351,7 @@ test('saves a copy from the list, and adds music from the keyboard', async ({ pa
 
 test('explains when a linked song is not in this browser', async ({ page }) => {
   await page.goto('/?engine=ok#/songs/missing/practice');
-  await expect(page.getByRole('alert')).toContainText('That song isn’t in this browser');
+  await expect(page.getByRole('alert')).toContainText('That song isn’t in this app');
   await expect(page).toHaveURL(/#\/$/);
 });
 
@@ -393,7 +393,7 @@ test.describe('with storage turned off', { tag: '@chrome' }, () => {
     await expect(page.getByRole('heading', { level: 1, name: importTitle })).toBeVisible();
     await chooseFile(page);
     await expect(page.getByRole('heading', { level: 1, name: /^Practice / })).toBeVisible();
-    await expect(page.getByRole('alert')).toContainText('Songs can’t be kept in this browser');
+    await expect(page.getByRole('alert')).toContainText('Songs can’t be kept in this app');
   });
 });
 
@@ -476,7 +476,7 @@ test.describe('with a song that could not be saved', { tag: '@chrome' }, () => {
     await openApp(page);
     await chooseFile(page);
     const alert = page.getByRole('alert');
-    await expect(alert).toContainText('Songs can’t be kept in this browser');
+    await expect(alert).toContainText('Songs can’t be kept in this app');
 
     // Another song would take the place of this one.
     await addAnother(page);

@@ -10,10 +10,10 @@ const inBrowser = () => screen.getByTestId('save-status');
 const inFile = () => screen.getByTestId('file-status');
 
 test.each([
-  ['saved', 'Saved in this browser'],
+  ['saved', 'Saved in this app'],
   ['saving', 'Saving…'],
-  ['no-space', 'Not saved in this browser'],
-  ['blocked', 'Not saved in this browser'],
+  ['no-space', 'Not saved in this app'],
+  ['blocked', 'Not saved in this app'],
 ] as const)('says "%s" in the browser in words, beside the button that saves the file', async (saving, text) => {
   const { user, store } = renderInApp(<SaveStatus />, { open: sampleOpen(), saving });
   expect(inBrowser()).toHaveTextContent(text);
@@ -30,7 +30,7 @@ test.each([
 ])('says when the file was saved, or that it is behind, apart from what is in the browser', (copy, text) => {
   vi.useFakeTimers({ now: new Date(2026, 5, 10, 12), toFake: ['Date'] });
   renderInApp(<SaveStatus />, { open: sampleOpen({ copy }) });
-  expect(inBrowser()).toHaveTextContent('Saved in this browser');
+  expect(inBrowser()).toHaveTextContent('Saved in this app');
   expect(inFile()).toHaveTextContent(text);
 });
 
@@ -53,7 +53,7 @@ test('says nothing about the example of a walkthrough, which is kept nowhere', (
 
 test('has shorter words about the browser for phones, which the styles show in place of the longer ones', () => {
   renderInApp(<SaveStatus />, { open: sampleOpen(), saving: 'blocked' });
-  expect(inBrowser().children[0]).toHaveTextContent(/^Not saved in this browser$/);
+  expect(inBrowser().children[0]).toHaveTextContent(/^Not saved in this app$/);
   expect(inBrowser().children[1]).toHaveTextContent(/^Not saved$/);
 });
 

@@ -18,7 +18,7 @@ const copied = savedSong({ id: 'safe', title: 'Minuet', addedAt: now - 30 * DAY,
 
 test('reminds when a song has been only in this browser for a week', () => {
   const { unmount } = renderInApp(<CopiesReminder songs={[old, recent, copied]} />);
-  expect(screen.getByRole('status')).toHaveTextContent('2 songs are only in this browser');
+  expect(screen.getByRole('status')).toHaveTextContent('2 songs are only in this app');
   unmount();
   renderInApp(<CopiesReminder songs={[recent, copied]} />);
   expect(screen.queryByRole('status')).not.toBeInTheDocument();
@@ -26,7 +26,7 @@ test('reminds when a song has been only in this browser for a week', () => {
 
 test('leaves it for a month after "Not now"', async () => {
   const { user, unmount } = renderInApp(<CopiesReminder songs={[old]} />);
-  expect(screen.getByRole('status')).toHaveTextContent('1 song is only in this browser');
+  expect(screen.getByRole('status')).toHaveTextContent('1 song is only in this app');
   await user.click(screen.getByRole('button', { name: 'Not now' }));
   expect(screen.queryByRole('status')).not.toBeInTheDocument();
   unmount();

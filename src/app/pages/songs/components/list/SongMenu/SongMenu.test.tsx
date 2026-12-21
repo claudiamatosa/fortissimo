@@ -34,7 +34,7 @@ test('saves a copy without opening the song', async () => {
 test('says how much was changed, and the space it takes', async () => {
   const { user } = await open();
   await user.click(screen.getByRole('button', { name: 'More for Ode to Joy' }));
-  expect(screen.getByText(/^2 changes, 4 MB/)).toHaveTextContent('Only in this browser');
+  expect(screen.getByText(/^2 changes, 4 MB/)).toHaveTextContent('Only in this app');
 });
 
 test('asks before deleting', async () => {

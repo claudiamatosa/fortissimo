@@ -34,7 +34,7 @@ test.each(['/', '/unknown', '/songs'])('opens %s at the songs', async (path) => 
 
 test('opens practice from where new songs were shown before', async () => {
   visit('/songs/gone/ready');
-  expect(await screen.findByRole('alert')).toHaveTextContent('That song isn’t in this browser');
+  expect(await screen.findByRole('alert')).toHaveTextContent('That song isn’t in this app');
 });
 
 test('goes to import when nothing is being processed', async () => {
@@ -45,7 +45,7 @@ test('goes to import when nothing is being processed', async () => {
 
 test.each(['edit', 'practice', 'compose'])('explains when the song at /songs/…/%s is not here', async (page) => {
   visit(`/songs/gone/${page}`);
-  expect(await screen.findByRole('alert')).toHaveTextContent('That song isn’t in this browser');
+  expect(await screen.findByRole('alert')).toHaveTextContent('That song isn’t in this app');
   expect(location.hash).toBe('#/');
 });
 

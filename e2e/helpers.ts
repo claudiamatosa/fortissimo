@@ -167,7 +167,7 @@ export async function withSong(page: Page, title: string, choice: string) {
 
 /** The latest changes are in the browser. Phones don't show these words, so they are read and not looked for. */
 export const saved = (page: Page, options?: { timeout?: number }) =>
-  expect(page.getByTestId('save-status')).toHaveText('Saved in this browser', options);
+  expect(page.getByTestId('save-status')).toHaveText('Saved in this app', options);
 
 export async function download(page: Page, button: string | RegExp) {
   const started = page.waitForEvent('download');

@@ -148,7 +148,7 @@ test.describe('in a browser that writes to files', () => {
     await set(page, 'broken');
     await saveButton(page).click();
     const problem = page.getByRole('alert').filter({ hasText: 'I couldn’t save the file' });
-    await expect(problem).toContainText('Your changes are still safe in this browser.');
+    await expect(problem).toContainText('Your changes are still safe in this app.');
     await set(page, 'open');
     await problem.getByRole('button', { name: 'Save file' }).click();
     await expect(problem).toHaveCount(0);

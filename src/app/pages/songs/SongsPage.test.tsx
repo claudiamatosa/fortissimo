@@ -118,7 +118,7 @@ test('does not claim there are none while still looking', () => {
 test('explains when a song from a link is not here, and opens its file instead', async () => {
   const { user, store } = renderInApp(<SongsPage />, { songs, problem: { reason: 'song-not-found' } });
   const notice = screen.getByRole('alert');
-  expect(notice).toHaveTextContent('That song isn’t in this browser');
+  expect(notice).toHaveTextContent('That song isn’t in this app');
   const file = new File([], 'song.fortissimo');
   await user.upload(within(notice).getByLabelText('Open saved music'), file);
   expect(store.openFile).toHaveBeenCalledExactlyOnceWith(file, undefined);
@@ -141,7 +141,7 @@ test('starts a song with the button or the letter C, where there is room to writ
 test('shows only the reminder about copies when the suggestion to install is due as well', () => {
   installState = 'prompt';
   renderInApp(<SongsPage />, { songs });
-  expect(screen.getByText(/only in this browser/)).toBeInTheDocument();
+  expect(screen.getByText(/only in this app/)).toBeInTheDocument();
   expect(screen.queryByText('fortissimo works as an app too')).not.toBeInTheDocument();
 });
 

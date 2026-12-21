@@ -6,7 +6,7 @@ const meta = {
   component: Dialog,
   args: {
     title: 'Delete Northbound?',
-    children: 'This deletes the song, the scores and your changes from this browser. You can’t undo this.',
+    children: 'This deletes the song, the scores and your changes from this app. You can’t undo this.',
     confirm: 'Delete song',
     cancel: 'Keep song',
     onConfirm: () => {},

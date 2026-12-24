@@ -1,6 +1,6 @@
 import { act, screen as page, render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { decodeSong } from '@/core/audio/decode';
 import { type Analysis, type Engine, EngineError, type Update } from '@/core/engine/types';
 import { EXAMPLE_ID } from '@/core/project/example';
@@ -11,6 +11,7 @@ import type { Source } from '@/core/project/sources';
 import type { Project } from '@/core/project/types';
 import { remove } from '@/core/score/edit';
 import type { Score } from '@/core/score/types';
+import { makeScoresHere, makeScoresOn, type Server } from '@/core/server/setting';
 import type { SheetReader, SheetReading, SheetUpdate } from '@/core/sheet/types';
 import english from '@/i18n/en.json';
 import { I18nProvider } from '@/i18n/I18nProvider';
@@ -68,7 +69,7 @@ function setUp(library = fakeLibrary()) {
     finish: (a: Analysis) => void;
     fail: (e: Error) => void;
     signal: AbortSignal;
-    options?: { allowSlow?: boolean };
+    options?: Parameters<Engine['analyse']>[3];
   };
   const analyse: Engine['analyse'] = (_audio, update, signal, options) =>
     new Promise((finish, fail) => {
@@ -82,11 +83,12 @@ function setUp(library = fakeLibrary()) {
     fail: (e: Error) => void;
     signal: AbortSignal;
     files: File[];
+    server?: Server;
   };
   const reader: SheetReader = {
-    read: (files, update, signal) =>
+    read: (files, update, signal, server) =>
       new Promise((finish, fail) => {
-        Object.assign(reading, { update, finish, fail, signal, files });
+        Object.assign(reading, { update, finish, fail, signal, files, server });
         signal.addEventListener('abort', () => fail(signal.reason));
       }),
   };
@@ -973,4 +975,46 @@ test('opens the example of a walkthrough without reading or keeping it, even aft
   expect(library.open).not.toHaveBeenCalled();
   expect(library.save).not.toHaveBeenCalled();
   expect(store().saving).toBe('saved');
+});
+
+describe('with a server', () => {
+  const server = { address: 'https://scores.example.org', key: 'example-key' };
+  beforeEach(() => makeScoresOn(server));
+  afterEach(() => makeScoresHere());
+
+  test('sends the recording as it was chosen, to the same server until the end', async () => {
+    const { store, engine } = setUp();
+    const file = new File(['mp3'], 'hunter.mp3');
+    expect(await store().speed()).toBe('fast');
+    await act(async () => void store().process({ ...source, file }));
+    expect(engine.options).toEqual({ allowSlow: undefined, server, file });
+    act(() => makeScoresHere());
+    expect(store().job?.server).toBe('scores.example.org');
+    await act(async () => engine.fail(new EngineError('server-offline')));
+    expect(store().problem).toMatchObject({
+      reason: 'server-offline',
+      retry: { fileName: source.fileName },
+      song: { step: 'tools', server: 'scores.example.org' },
+    });
+    expect(await store().speed()).toBe('slow');
+  });
+
+  test('reads a PDF there, and lists what was sent', async () => {
+    const { store, reading } = setUp();
+    await act(async () => void store().process(pdf()));
+    expect(reading.server).toEqual(server);
+    act(() => reading.update({ step: 'tools', done: 0.4, total: 1, sending: { done: 1, total: 2 } }));
+    expect(store().job!.progress).toMatchObject({ step: 'readingTools', sending: { done: 1, total: 2 } });
+    act(() => reading.update({ step: 'pages', done: 1, total: 2 }));
+    expect(store().job!.log.map((l) => l.id)).toEqual(['log.sent', 'log.openedSheet']);
+    await act(async () => reading.finish({ musicXml: odeXml(), hardToRead: false }));
+    expect(store().job).toMatchObject({ ready: true });
+  });
+
+  test('opens MusicXML here, as there is nothing to work out', async () => {
+    const { store, reading, path } = setUp();
+    await act(() => store().process(sheet('ode.musicxml', odeToJoy)));
+    expect(path()).toBe('/details');
+    expect(reading.files).toBeUndefined();
+  });
 });

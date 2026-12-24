@@ -13,6 +13,7 @@
 `src/core` holds the logic, and never imports from `app`:
 
 - `engine` separates the voice (HTDemucs), finds its notes (Basic Pitch) and the beats (Beat This!), in a worker.
+- `server` makes scores on a fortissimo-api server instead, when one is chosen in Settings. `client.ts` speaks to it from a worker, and `onServer.ts` checks what comes back.
 - `score` turns notes into melody, rhythm and notation. `edit.ts` has every change the editor can make, and keeps measures full.
 - `audio` decodes, plays and renders sound.
 - `project` describes the open song and its undo history, saves songs in IndexedDB (`library.ts`), and reads and writes `.fortissimo` files.
@@ -54,3 +55,12 @@ Recording in Compose uses the microphone through an audio worklet (`recorder.ts`
 - The page can only load and contact files from the same site. `vite.config.ts` adds that policy when building.
 - Saved files can come from anyone, so `readDetails.ts` checks every value before using it.
 - The models are fixed to exact versions, and checked against their fingerprints after downloading. Workers download them, and only from a fixed list.
+
+### Contacting a server
+
+Someone can choose a fortissimo-api server in Settings. The policy above doesn't cover workers, so `serverWorker.ts` contacts it, and is the only code that takes an address from the page.
+
+- **Address:** it has to be https, except for a server on the same device.
+- **Answers:** they are checked in the same way as saved files, and cut off when they are too large.
+- **API key:** it is kept in the browser as plain text, and sent only to that server. No cookies are sent.
+- **Redirects:** they are refused. A browser can still follow one while a file is being uploaded, and the answer is then thrown away.

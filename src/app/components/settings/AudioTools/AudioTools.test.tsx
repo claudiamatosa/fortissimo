@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { removeModels, storedModelBytes } from '@/core/engine/models';
+import { makeScoresHere, makeScoresOn } from '@/core/server/setting';
 import { renderInApp } from '@/test/renderInApp';
 import { AudioTools } from './AudioTools';
 
@@ -24,3 +25,11 @@ test.each([async () => 0, async () => Promise.reject(new Error('blocked'))])(
     expect(screen.queryByRole('heading')).not.toBeInTheDocument();
   },
 );
+
+test('says that the tools aren’t needed while a server is used', async () => {
+  vi.mocked(storedModelBytes).mockResolvedValue(263_699_053);
+  makeScoresOn({ address: 'https://scores.example.org' });
+  renderInApp(<AudioTools />);
+  expect(await screen.findByText(/You’re using a server at the moment/)).toBeInTheDocument();
+  makeScoresHere();
+});

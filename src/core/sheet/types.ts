@@ -1,10 +1,14 @@
-/** Reading sheet music from PDFs and pictures, which homr-web does in the browser. */
+/** Reading sheet music from PDFs and pictures, which homr-web does in the browser or on a server. */
+import type { Server } from '@/core/server/setting';
 
 /** Progress: model bytes while the reading tools download, then pages read. The total is 0 until it is known. */
 export interface SheetUpdate {
   step: 'tools' | 'pages';
   done: number;
   total: number;
+  /** On a server: the bytes sent so far, and the place in the queue. */
+  sending?: { done: number; total: number };
+  queue?: number;
 }
 
 /** Where a line of music is on its page, as shares of the page from its top left, with the first measure on it. */
@@ -61,6 +65,14 @@ export interface SheetReading {
 }
 
 export interface SheetReader {
-  /** Reads the files, in order, as one piece. Fails with an EngineError, or with the signal's reason when stopped. */
-  read(files: File[], onUpdate: (update: SheetUpdate) => void, signal: AbortSignal): Promise<SheetReading>;
+  /**
+   * Reads the files, in order, as one piece, on this device or on `server`. Fails with an EngineError, or with the
+   * signal's reason when stopped.
+   */
+  read(
+    files: File[],
+    onUpdate: (update: SheetUpdate) => void,
+    signal: AbortSignal,
+    server?: Server,
+  ): Promise<SheetReading>;
 }

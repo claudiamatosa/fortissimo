@@ -1,5 +1,6 @@
 import { act, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
+import { makeScoresHere, makeScoresOn } from '@/core/server/setting';
 import type { WalkthroughPlace } from '@/core/walkthrough/walkthroughs';
 import { renderInApp } from '@/test/renderInApp';
 import { WalkthroughStop } from './WalkthroughStop';
@@ -103,4 +104,14 @@ test('choosing a walkthrough goes to the card before its first stop', async () =
   const { user, onMove } = setUp({ at: 'choice' });
   await user.click(screen.getByRole('button', { name: /For composers/ }));
   expect(onMove).toHaveBeenLastCalledWith({ at: 'start', name: 'composer' });
+});
+
+test('says where scores are made, on this device or on a server', async () => {
+  const { unmount } = setUp({ at: 0, name: 'teacher' }, 'add');
+  expect(await screen.findByRole('dialog')).toHaveTextContent('made on this device, and nothing is uploaded anywhere');
+  unmount();
+  makeScoresOn({ address: 'https://scores.example.org' });
+  setUp({ at: 0, name: 'teacher' }, 'add');
+  expect(await screen.findByRole('dialog')).toHaveTextContent('made on your server, then kept in this app');
+  makeScoresHere();
 });

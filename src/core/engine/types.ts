@@ -1,5 +1,6 @@
 import type { Stereo } from '@/core/audio/types';
 import type { BeatGrid, SungNote } from '@/core/score/types';
+import type { Server } from '@/core/server/setting';
 import type { Speed } from './hardware';
 
 export const STEPS = ['tools', 'separate', 'notes', 'score'] as const;
@@ -13,11 +14,24 @@ export interface Progress {
   fraction: number;
   /** Pages being read, once known. */
   pages?: number;
+  /** Bytes sent to a server so far, while they are being sent. */
+  sending?: { done: number; total: number };
+  /** The place in the queue of a server, where 1 is next. */
+  queue?: number;
 }
 
 /** Something worth telling the person waiting. The words are in en.json. */
 export interface LogEntry {
-  id: 'log.opened' | 'log.tools' | 'log.separated' | 'log.notes' | 'log.beat' | 'log.openedSheet' | 'log.readingTools';
+  id:
+    | 'log.opened'
+    | 'log.tools'
+    | 'log.separated'
+    | 'log.notes'
+    | 'log.beat'
+    | 'log.openedSheet'
+    | 'log.readingTools'
+    | 'log.sent'
+    | 'log.found';
   values?: Record<string, string | number>;
 }
 
@@ -46,6 +60,10 @@ export type FailureReason =
   | 'reading-download'
   | 'too-large'
   | 'closed'
+  | 'server-offline'
+  | 'server-key'
+  | 'server-busy'
+  | 'server-failed'
   | 'failed';
 
 export class EngineError extends Error {
@@ -63,6 +81,10 @@ export class EngineError extends Error {
 export interface AnalyseOptions {
   /** The person chose to wait for the processor when there is no graphics card. */
   allowSlow?: boolean;
+  /** Where to make the score, in place of this device. */
+  server?: Server;
+  /** The recording as it was chosen, which is smaller to send than the sound in it. */
+  file?: File;
 }
 
 export interface Engine {

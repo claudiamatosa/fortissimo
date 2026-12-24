@@ -5,6 +5,8 @@ import styles from './TextField.module.css';
 
 type TextFieldProps = Omit<ComponentProps<'input'>, 'id' | 'className' | 'type'> & {
   label: string;
+  /** What is typed, for the right keyboard on phones, and to hide a key. */
+  type?: 'text' | 'url' | 'password';
   className?: string;
   /** Takes the place of text: same font, with the words where they were. The label is only for screen readers. */
   inline?: boolean;

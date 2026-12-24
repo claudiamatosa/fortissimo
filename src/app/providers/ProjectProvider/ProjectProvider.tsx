@@ -67,6 +67,8 @@ import { type Cut, leavesRecording, perform } from '@/core/score/performance';
 import { isSheetMusic, readMusicXml } from '@/core/score/readMusicXml';
 import { makeScore } from '@/core/score/score';
 import { withViolin } from '@/core/score/violins';
+import { hostOf } from '@/core/server/address';
+import { chosenServer } from '@/core/server/setting';
 import type { SheetReader, SheetUpdate } from '@/core/sheet/types';
 import { useT } from '@/i18n/useT';
 import { download } from '@/shared/dom/download';
@@ -274,25 +276,31 @@ export function ProjectProvider({
     const { signal } = controller;
     running.current = controller;
     signal.addEventListener('abort', () => setJob(undefined));
+    // The same one to the end, whatever happens in Settings in the meantime.
+    const server = chosenServer();
+    const host = server && hostOf(server.address);
     setProblem(undefined);
     setJob({
       source,
       progress: { step: 'readingTools', fraction: 0 },
       log: [],
       sheet: true,
+      server: host,
       details: describe(source),
     });
     void navigate(PATHS.processing);
     let reached: Step = 'readingTools';
-    const onUpdate = ({ step, done, total }: SheetUpdate) => {
+    const onUpdate = ({ step, done, total, sending, queue }: SheetUpdate) => {
       if (signal.aborted) return;
       if (step !== 'tools') reached = 'pages';
       setJob((job) => {
         if (!job) return job;
-        if (step === 'tools') return { ...job, progress: { step: 'readingTools', fraction: total ? done / total : 1 } };
+        if (step === 'tools')
+          return { ...job, progress: { step: 'readingTools', fraction: total ? done / total : 1, sending, queue } };
         const isLogged = (id: LogEntry['id']) => job.log.some((entry) => entry.id === id);
         const log = [...job.log];
-        if (!isLogged('log.readingTools')) log.push({ id: 'log.readingTools' });
+        if (host && !isLogged('log.sent')) log.push({ id: 'log.sent', values: { name: source.fileName, host } });
+        if (!host && !isLogged('log.readingTools')) log.push({ id: 'log.readingTools' });
         if (!total) return { ...job, log, progress: { step: 'pages', fraction: 0 } };
         if (!isLogged('log.openedSheet'))
           log.push({ id: 'log.openedSheet', values: { name: source.fileName, pages: total } });
@@ -300,7 +308,7 @@ export function ProjectProvider({
       });
     };
     try {
-      const { musicXml, hardToRead, layout } = await reader.read(source.files ?? [], onUpdate, signal);
+      const { musicXml, hardToRead, layout } = await reader.read(source.files ?? [], onUpdate, signal, server);
       signal.throwIfAborted();
       reached = 'reading';
       const xml = new TextEncoder().encode(musicXml);
@@ -320,7 +328,7 @@ export function ProjectProvider({
       setProblem({
         reason,
         retry: WORTH_RETRYING.has(reason) ? source : undefined,
-        song: { title: source.title, step: reached },
+        song: { title: source.title, step: reached, server: host },
       });
     }
   };
@@ -335,8 +343,11 @@ export function ProjectProvider({
     const { signal } = controller;
     running.current = controller;
     signal.addEventListener('abort', () => setJob(undefined));
+    // The same one to the end, whatever happens in Settings in the meantime.
+    const server = chosenServer();
+    const host = server && hostOf(server.address);
     setProblem(undefined);
-    setJob({ source, progress: { step: 'tools', fraction: 0 }, log: [], details: describe(source) });
+    setJob({ source, progress: { step: 'tools', fraction: 0 }, log: [], server: host, details: describe(source) });
     void navigate(PATHS.processing);
     let reached: Step = 'tools';
     try {
@@ -350,7 +361,10 @@ export function ProjectProvider({
         setJob((job) => job && { ...job, progress, log: log ? [...job.log, log] : job.log });
       };
       setJob((job) => job && { ...job, seconds: duration, log: [opened] });
-      const analysis = await engine.analyse(original, onUpdate, signal, { allowSlow: source.allowSlow });
+      const analysis = await engine.analyse(original, onUpdate, signal, {
+        allowSlow: source.allowSlow,
+        ...(server && { server, file: source.file }),
+      });
       signal.throwIfAborted();
       const { fileName } = source;
       const id = crypto.randomUUID();
@@ -363,7 +377,7 @@ export function ProjectProvider({
       setProblem({
         reason,
         retry: WORTH_RETRYING.has(reason) ? source : undefined,
-        song: { title: source.title, step: reached },
+        song: { title: source.title, step: reached, server: host },
       });
     }
   };
@@ -567,7 +581,8 @@ export function ProjectProvider({
       void navigate(songPath(song.id, 'practice'));
     },
     leaveHardToRead: () => setHardToRead(undefined),
-    speed: () => engine.speed(),
+    // Any browser will do when the work is done elsewhere.
+    speed: async () => (chosenServer() ? 'fast' : engine.speed()),
     startSong,
     openFile,
     opened,

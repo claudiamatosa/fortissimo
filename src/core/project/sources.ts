@@ -14,6 +14,8 @@ export interface Source {
   allowSlow?: boolean;
   /** A PDF, or pictures of pages in order, for homr-web to read. */
   files?: File[];
+  /** The recording as it was chosen, for sending to a server. */
+  file?: File;
 }
 
 /** Sheet music printed on paper: a PDF, or pictures of its pages. */
@@ -30,6 +32,7 @@ export const isAcceptedFile = (name: string) => isAudioFile(name) || isSheetMusi
 export const fromFile = (file: File): Source => ({
   title: withoutExtension(file.name).replace(/\.(musicxml|xml|mxl)$/i, ''),
   fileName: file.name,
+  file,
   load: async () => {
     if (file.size > LARGEST_FILE) throw new EngineError('too-long');
     return file.arrayBuffer();

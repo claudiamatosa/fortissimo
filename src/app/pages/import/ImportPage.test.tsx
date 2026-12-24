@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { fromFile } from '@/core/project/sources';
+import { makeScoresHere, makeScoresOn } from '@/core/server/setting';
 import { renderInApp } from '@/test/renderInApp';
 import { ImportPage } from './ImportPage';
 
@@ -161,4 +162,24 @@ test('tells phones about the download, as there is no room for what a song gives
   renderInApp(<ImportPage />);
   expect(screen.getByText(/first song will download about 260 MB/)).toBeInTheDocument();
   vi.unstubAllGlobals();
+});
+
+test('tells phones that music is uploaded when a server makes the scores', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+  makeScoresOn({ address: 'https://scores.example.org' });
+  renderInApp(<ImportPage />);
+  expect(screen.getByText(/Your music will be uploaded to scores\.example\.org/)).toBeInTheDocument();
+  expect(screen.queryByText(/never uploaded/)).not.toBeInTheDocument();
+  makeScoresHere();
+  vi.unstubAllGlobals();
+});
+
+test('shows that the music didn’t get to the server', () => {
+  renderInApp(<ImportPage />, {
+    problem: { reason: 'server-offline', song: { title: 'Hunter', step: 'tools', server: 'scores.example.org' } },
+  });
+  expect(screen.getByRole('alert')).toHaveTextContent('I couldn’t reach your server');
+  expect(screen.getByRole('complementary', { name: 'Making your violin score' })).toHaveTextContent(
+    'Send the recording to your server Stopped here',
+  );
 });

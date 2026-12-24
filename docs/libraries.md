@@ -1,6 +1,6 @@
 # Library choices
 
-Everything runs in the browser, so each library had to work without a server. Versions are exact. The packages have permissive licences, except homr-web (see [Licence](../README.md#licence)).
+Everything can run in the browser, so each library had to work without a server. Versions are exact. The packages have permissive licences, except homr-web (see [Licence](../README.md#licence)).
 
 ## Audio and music
 

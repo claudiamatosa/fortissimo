@@ -4,7 +4,7 @@ An app for practising violin pieces by playing along, and for arranging and comp
 
 **[Open the app](https://fortissimo.claudiamatosa.dev)**
 
-Your music stays private: it is processed in the browser, and never uploaded.
+Your music stays private: it is processed in the browser, and never uploaded, unless you choose [a server of your own](docs/functionality/making-scores-on-a-server.md).
 
 ## What you can do
 

@@ -43,6 +43,7 @@ test('reminds to save a copy after a change, and says when it is out of date', a
   await expect(status(page)).toHaveText('File saved today');
   await page.keyboard.press('ControlOrMeta+z');
   await expect(status(page)).toHaveText('Not in the file yet');
+  await saved(page);
   await page.reload();
   await expect(status(page)).toHaveText('Not in the file yet');
   await expect(reminder(page)).toHaveCount(0);

@@ -1,6 +1,6 @@
 # Working on fortissimo
 
-`README.md` explains how to run, test and organise the code.
+`README.md` explains how to run the app, `docs/development.md` how to test it, and `docs/architecture.md` how the code is organised.
 
 ## Figma is required
 

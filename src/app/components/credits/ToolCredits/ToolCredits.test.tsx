@@ -1,5 +1,6 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
+import { makeScoresHere, makeScoresOn } from '@/core/server/setting';
 import { renderInApp } from '@/test/renderInApp';
 import { ToolCredits } from './ToolCredits';
 
@@ -33,4 +34,20 @@ test('shows homr’s notice, linking to homr before the web port', () => {
   expect(
     screen.getByRole('link', { name: /^homr model weights by the homr contributors.*CC BY-SA 4\.0/ }),
   ).toBeInTheDocument();
+});
+
+test('promises that nothing is uploaded, and credits the tools of this device, only while that is so', () => {
+  renderInApp(<ToolCredits />);
+  expect(screen.getByRole('heading', { name: 'Private and open source' })).toBeInTheDocument();
+  act(() => makeScoresOn({ address: 'https://scores.example.org' }));
+  expect(screen.getByRole('heading', { name: 'Open source' })).toBeInTheDocument();
+  expect(screen.getByText(/made on scores\.example\.org, where your recordings/)).toBeInTheDocument();
+  expect(screen.queryByText(/never uploaded/)).not.toBeInTheDocument();
+  expect(links()[0]).toBe('https://github.com/starrytong/SCNet');
+  expect(screen.getByRole('link', { name: /^SCNet by starrytong, MIT licence/ })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /^Runs on the server with homr-web/ })).toBeInTheDocument();
+  expect(screen.queryByText(/HTDemucs/)).not.toBeInTheDocument();
+  act(() => makeScoresHere());
+  expect(screen.getByText(/never uploaded/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /^HTDemucs/ })).toBeInTheDocument();
 });

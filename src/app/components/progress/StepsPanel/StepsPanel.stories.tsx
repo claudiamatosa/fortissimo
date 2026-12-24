@@ -9,4 +9,9 @@ export const Recording: StoryObj = {
 export const SheetMusic: StoryObj = {
   render: () => <StepsPanel step="pages" fraction={0.4} pages={3} details="minuet-in-g.pdf · 3 pages" />,
 };
+export const OnAServer: StoryObj = {
+  render: () => (
+    <StepsPanel step="tools" server sending={{ done: 4e6, total: 8e6 }} seconds={198} details="northbound.mp3 · 3:18" />
+  ),
+};
 export const Stopped: StoryObj = { render: () => <StepsPanel step="notes" stopped /> };

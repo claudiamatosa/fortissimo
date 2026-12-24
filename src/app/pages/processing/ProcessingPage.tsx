@@ -33,8 +33,8 @@ export function ProcessingPage() {
   }, [ready, isPhone]);
   if (!job) return <Navigate to={PATHS.import} replace />;
 
-  const { source, progress, seconds, log, sheet, details: typed, filledIn } = job;
-  const { step, fraction, pages } = progress;
+  const { source, progress, seconds, log, sheet, server, details: typed, filledIn } = job;
+  const { step, fraction, pages, sending, queue } = progress;
   const percent = ready ? 100 : overallProgress(progress);
   const isGettingTools = step === 'tools' || step === 'readingTools';
   const details =
@@ -43,7 +43,20 @@ export function ProcessingPage() {
       : seconds
         ? `${source.fileName} · ${formatTime(seconds)}`
         : source.fileName;
-  const wait = sheet ? 'processing.readWait' : source.allowSlow ? 'processing.slow' : 'processing.wait';
+  const wait = server
+    ? 'processing.serverWait'
+    : sheet
+      ? 'processing.readWait'
+      : source.allowSlow
+        ? 'processing.slow'
+        : 'processing.wait';
+  const now = () => {
+    if (queue) return t('processing.now.queue');
+    return t(sending ? 'processing.now.sending' : `processing.now.${step}`);
+  };
+  const aboutTools = server
+    ? t('processing.onServer', { host: server })
+    : t(sheet ? 'processing.firstPages' : 'processing.firstVisit');
   // In one place at a time: on the sheet, or after the steps on phones, where the sheet has no room.
   const form = (className?: string) => (
     <SongDetails ref={formRef} details={typed} filledIn={filledIn} onChange={describeSong} className={className} />
@@ -55,8 +68,18 @@ export function ProcessingPage() {
       hidesSheetOnPhones
       panel={
         <>
-          <StepsPanel step={step} fraction={fraction} seconds={seconds} pages={pages} details={details} done={ready}>
-            {isGettingTools && <p>{t(sheet ? 'processing.firstPages' : 'processing.firstVisit')}</p>}
+          <StepsPanel
+            step={step}
+            fraction={fraction}
+            seconds={seconds}
+            pages={pages}
+            server={Boolean(server)}
+            sending={sending}
+            queue={queue}
+            details={details}
+            done={ready}
+          >
+            {isGettingTools && <p>{aboutTools}</p>}
             <ActivityLog entries={log} />
             {sheet && <HomrNotice />}
           </StepsPanel>
@@ -70,9 +93,7 @@ export function ProcessingPage() {
           <MessageBar
             title={
               <>
-                <span className={styles.wide}>
-                  {t('processing.percent', { percent: percent / 100, now: t(`processing.now.${step}`) })}
-                </span>
+                <span className={styles.wide}>{t('processing.percent', { percent: percent / 100, now: now() })}</span>
                 <span className={cx(styles.narrow, styles.percent)}>
                   {t('processing.percentShort', { percent: percent / 100 })}
                 </span>

@@ -1,5 +1,6 @@
 import { WalkthroughList } from '@/app/components/walkthrough/WalkthroughList/WalkthroughList';
 import { FOR } from '@/app/components/walkthrough/walkthroughText';
+import { useServerHost } from '@/app/hooks/useServer';
 import { useWalkthroughTarget } from '@/app/hooks/useWalkthroughTarget';
 import {
   lastPlace,
@@ -56,6 +57,7 @@ interface WalkthroughStopProps {
 /** The card for where a walkthrough is: choosing one, before its first stop, at a stop, or after the last. */
 export function WalkthroughStop({ place, onMove }: WalkthroughStopProps) {
   const t = useT();
+  const host = useServerHost();
   const isSmall = useMediaQuery(SMALL_SCREEN);
   const stop = stopAt(place);
   const lacksRoom = Boolean(stop && isSmall && NEEDS_ROOM.has(stop));
@@ -109,6 +111,7 @@ export function WalkthroughStop({ place, onMove }: WalkthroughStopProps) {
   if (!stop || !ready) return null;
   const count = WALKTHROUGHS[place.name].length;
   const isLast = place.at === count - 1;
+  const text = host && stop === 'add' ? 'walkthrough.add.serverText' : STOPS[stop].text;
   const small = lacksRoom && stop in SMALL ? SMALL[stop as keyof typeof SMALL] : undefined;
   return (
     <WalkthroughStep
@@ -126,7 +129,7 @@ export function WalkthroughStop({ place, onMove }: WalkthroughStopProps) {
         </>
       }
     >
-      {t(small ?? STOPS[stop].text)}
+      {t(small ?? text)}
     </WalkthroughStep>
   );
 }

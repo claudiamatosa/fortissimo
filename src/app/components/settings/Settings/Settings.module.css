@@ -40,6 +40,11 @@
   color: var(--text-primary);
 }
 
+/* A choice is as wide as the sheet. */
+.sheet section > fieldset {
+  width: 100%;
+}
+
 .sheet section > button {
   margin-top: var(--space-8);
 }

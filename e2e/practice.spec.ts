@@ -356,3 +356,17 @@ test('counts one bar in the play button before the music, unless the count is tu
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible({ timeout: 1000 });
 });
+
+test('opens Speed on phones in a sheet with a title, which closes by pressing outside', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Computers have it above the button');
+  await reachPractice(page);
+  await openSetting(page, 'Speed');
+  const sheet = page.getByRole('dialog', { name: 'Speed' });
+  await expect(sheet.getByRole('heading', { name: 'Speed' })).toBeVisible();
+  await sheet.getByRole('radio', { name: /Adagio/ }).click();
+  await sheet.getByRole('button', { name: 'Slower' }).click();
+  await expect(sheet.getByText('69')).toBeVisible();
+  await page.mouse.click(100, 20);
+  await expect(sheet).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Speed, Adagio, 69' })).toBeFocused();
+});

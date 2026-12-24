@@ -1,3 +1,8 @@
+.panel {
+  display: grid;
+  gap: var(--space-12);
+}
+
 /* Which movement the speed is for, above the speed, as in Figma. */
 .of {
   margin: 0;
@@ -24,4 +29,71 @@
 .speed strong {
   font: var(--type-heading-score);
   color: var(--text-primary);
+}
+
+/* In a sheet from the bottom of a phone there is room for bigger controls. */
+@media (max-width: 700px) {
+  .panel {
+    gap: var(--space-24);
+    padding-bottom: var(--space-36);
+  }
+
+  .panel .of {
+    margin: calc(-1 * var(--space-6)) 0 calc(-1 * var(--space-12));
+    padding: 0 var(--space-8);
+    font: var(--type-body-large);
+    font-weight: 500;
+  }
+
+  .panel .speed {
+    padding-bottom: 0;
+    border: 0;
+  }
+
+  .panel .speed button {
+    width: 60px;
+    height: 60px;
+    border-width: 1.5px;
+    border-radius: var(--radius-10);
+  }
+
+  .panel .speed svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .panel output {
+    font: var(--type-body-default);
+  }
+
+  .panel output strong {
+    font: var(--type-display-page);
+    font-size: 2.625rem;
+  }
+
+  .panel fieldset {
+    gap: var(--space-6);
+  }
+
+  .panel label > span {
+    min-height: 54px;
+    padding: 0 var(--space-16);
+    border-radius: var(--radius-8);
+    font: var(--type-label-value);
+    font-weight: 500;
+  }
+
+  .panel label > input:checked + span {
+    font-weight: 700;
+  }
+
+  .panel label small {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .panel label > input:checked + span small {
+    color: inherit;
+  }
 }

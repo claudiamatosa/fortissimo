@@ -1,5 +1,5 @@
-import { screen } from '@testing-library/react';
-import { describe, expect, test, vi } from 'vitest';
+import { screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { gridOf } from '@/core/project/sheetSong';
 import type { Score } from '@/core/score/types';
 import { sampleOpen, sheetProject } from '@/test/projects';
@@ -84,5 +84,23 @@ describe('with movements', () => {
     const score = vi.mocked(store.changeScore).mock.lastCall![0] as Score;
     expect(score.movements?.[1].bpm).toBe(88);
     expect(score.bpm).toBe(open().score.bpm);
+  });
+});
+
+describe('on a phone', () => {
+  beforeEach(() =>
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} })),
+  );
+  afterEach(() => vi.unstubAllGlobals());
+
+  test('opens in a sheet with a title, which stays open while the speed changes', async () => {
+    const { user, store } = renderInApp(<SpeedPanel />, { open: sampleOpen() });
+    await user.click(screen.getByRole('button', { name: /^Speed, / }));
+    const sheet = within(screen.getByRole('dialog', { name: 'Speed' }));
+    expect(sheet.getByRole('heading', { name: 'Speed' })).toBeInTheDocument();
+    await user.click(sheet.getByRole('button', { name: 'Slower' }));
+    expect(store.changeSettings).toHaveBeenLastCalledWith({ speed: 119 / 120 });
+    await user.click(sheet.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

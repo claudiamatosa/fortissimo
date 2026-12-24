@@ -18,28 +18,30 @@ export function SpeedPanel({ composing, movements }: SpeedPanelProps) {
   const t = useT();
   const { bpm, name, of, least, most, options, chosen, change, choose } = useSpeed({ composing, movements });
   return (
-    <Setting name={t('speed.title')} value={t('songs.speed', { name, bpm })}>
-      {of && <p className={styles.of}>{t('speed.of', { name: of })}</p>}
-      <div className={styles.speed}>
-        <EditorTool
-          outlined
-          icon="minus"
-          label={t('speed.slower')}
-          disabled={bpm <= least}
-          onClick={() => change(bpm - 1)}
-        />
-        <output>
-          <strong>{bpm}</strong> {t('speed.unit')}
-        </output>
-        <EditorTool
-          outlined
-          icon="plus"
-          label={t('speed.faster')}
-          disabled={bpm >= most}
-          onClick={() => change(bpm + 1)}
-        />
-      </div>
-      <Choice label={t('speed.presets')} layout="menu" options={options} value={chosen} onChange={choose} />
+    <Setting asSheet name={t('speed.title')} value={t('songs.speed', { name, bpm })}>
+      <div className={styles.panel}>
+        {of && <p className={styles.of}>{t('speed.of', { name: of })}</p>}
+        <div className={styles.speed}>
+          <EditorTool
+            outlined
+            icon="minus"
+            label={t('speed.slower')}
+            disabled={bpm <= least}
+            onClick={() => change(bpm - 1)}
+          />
+          <output>
+            <strong>{bpm}</strong> {t('speed.unit')}
+          </output>
+          <EditorTool
+            outlined
+            icon="plus"
+            label={t('speed.faster')}
+            disabled={bpm >= most}
+            onClick={() => change(bpm + 1)}
+          />
+        </div>
+        <Choice label={t('speed.presets')} layout="menu" options={options} value={chosen} onChange={choose} />
+      </div>{' '}
     </Setting>
   );
 }

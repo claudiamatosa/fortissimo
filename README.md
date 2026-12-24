@@ -1,6 +1,6 @@
 # fortissimo
 
-An app that helps students practise violin pieces by playing along, and teachers to arrange and compose music for students. The music the user uploads stays in their browser and is processed there, so it's completely private.
+An app that helps students practise violin pieces by playing along, and teachers to arrange and compose music for students. The music the user uploads stays in their browser and is processed there, so it's completely private. People who host [fortissimo-api](https://github.com/claudiamatosa/fortissimo-api) can choose to have scores made on their server instead.
 
 Preview at: [fortissimo.claudiamatosa.dev](https://fortissimo.claudiamatosa.dev)
 
@@ -53,6 +53,7 @@ Committing runs Biome on the staged files. If it stops a commit, `npm run format
 `src/core` holds the logic, and never imports from `app`:
 
 - `engine` separates the voice (HTDemucs), finds its notes (Basic Pitch) and the beats (Beat This!), in a worker.
+- `server` makes scores on a fortissimo-api server instead, when someone has chosen one in Settings. `client.ts` speaks to it from a worker, and `onServer.ts` checks what comes back.
 - `score` turns notes into melody, rhythm and notation. `edit.ts` has every change the editor can make, and keeps measures full.
 - `audio` decodes, plays and renders sound.
 - `project` describes the open song and its undo history, saves songs in IndexedDB (`library.ts`), and reads and writes `.fortissimo` files.
@@ -107,6 +108,8 @@ Firefox and Safari are tested as well, without holding back a deployment.
 ## Security
 
 - The page can only load and contact files from the same site. `vite.config.ts` adds that policy when building.
+- The policy doesn't cover workers. `serverWorker.ts` uses this to contact the server chosen in Settings, so it is the only code that takes an address from the page. The address has to be https, except for a server on the same device, and no cookies or redirects are allowed. Answers are checked in the same way as saved files.
+- The API key of a server is kept in the browser as plain text, and sent only to that server.
 - Saved files can come from anyone, so `readDetails.ts` checks every value before using it.
 - The models are fixed to exact versions, and checked against their fingerprints after downloading. Workers download them, and only from a fixed list.
 
@@ -118,7 +121,7 @@ Sheet music is read with [homr-web](https://github.com/claudiamatosa/homr-web), 
 
 ## Library choices
 
-Everything runs in the browser, so each library had to work without a server. Versions are exact. The packages have permissive licences, except homr-web (see [Licence](#licence)).
+Everything can run in the browser, so each library had to work without a server. Versions are exact. The packages have permissive licences, except homr-web (see [Licence](#licence)).
 
 ### Audio and music
 

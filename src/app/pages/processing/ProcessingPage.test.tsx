@@ -94,3 +94,20 @@ test('takes the name, who it is by and a link to the original while the score is
   await user.type(screen.getByLabelText('Link to the original'), 'example.org/hunter');
   expect(store.describeSong).toHaveBeenLastCalledWith({ title: 'hunter', link: 'https://example.org/hunter' });
 });
+
+test.each([
+  [{ sending: { done: 4e6, total: 8e6 } }, 'sending your music to the server'],
+  [{ queue: 2 }, 'waiting for a turn on the server'],
+])('says what is happening with a server', (progress, now) => {
+  const onServer = { ...job, server: 'scores.example.org', progress: { ...job.progress, ...progress } };
+  renderInApp(<ProcessingPage />, { path: '/processing', job: onServer });
+  expect(screen.getByText(`0%, ${now}`)).toBeInTheDocument();
+  expect(screen.getByText('The score will be made on scores.example.org, then sent back here.')).toBeInTheDocument();
+  expect(screen.queryByText(/first visit/)).not.toBeInTheDocument();
+});
+
+test('leaves out how long it takes on this device when a server does it', () => {
+  const progress = { step: 'separate', fraction: 0 } as const;
+  renderInApp(<ProcessingPage />, { path: '/processing', job: { ...job, server: 'scores.example.org', progress } });
+  expect(screen.getByText('How long this takes will depend on your server.')).toBeInTheDocument();
+});

@@ -3,6 +3,7 @@ import { AppShell } from '@/app/components/layout/AppShell/AppShell';
 import { MessageBar } from '@/app/components/layout/MessageBar/MessageBar';
 import { SidePage } from '@/app/components/layout/SidePage/SidePage';
 import { StepsPanel } from '@/app/components/progress/StepsPanel/StepsPanel';
+import { useServerHost } from '@/app/hooks/useServer';
 import { ProblemSheet } from '@/app/pages/import/components/problems/ProblemSheet/ProblemSheet';
 import { DropZone } from '@/app/pages/import/components/upload/DropZone/DropZone';
 import { OutputOverview } from '@/app/pages/import/components/upload/OutputOverview/OutputOverview';
@@ -33,6 +34,7 @@ export function ImportPage() {
     startSong,
   } = useProjectStore();
   const isPhone = useMediaQuery(SMALL_SCREEN);
+  const host = useServerHost();
   // A recording chosen in a browser without WebGPU, waiting for the person to decide.
   const [slowFile, setSlowFile] = useState<File>();
   // A recording chosen in a browser that can't make scores at all.
@@ -101,7 +103,7 @@ export function ImportPage() {
         <p translate="no">{waiting}</p>
       </SidePage>
     );
-  else if (song?.step) panel = <StepsPanel step={song.step} stopped />;
+  else if (song?.step) panel = <StepsPanel step={song.step} server={Boolean(song.server)} stopped />;
 
   return (
     <AppShell
@@ -111,6 +113,8 @@ export function ImportPage() {
       bar={
         song ? (
           <MessageBar title={t('import.notMade', { name: song.title })}>{t('import.others')}</MessageBar>
+        ) : isPhone && host ? (
+          <MessageBar title={t('import.phone.serverTitle')}>{t('import.phone.serverText', { host })}</MessageBar>
         ) : isPhone ? (
           <MessageBar title={t('import.phone.title')}>{t('import.phone.text')}</MessageBar>
         ) : (

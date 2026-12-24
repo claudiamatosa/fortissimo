@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
 import { SidePage } from '@/app/components/layout/SidePage/SidePage';
 import { ProcessingStep, type StepState } from '@/app/components/progress/ProcessingStep/ProcessingStep';
-import { SHEET_STEPS, STEPS, type Step } from '@/core/engine/types';
+import { type Progress, SHEET_STEPS, STEPS, type Step } from '@/core/engine/types';
 import { useT } from '@/i18n/useT';
 import styles from './StepsPanel.module.css';
 
-interface StepsPanelProps {
+interface StepsPanelProps extends Pick<Progress, 'sending' | 'queue'> {
   step: Step;
+  /** The work is done on a server. */
+  server?: boolean;
   /** The work ended at this step, without a score. */
   stopped?: boolean;
   /** Every step is done, and the score is ready. */

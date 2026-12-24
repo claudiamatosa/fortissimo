@@ -27,6 +27,8 @@ export interface Job {
   seconds?: number;
   /** Read from a PDF or pictures. */
   sheet?: boolean;
+  /** The host of the server that makes the score, when that isn't this device. */
+  server?: string;
   /** The name, who it is by and the link to the original, as typed so far. They go with the song when it opens. */
   details: SongDetails;
   /** The score is made, and waits for the person to open it with `practise`, so that they can finish typing. */
@@ -42,7 +44,7 @@ export interface Problem {
   reason: FailureReason | 'song-not-found';
   retry?: Source;
   /** The song that was being made, and the step where the work stopped. Sheet music in MusicXML has no steps. */
-  song?: { title: string; step?: Step };
+  song?: { title: string; step?: Step; server?: string };
 }
 
 /** Whether the open song is safely in this browser. The last two need the user's help. */

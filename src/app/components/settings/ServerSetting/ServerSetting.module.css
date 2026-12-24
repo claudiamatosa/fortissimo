@@ -1,0 +1,24 @@
+.guide {
+  font-weight: 600;
+}
+
+.form {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-8);
+  width: 100%;
+}
+
+.form > div {
+  width: 100%;
+}
+
+.note {
+  font: var(--type-body-compact);
+  overflow-wrap: anywhere;
+}
+
+.problem {
+  color: var(--status-error-text);
+  overflow-wrap: anywhere;
+}

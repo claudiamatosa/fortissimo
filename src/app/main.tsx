@@ -12,6 +12,7 @@ import { browserEngine } from '@/core/engine/browserEngine';
 import { startInstall } from '@/core/install/installer';
 import { startOffline } from '@/core/offline/updates';
 import { browserLibrary } from '@/core/project/library';
+import { engineWithServer, readerWithServer } from '@/core/server/onServer';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { loadLocale } from '@/i18n/locales';
 import { App } from './App';
@@ -36,7 +37,7 @@ if (import.meta.env.PROD) void startOffline();
 // In every mode: the event can come before the page is drawn.
 startInstall();
 const [engine, reader, language] = await Promise.all([chooseEngine(), chooseSheetReader(), loadLocale()]);
-const router = createRouter(engine, browserLibrary(), reader);
+const router = createRouter(engineWithServer(engine), browserLibrary(), readerWithServer(reader));
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <I18nProvider {...language}>

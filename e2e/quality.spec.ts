@@ -25,6 +25,7 @@ import {
   withSong,
 } from './helpers';
 import { singInto } from './microphone';
+import { startServer } from './server';
 import { expect, type Page, test } from './test';
 
 /** Off by default in axe, even when asked for WCAG's highest level. */
@@ -174,6 +175,35 @@ const screens: Record<string, (page: Page) => Promise<unknown>> = {
     await offerInstall(page, 'accepted');
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByRole('heading', { name: 'Install', exact: true }).waitFor();
+  },
+  'settings with a server': async (page) => {
+    await screens['adding music with a server'](page);
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByText('Connected. New scores will be made on').waitFor();
+  },
+  'settings with an address that isn’t one': async (page) => {
+    await screens.songs(page);
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('radio', { name: 'A server' }).check({ force: true });
+    await page.getByRole('button', { name: 'Connect', exact: true }).click();
+    await page.getByText('This doesn’t look like the address of a server.').waitFor();
+  },
+  'adding music with a server': async (page) => {
+    const { origin } = new URL(test.info().project.use.baseURL!);
+    const server = await startServer({ origin, holds: 'queue' });
+    page.once('close', () => void server.stop());
+    await openApp(page);
+    await page.evaluate((address) => {
+      localStorage.setItem('server', JSON.stringify({ on: true, address }));
+      // As if it had been changed in another tab.
+      window.dispatchEvent(new Event('storage'));
+    }, server.address);
+    await page.getByText(`New scores are made on ${server.host}.`).waitFor({ state: 'attached' });
+  },
+  'waiting for a server': async (page) => {
+    await screens['adding music with a server'](page);
+    await chooseFile(page);
+    await page.getByText('Number 2 in the queue').waitFor();
   },
   'deleting a song': async (page) => {
     await screens.songs(page);

@@ -4,6 +4,7 @@ import { TopBar } from '@/app/components/layout/TopBar/TopBar';
 import { BackToSongs } from '@/app/components/navigation/BackToSongs/BackToSongs';
 import { Settings } from '@/app/components/settings/Settings/Settings';
 import { WalkthroughButton } from '@/app/components/walkthrough/WalkthroughButton/WalkthroughButton';
+import { useServerHost } from '@/app/hooks/useServer';
 import { useWindowTitle } from '@/app/hooks/useWindowTitle';
 import { useT } from '@/i18n/useT';
 import { cx } from '@/shared/text/cx';
@@ -26,6 +27,7 @@ interface AppShellProps {
 /** Around the pages for adding music, which have no open song yet. It has the same parts as the pages of a song. */
 export function AppShell({ title, songTitle, panel, bar, children, hidesSheetOnPhones }: AppShellProps) {
   const t = useT();
+  const host = useServerHost();
   useWindowTitle(title);
   return (
     <div className={styles.shell}>
@@ -43,7 +45,7 @@ export function AppShell({ title, songTitle, panel, bar, children, hidesSheetOnP
       </main>
       {bar}
       <footer className={styles.private} data-colours="dark">
-        <p>{t('app.private')}</p>
+        <p>{host ? t('app.server', { host }) : t('app.private')}</p>
         <WalkthroughButton />
         <Settings />
         <CodeOnGitHub />

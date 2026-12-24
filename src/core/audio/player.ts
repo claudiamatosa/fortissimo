@@ -1,3 +1,4 @@
+import { evenPace, type Pace, placeAt, timeAt } from './pace';
 import { StretchedSource } from './stretchedSource';
 
 export interface Track {
@@ -6,7 +7,7 @@ export interface Track {
 }
 
 /** A sound the app makes itself, such as the clicks, is made again for each speed. A recording is stretched. */
-export type Playable = Track | ((speed: number) => Track);
+export type Playable = Track | ((pace: Pace) => Track);
 
 /** Part of the song that plays again and again, in seconds. */
 export interface Loop {
@@ -61,7 +62,7 @@ export class Player {
   private offset = 0;
   private levels: Record<string, number> = {};
   private tones: Record<string, number> = {};
-  private speed = 1;
+  private pace = evenPace(1);
   private loop?: Loop;
   /** Play was asked for, though the sound may still be starting. */
   private wanted = false;
@@ -78,17 +79,20 @@ export class Player {
   }
 
   private positionAt(time: number) {
-    const reached = this.offset + Math.max(0, time - this.startedAt) * this.speed;
-    const { loop } = this;
-    if (loop && reached >= loop.to) return loop.from + ((reached - loop.from) % (loop.to - loop.from));
-    return Math.min(this.duration, reached);
+    const { loop, pace } = this;
+    const reached = timeAt(pace, this.offset) + Math.max(0, time - this.startedAt);
+    if (loop && reached >= timeAt(pace, loop.to)) {
+      const from = timeAt(pace, loop.from);
+      return placeAt(pace, from + ((reached - from) % (timeAt(pace, loop.to) - from)));
+    }
+    return Math.min(this.duration, placeAt(pace, reached));
   }
 
-  /** 1 is the speed of the song. */
-  setSpeed(speed: number) {
-    if (speed === this.speed) return;
+  /** How fast it plays along the way. The music goes on from the same place. */
+  setPace(pace: Pace) {
+    if (JSON.stringify(pace) === JSON.stringify(this.pace)) return;
     this.restart(() => {
-      this.speed = speed;
+      this.pace = pace;
       this.buffers.clear();
     });
   }
@@ -184,18 +188,18 @@ export class Player {
   /** Gets a track ready, and returns how to start it. */
   private prepare(name: string): (when: number, from: number) => { stop: () => void } {
     const track = this.tracks[name];
-    const { speed, loop } = this;
-    if (typeof track !== 'function' && speed !== 1) {
+    const { pace, loop } = this;
+    if (typeof track !== 'function' && pace.some(({ speed }) => speed !== 1)) {
       const { channels, sampleRate } = track;
       return (when, from) =>
-        new StretchedSource(this.context!, this.input(name), { channels, sampleRate }, { when, from, speed, loop });
+        new StretchedSource(this.context!, this.input(name), { channels, sampleRate }, { when, from, pace, loop });
     }
     const buffer = this.buffer(name);
     return (when, from) => {
-      const around = loop && { loop: true, loopStart: loop.from / speed, loopEnd: loop.to / speed };
+      const around = loop && { loop: true, loopStart: timeAt(pace, loop.from), loopEnd: timeAt(pace, loop.to) };
       const source = new AudioBufferSourceNode(this.context!, { buffer, ...around });
       source.connect(this.input(name));
-      source.start(when, from / speed);
+      source.start(when, timeAt(pace, from));
       return source;
     };
   }
@@ -204,9 +208,9 @@ export class Player {
     let buffer = this.buffers.get(name);
     if (!buffer) {
       const track = this.tracks[name];
-      const { channels, sampleRate } = typeof track === 'function' ? track(this.speed) : track;
+      const { channels, sampleRate } = typeof track === 'function' ? track(this.pace) : track;
       // As long as the song, or a repeat of all of it would come round early in this track.
-      const length = Math.max(channels[0].length, Math.ceil((this.duration / this.speed) * sampleRate));
+      const length = Math.max(channels[0].length, Math.ceil(timeAt(this.pace, this.duration) * sampleRate));
       buffer = new AudioBuffer({ numberOfChannels: channels.length, length, sampleRate });
       for (const [i, data] of channels.entries()) buffer.copyToChannel(data as Float32Array<ArrayBuffer>, i);
       this.buffers.set(name, buffer);

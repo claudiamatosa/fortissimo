@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
-import { remove, setLength, setPitch } from '@/core/score/edit';
+import { remove, setLength, setPitch, setTempoFrom } from '@/core/score/edit';
 import type { PencilMark } from '@/core/score/marks';
+import { bpmAt } from '@/core/score/tempo';
 import { sampleOpen } from '@/test/projects';
 import {
   applyHistory,
@@ -254,4 +255,20 @@ test('names a change from a version saved before movements were kept by what cha
   const older: ScoreHistory = { past: [null], present: { notes: one.notes, changes: 1 }, future: [] };
   const next = recordPage(older, { ...withMovements, notes: two.notes });
   expect(listChanges(withMovements, next).changes.at(-1)?.kind).not.toBe('movement');
+});
+
+test('keeps the speeds of two movements as two steps, and one for each slider', () => {
+  const start = { ...generated, movements: [{ measure: 0 }, { measure: 1 }] };
+  let history = recordPage(undefined, start);
+  for (const [measure, bpm] of [
+    [0, 100],
+    [0, 90],
+    [1, 60],
+    [1, 50],
+  ])
+    history = recordPage(history, setTempoFrom(applyHistory(start, history), measure, bpm));
+  const speeds = (h: ScoreHistory) => [0, 1].map((measure) => bpmAt(applyHistory(start, h), measure));
+  expect(speeds(history)).toEqual([90, 50]);
+  expect(speeds(undo(history))).toEqual([90, start.bpm]);
+  expect(speeds(undo(undo(history)))).toEqual([start.bpm, start.bpm]);
 });

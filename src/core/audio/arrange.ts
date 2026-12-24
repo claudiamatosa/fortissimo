@@ -5,10 +5,11 @@ import { SAMPLE_RATE, type Stereo } from './types';
 const FADE = 0.01;
 
 /** Copies stretches of a recording into a new one. Gaps between them stay silent. */
-export const arrangeAudio = ({ left, right }: Stereo, cuts: Cut[], duration: number): Stereo => ({
-  left: arrangeSide(left, cuts, duration),
-  right: arrangeSide(right, cuts, duration),
-});
+export function arrangeAudio({ left, right }: Stereo, cuts: Cut[], duration: number): Stereo {
+  const side = arrangeSide(left, cuts, duration);
+  // A piano is the same on both sides, and kept once.
+  return { left: side, right: left === right ? side : arrangeSide(right, cuts, duration) };
+}
 
 export function arrangeSide(side: Float32Array, cuts: Cut[], duration: number): Float32Array {
   const length = Math.ceil(duration * SAMPLE_RATE);

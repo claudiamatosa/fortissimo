@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { timeAt } from '@/core/audio/pace';
 import type { Playback } from '@/core/audio/usePlayback';
 import { PlayButton } from '@/design-system/components/actions/PlayButton/PlayButton';
 import { Slider } from '@/design-system/components/forms/Slider/Slider';
@@ -26,7 +27,7 @@ interface PlaybackBarProps {
 /** Plays the song, and shows where it is. The same in every mode. */
 export function PlaybackBar({ playback, place, from, small, record, recording, children }: PlaybackBarProps) {
   const t = useT();
-  const { position, duration, speed, playing, counting, toggle, seek } = playback;
+  const { position, duration, pace, playing, counting, toggle, seek } = playback;
   return (
     <section
       className={cx(styles.bar, small && styles.small)}
@@ -37,7 +38,7 @@ export function PlaybackBar({ playback, place, from, small, record, recording, c
         surface="bar"
         className={styles.slider}
         label={t('practice.position')}
-        valueText={t('practice.at', { time: formatTime(position / speed), place })}
+        valueText={t('practice.at', { time: formatTime(timeAt(pace, position)), place })}
         min={0}
         max={duration}
         step={0.1}
@@ -70,7 +71,10 @@ export function PlaybackBar({ playback, place, from, small, record, recording, c
                 <>
                   <strong data-testid="measure">{place}</strong>
                   <span data-testid="playback-time">
-                    {t('practice.time', { time: formatTime(position / speed), all: formatTime(duration / speed) })}
+                    {t('practice.time', {
+                      time: formatTime(timeAt(pace, position)),
+                      all: formatTime(timeAt(pace, duration)),
+                    })}
                   </span>
                 </>
               )}

@@ -1,4 +1,4 @@
-import { drawable } from '@/app/components/score/ScoreView/drawable';
+import { clearSpace, drawable } from '@/app/components/score/ScoreView/drawable';
 import type { PencilMark } from '@/core/score/marks';
 import { rowsOn, typeOn, writeOn } from './pencilOnPaper';
 
@@ -43,6 +43,7 @@ export async function scorePdf(musicXml: string, marks: PencilMark[] = []): Prom
     const pdf = new jsPDF({ format: 'a4', unit: 'mm' });
     for (const [i, page] of [...sheet.querySelectorAll('svg')].entries()) {
       if (i) pdf.addPage();
+      clearSpace(page);
       inPixels(page);
       quieten(page);
       const words = marks.length ? writeOn(page, marks, rowsOn(osmd.GraphicSheet.MusicPages[i])) : [];

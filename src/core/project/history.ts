@@ -1,6 +1,7 @@
 import { type VoicePiece, withinScore } from '@/core/recording/pieces';
 import { describeChange, type ScoreChange } from '@/core/score/describe';
 import type { PencilMark } from '@/core/score/marks';
+import { bpmAt } from '@/core/score/tempo';
 import type { Score, ViolinLine } from '@/core/score/types';
 import { lineOf, withViolin } from '@/core/score/violins';
 import type { Endings } from './endings';
@@ -140,7 +141,8 @@ export function recordPage(history = NO_HISTORY, score: Score, change: PageChang
   const { past, present, pencil } = history;
   // A slider gives many tempos on the way to one.
   const before = past.at(-1);
-  if (present && (sameStep || (before && isOnlyTempo(before, present) && isOnlyTempo(present, next))))
+  const place = present && before && onlyTempo(before, present);
+  if (present && (sameStep || (place !== undefined && place === onlyTempo(present, next))))
     return {
       ...history,
       present: { ...next, changes: present.changes },
@@ -178,11 +180,21 @@ export const takesIn = (history?: ScoreHistory) =>
     ),
   );
 
-const isOnlyTempo = (a: ScoreVersion, b: ScoreVersion) =>
-  a.bpm !== b.bpm &&
-  (['notes', 'rests', 'signs', 'tuplets', 'measures', 'meters', 'key'] as const).every((part) => a[part] === b[part]) &&
-  Boolean(a.second) === Boolean(b.second) &&
-  (['notes', 'rests', 'tuplets'] as const).every((part) => a.second?.[part] === b.second?.[part]);
+/** The measure from which the tempo differs between two versions, when nothing else does. */
+function onlyTempo(a: ScoreVersion, b: ScoreVersion): number | undefined {
+  const isSame =
+    (['notes', 'rests', 'signs', 'tuplets', 'measures', 'meters', 'key'] as const).every(
+      (part) => a[part] === b[part],
+    ) &&
+    Boolean(a.second) === Boolean(b.second) &&
+    (['notes', 'rests', 'tuplets'] as const).every((part) => a.second?.[part] === b.second?.[part]);
+  if (!isSame) return undefined;
+  const untimed = ({ movements = [] }: ScoreVersion) => JSON.stringify(movements.map(({ bpm: _, ...rest }) => rest));
+  if (untimed(a) !== untimed(b)) return undefined;
+  const speedAt = ({ bpm = 0, movements }: ScoreVersion, measure: number) => bpmAt({ bpm, movements }, measure);
+  const starts = [0, ...(b.movements ?? []).map(({ measure }) => measure)];
+  return starts.find((measure) => speedAt(a, measure) !== speedAt(b, measure));
+}
 
 export const reset = (history = NO_HISTORY) => (history.present ? step(history, null) : history);
 

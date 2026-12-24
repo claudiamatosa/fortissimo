@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { SAMPLE_RATE } from '@/core/audio/types';
+import { TICKS_PER_QUARTER } from '@/core/score/ticks';
 import { tones } from '@/test/fakeMicrophone';
 import type { VoicePiece } from './pieces';
 import type { Take } from './take';
@@ -20,7 +21,9 @@ const take: Take = {
 };
 const piece: VoicePiece = { take: 'a', at: 0, from: 0, length: 4 * Q };
 const { signal } = new AbortController();
-const mix = (pieces: VoicePiece[], bpm = 60, takes = [take]) => mixVoice(pieces, takes, { a: sound }, bpm, 8);
+const gridAt = (bpm: number) => ({ beats: Array.from({ length: 40 }, (_, i) => (i * 60) / bpm), beatsPerBar: 4, bpm });
+const mix = (pieces: VoicePiece[], bpm = 60, takes = [take]) =>
+  mixVoice(pieces, takes, { a: sound }, { grid: gridAt(bpm) }, 8);
 /** The pitch at some times, to the nearest half step. */
 const heard = async (mixed: Float32Array, times: number[]) => {
   const trace = await tracePitch(mixed, signal);
@@ -51,7 +54,7 @@ test('puts what was sung late on the beat', () => {
 test('raises quiet singing, and is silent without a sound', () => {
   const loudest = (mixed: Float32Array) => mixed.reduce((most, v) => Math.max(most, v), 0);
   expect(loudest(mix([piece]))).toBeCloseTo(0.8, 1);
-  expect(loudest(mixVoice([piece], [take], {}, 60, 8))).toBe(0);
+  expect(loudest(mixVoice([piece], [take], {}, { grid: gridAt(60) }, 8))).toBe(0);
   expect(loudest(mix([{ ...piece, at: 1000 * Q }]))).toBe(0);
 });
 
@@ -79,4 +82,20 @@ test('stops when nobody waits for it', async () => {
   const work = tracePitch(sound, controller.signal);
   controller.abort();
   await expect(work).rejects.toThrow();
+});
+
+test('stays in time where another speed starts in the middle of a recording', () => {
+  // Two beats of a second each, then the rest in two seconds each.
+  const beats = [0, 1, 2, 4, 6, 8, 10];
+  const mixed = mixVoice(
+    [piece],
+    [take],
+    { a: sound },
+    { grid: { beats, beatsPerBar: 4, bpm: 60 }, changes: [2 * TICKS_PER_QUARTER] },
+    12,
+  );
+  const even = mix([piece]);
+  expect(mixed.subarray(SAMPLE_RATE * 0.5, SAMPLE_RATE * 1.5)).toEqual(
+    even.subarray(SAMPLE_RATE * 0.5, SAMPLE_RATE * 1.5),
+  );
 });

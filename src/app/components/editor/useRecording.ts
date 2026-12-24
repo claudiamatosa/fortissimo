@@ -7,6 +7,7 @@ import { encodeWav } from '@/core/audio/wav';
 import { addIdea, rewriteIdea } from '@/core/project/ideas';
 import { nextIdea } from '@/core/project/kept';
 import { isShortEnough } from '@/core/project/longest';
+import { ownSpeed } from '@/core/project/practicePace';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { musicAlong } from '@/core/recording/along';
 import { notesIn } from '@/core/recording/notes';
@@ -247,7 +248,9 @@ export function useRecording({ measure, onStart }: RecordingOptions) {
     // An ending that is still empty begins at its own measure, even when the one before it is empty too.
     const isEmpty = endings && !score.notes.some((n) => n.start >= barStart(score, endings.measure));
     const first = isIdea ? 0 : (measure ?? (isEmpty ? endings.measure : nextMeasure(score)));
-    const clicks = clicksAt(score, first);
+    // In the speed of the movement it goes into.
+    const timed = isIdea ? score : { ...score, bpm: ownSpeed(project, score, first) };
+    const clicks = clicksAt(timed, first);
     const volume = (project.settings.volumes?.metronome ?? VOLUMES.metronome) / 100;
     const volumes = { ...VOLUMES, ...project.settings.volumes };
     const [own, beside] = openViolin(score) === 1 ? (['violin', 'second'] as const) : (['second', 'violin'] as const);
@@ -260,7 +263,7 @@ export function useRecording({ measure, onStart }: RecordingOptions) {
       const recorder = await Recorder.start({
         measure: clicks.measure,
         volume,
-        ...(!isIdea && { along: (rate) => musicAlong(score, first, levels, rate) }),
+        ...(!isIdea && { along: (rate) => musicAlong(timed, first, levels, rate) }),
         onSound: (piece, sampleRate) => {
           const now = session.current;
           if (!now) return;
@@ -271,10 +274,10 @@ export function useRecording({ measure, onStart }: RecordingOptions) {
       });
       if (id !== request.current) return recorder.close();
       const start = barStart(score, first);
-      session.current = { recorder, start, bpm: score.bpm, beat: clicks.beat, lookedAt: 0 };
+      session.current = { recorder, start, bpm: timed.bpm, beat: clicks.beat, lookedAt: 0 };
       setLeft(clicks.measure.clicks.length);
       setAt(start);
-      setHeard({ start, bpm: score.bpm, notes: [] });
+      setHeard({ start, bpm: timed.bpm, notes: [] });
       setPhase('counting');
     } catch (error) {
       if (id !== request.current) return;

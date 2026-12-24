@@ -2,7 +2,8 @@ import type { GraphicalNote, OpenSheetMusicDisplay } from 'opensheetmusicdisplay
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { WHOLE } from '@/core/score/ticks';
 import type { Violin } from '@/core/score/types';
-import { drawable, SPACER } from './drawable';
+import { clearSpace, drawableUnder, firstRow, titlesIn } from './drawable';
+import { measureHeading, spaceFor } from './headingSpace';
 
 export interface DrawnItem {
   /** Written position in ticks. */
@@ -56,6 +57,8 @@ const EMPTY: DrawnScore = { items: [], measures: [] };
 
 /** The library's units, at full size. */
 const PIXELS = 10;
+/** The space before each line of music, in those units. */
+const MARGIN = 5;
 
 /** Scores are drawn a little smaller where there is little room. */
 const sizeFor = (width: number) => (width < 420 ? 0.7 : 0.9);
@@ -110,7 +113,10 @@ export function useDrawnScore(
         autoGenerateMultipleRestMeasuresFromRestMeasures: !everyBar,
       });
       const size = sizeFor(width) * zoom;
-      await osmd.load(drawable(musicXml));
+      const page = host.current;
+      if (stale || !page) return;
+      const room = width - MARGIN * PIXELS * size;
+      await osmd.load(drawableUnder(musicXml, (title) => spaceFor(measureHeading(title, page, room), size)));
       const target = host.current;
       if (stale || !target) return;
       // Holding the height stops the page from scrolling away while the score is empty.
@@ -147,32 +153,18 @@ export function useDrawnScore(
   };
 }
 
-const UNESCAPED: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&apos;': "'" };
-
-/**
- * Finds the words the library drew for each movement title, which toMusicXml marks with an id, and hides them: the
- * page puts a heading in their place, which screen readers can find and which looks like the rest of the page.
- */
-const SPACER_FIRST = new RegExp(`^${SPACER}-*\\s+`);
-
+/** Finds the space left for each movement title, where the page puts a heading that screen readers can find. */
 function readHeadings(musicXml: string, sheet: HTMLElement, host: HTMLElement): DrawnHeading[] {
-  const pattern = /<direction[^>]*id="movement-(\d+)"[^>]*><direction-type><words[^>]*>([^<]*)<\/words>/g;
-  const titles = [...musicXml.matchAll(pattern)].map(([, measure, text]) => ({
-    measure: Number(measure),
-    title: text.replace(/&\w+;/g, (e) => UNESCAPED[e] ?? e),
-  }));
   const texts = [...sheet.querySelectorAll<SVGElement>('svg text')];
-  for (const text of texts) if (text.textContent?.startsWith(SPACER)) text.style.visibility = 'hidden';
   const origin = host.getBoundingClientRect();
-  return titles.flatMap(({ title, measure }) => {
-    // The library sometimes draws the spacer and the title as one text.
-    const i = texts.findIndex((text) => text.textContent?.replace(SPACER_FIRST, '') === title);
-    if (i < 0) return [];
-    const [text] = texts.splice(i, 1);
-    text.style.visibility = 'hidden';
-    const { top, left } = text.getBoundingClientRect();
+  const headings = titlesIn(musicXml).flatMap(({ title, measure }) => {
+    const row = texts.find((text) => text.textContent?.startsWith(firstRow(measure)));
+    if (!row) return [];
+    const { top, left } = row.getBoundingClientRect();
     return [{ title, measure, top: top - origin.top, left: left - origin.left }];
   });
+  clearSpace(sheet);
+  return headings;
 }
 
 /** Moves the sheet, and the recorded places with it, so that the space on both sides is the same. */

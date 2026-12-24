@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { VoiceTracks } from '@/app/components/editor/useVoice';
+import { type Pace, speedAt, timeAt as timeInPace } from '@/core/audio/pace';
 import { lazyTrack, type Playable } from '@/core/audio/player';
 import { renderMetronome, renderViolin } from '@/core/audio/render';
 import { toneStrength, VOLUMES } from '@/core/audio/sound';
 import { SAMPLE_RATE, type Stereo } from '@/core/audio/types';
 import { type CountBefore, usePlayback } from '@/core/audio/usePlayback';
+import { practicePace } from '@/core/project/practicePace';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { barLength, barStart, clickLength, measureAt, meterAt } from '@/core/score/bars';
 import type { TimedNote } from '@/core/score/performance';
@@ -35,7 +37,8 @@ export interface Repeat {
 const stereoTrack = (recording: () => Stereo) =>
   lazyTrack(SAMPLE_RATE, () => {
     const { left, right } = recording();
-    return [left, right];
+    // One side is enough where both are the same, as the piano, and takes half the memory.
+    return left === right ? [left] : [left, right];
   });
 
 /** Plays the violin part with the chosen accompaniment, and in Compose with what was sung, says where in the score it is, and remembers the place. */
@@ -49,9 +52,11 @@ export function useScorePlayback({ voices, countsIn = false }: ScorePlaybackOpti
   const t = useT();
   const { changeSettings } = useProjectStore();
   const { project, score, performance, tracks } = useOpenProject();
-  const { accompaniment, position: savedPosition, speed: chosenSpeed = 1, tone = 0 } = project.settings;
+  const { accompaniment, position: savedPosition, tone = 0 } = project.settings;
   const volumes = { ...VOLUMES, ...project.settings.volumes };
-  const speed = useSettled(chosenSpeed, SETTLES_AFTER);
+  // As text, so that it only changes when a speed does.
+  const paceKey = useSettled(JSON.stringify(practicePace(score, project, performance.cuts)), SETTLES_AFTER);
+  const pace = useMemo((): Pace => JSON.parse(paceKey), [paceKey]);
   const [kind, setKind] = useState<Repeat['kind']>('off');
   const [chosenSection, setSection] = useState<Section>({ first: 0, last: 0 });
   // Another score can have fewer measures.
@@ -76,17 +81,21 @@ export function useScorePlayback({ voices, countsIn = false }: ScorePlaybackOpti
   const playable = useMemo((): Record<string, Playable> => {
     const violin =
       (line: TimedNote[]): Playable =>
-      (speed) => {
-        const timed = line.map((note) => ({ ...note, start: note.start / speed, end: note.end / speed }));
-        return { channels: [renderViolin(timed, duration / speed, PRACTICE_RATE)], sampleRate: PRACTICE_RATE };
+      (pace) => {
+        const inPace = (seconds: number) => timeInPace(pace, seconds);
+        const timed = line.map((note) => ({ ...note, start: inPace(note.start), end: inPace(note.end) }));
+        return { channels: [renderViolin(timed, inPace(duration), PRACTICE_RATE)], sampleRate: PRACTICE_RATE };
       };
     return {
       violin: violin(notes),
       // It is loaded when it is first heard, so songs with one violin take no more memory.
       ...(other && { second: violin(other) }),
-      metronome: (speed) => {
-        const timed = clicks.map((click) => ({ ...click, time: click.time / speed }));
-        return { channels: [renderMetronome(timed, duration / speed, PRACTICE_RATE)], sampleRate: PRACTICE_RATE };
+      metronome: (pace) => {
+        const timed = clicks.map((click) => ({ ...click, time: timeInPace(pace, click.time) }));
+        return {
+          channels: [renderMetronome(timed, timeInPace(pace, duration), PRACTICE_RATE)],
+          sampleRate: PRACTICE_RATE,
+        };
       },
       ...recordings,
       ...voices,
@@ -116,13 +125,13 @@ export function useScorePlayback({ voices, countsIn = false }: ScorePlaybackOpti
     const beats = Math.round(length / clickLength(meterAt(score, measure)));
     const start = barStart(score, measure);
     const bar = timeOf(start + length - 1) - timeOf(start);
-    const seconds = bar / beats / speed;
+    const seconds = bar / beats / speedAt(pace, from);
     if (!(beats >= 1 && beats <= 16) || !(seconds > 0.1 && seconds < 3)) return undefined;
     return { beats, seconds, level: Math.max(0.4, volumes.metronome / 100) };
   };
   const playback = usePlayback(playable, levels, duration, {
     startAt: Math.min(savedPosition, duration),
-    speed,
+    pace,
     loop,
     countBefore,
     tones: { violin: toneStrength(tone), second: toneStrength(tone) },

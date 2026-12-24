@@ -1,16 +1,25 @@
 import { Setting } from '@/app/components/playback/Setting/Setting';
+import type { Movements } from '@/app/hooks/useMovements';
 import { useSpeed } from '@/app/hooks/useSpeed';
 import { EditorTool } from '@/design-system/components/editor/EditorTool/EditorTool';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';
 import { useT } from '@/i18n/useT';
 import styles from './SpeedPanel.module.css';
 
-/** How fast the song plays: by tempo name, or one beat a minute at a time. `composing` changes the song itself. */
-export function SpeedPanel({ composing }: { composing?: boolean }) {
+interface SpeedPanelProps {
+  /** Changes the song itself. */
+  composing?: boolean;
+  /** Changes only the movement that is playing or selected. */
+  movements?: Movements;
+}
+
+/** How fast the song, or a movement of it, plays: by tempo name, or one beat a minute at a time. */
+export function SpeedPanel({ composing, movements }: SpeedPanelProps) {
   const t = useT();
-  const { bpm, name, least, most, options, chosen, change, choose } = useSpeed({ composing });
+  const { bpm, name, of, least, most, options, chosen, change, choose } = useSpeed({ composing, movements });
   return (
     <Setting name={t('speed.title')} value={t('songs.speed', { name, bpm })}>
+      {of && <p className={styles.of}>{t('speed.of', { name: of })}</p>}
       <div className={styles.speed}>
         <EditorTool
           outlined

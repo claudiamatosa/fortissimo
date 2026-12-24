@@ -178,7 +178,7 @@ export function EditorWorkspace({ title, label, composing, start: menus }: Edito
         >
           {movements && <MovementPanel movements={movements} />}
           {/* An imported song keeps its tempo, which the backing follows. */}
-          <SpeedPanel composing={composing && isWritten} />
+          <SpeedPanel composing={composing && isWritten} movements={movements} />
           <RepeatPanel repeat={repeat} />
           <SoundPanel voice={voice.isThere} recording={composing} />
         </PlaybackBar>

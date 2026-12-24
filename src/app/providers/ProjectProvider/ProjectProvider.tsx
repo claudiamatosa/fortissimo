@@ -604,7 +604,8 @@ export function ProjectProvider({
         });
       }),
     addTake: (score, take, sound) => {
-      if (!isShortEnough(score) || (!project?.written && score.measures !== open?.score.measures)) return;
+      // An imported song has a length of its own, and keeps its measures.
+      if (project?.written ? !isShortEnough(score) : score.measures !== open?.score.measures) return;
       // A recording that ends as someone leaves must never go into another song.
       const { id } = project ?? {};
       setProject((p) => (p && p.id === id ? withTake(p, score, take, sound) : p));

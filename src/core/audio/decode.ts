@@ -4,6 +4,11 @@ import { SAMPLE_RATE, type Stereo } from './types';
 export const MAX_SECONDS = 10 * 60;
 /** The longest a saved song can be: sheet music ends with up to a beat and time for the last notes to ring. */
 export const LONGEST_SAVED = MAX_SECONDS + 5;
+/**
+ * The most that sheet music can last with slow movements, in seconds. How much music there is has the limit above, at
+ * the speed the file gives or the usual one.
+ */
+export const LONGEST_SHEET = 15 * 60;
 
 export async function decodeSong(bytes: ArrayBuffer): Promise<Stereo> {
   let audio: AudioBuffer;

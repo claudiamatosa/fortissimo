@@ -6,6 +6,7 @@ import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { barStart, measureAt } from '@/core/score/bars';
 import { scoreFrom } from '@/core/score/edit';
 import { endOf } from '@/core/score/items';
+import { bpmAt } from '@/core/score/tempo';
 import { TICKS_PER_QUARTER } from '@/core/score/ticks';
 import type { Violin, WrittenNote } from '@/core/score/types';
 import { openViolin, withViolin } from '@/core/score/violins';
@@ -45,7 +46,7 @@ export function useEndings(editor: ScoreEditor) {
     // The open violin can still be empty where the other one isn't.
     const notes = music.notes.length ? music.notes : (music.other?.notes ?? []);
     const ticks = notes.length ? endOf(notes.at(-1)!) : 0;
-    const seconds = (ticks * 60) / (TICKS_PER_QUARTER * score.bpm);
+    const seconds = (ticks * 60) / (TICKS_PER_QUARTER * bpmAt(score, endings.measure));
     return { id: ending.id, name: nameOf(ending), notes, seconds, isChosen: ending.id === endings.chosen };
   });
   const chosen = list?.find((ending) => ending.isChosen);

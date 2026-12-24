@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { type Help, toMusicXml } from './musicxml';
+import { readMusicXml } from './readMusicXml';
 import { SIXTEENTH as S } from './ticks';
 import type { Score } from './types';
 import { withViolin } from './violins';
@@ -402,4 +404,17 @@ test('writes a slur from a grace note to its note, and reads it back', async () 
   ]);
   const back = readMusicXml(new TextEncoder().encode(xml).buffer as ArrayBuffer, 'song.musicxml').score;
   expect(back.notes.map((n) => n.graces)).toEqual(notes.map((n) => n.graces));
+});
+
+test('prints the speed of each movement when they have their own, and reads it back', () => {
+  const score = readMusicXml(
+    new Uint8Array(readFileSync('e2e/fixtures/movements.musicxml')).buffer,
+    'm.musicxml',
+  ).score;
+  const text = toMusicXml(score, 'Sonatina', 'Violin');
+  expect(text.match(/<per-minute>\d+/g)).toEqual(['<per-minute>132', '<per-minute>88']);
+  const again = readMusicXml(new TextEncoder().encode(text).buffer as ArrayBuffer, 'm.musicxml').score;
+  expect(again.movements?.map(({ bpm }) => bpm)).toEqual(score.movements?.map(({ bpm }) => bpm));
+  const same = { ...score, movements: score.movements!.map(({ bpm: _, ...rest }) => rest) };
+  expect(toMusicXml(same, 'Sonatina', 'Violin').match(/<per-minute>/g)).toHaveLength(1);
 });

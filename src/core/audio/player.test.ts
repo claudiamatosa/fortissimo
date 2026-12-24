@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { fakeAudio } from '@/test/fakeAudio';
+import { evenPace, type Pace, timeAt } from './pace';
 import { lazyTrack, Player } from './player';
 import { renderViolin } from './render';
 import { BRIGHTEST, toneStrength } from './sound';
@@ -147,7 +148,10 @@ test('plays as music on an iPhone, so silent mode does not mute it', async () =>
   expect(types).toEqual(['playback']);
 });
 
-const clicks = vi.fn((speed: number) => ({ channels: [new Float32Array(Math.ceil(100 / speed))], sampleRate: 10 }));
+const clicks = vi.fn((pace: Pace) => ({
+  channels: [new Float32Array(Math.ceil(timeAt(pace, 10) * 10))],
+  sampleRate: 10,
+}));
 const song = { channels: [new Float32Array(10_000)], sampleRate: 1000 };
 const setUpSong = () => {
   clicks.mockClear();
@@ -159,10 +163,10 @@ const setUpSong = () => {
 
 test('plays slower, and counts in the seconds of the song', async () => {
   const { audio, player } = setUpSong();
-  player.setSpeed(0.5);
+  player.setPace(evenPace(0.5));
   player.seek(2);
   await player.play();
-  expect(clicks).toHaveBeenLastCalledWith(0.5);
+  expect(clicks).toHaveBeenLastCalledWith(evenPace(0.5));
   // Two seconds into the song is four seconds into the slower clicks.
   expect(audio.sounding[0].offset).toBe(4);
   audio.now = 4.05;
@@ -173,7 +177,7 @@ test('changes speed while playing, from the same place', async () => {
   const { audio, player } = setUpSong();
   await player.play();
   audio.now = 3.05;
-  player.setSpeed(0.5);
+  player.setPace(evenPace(0.5));
   await vi.waitFor(() => expect(audio.sounding).toHaveLength(1));
   expect(audio.sounding[0].offset).toBeCloseTo(6);
   expect(player.playing).toBe(true);
@@ -182,10 +186,10 @@ test('changes speed while playing, from the same place', async () => {
 test('stretches a recording, and plays it as it is at the normal speed', async () => {
   const { audio, player } = setUpSong();
   player.setLevels({ song: 1 });
-  player.setSpeed(0.5);
+  player.setPace(evenPace(0.5));
   await player.play();
   expect(audio.sounding.length).toBeGreaterThan(1);
-  player.setSpeed(1);
+  player.setPace(evenPace(1));
   await vi.waitFor(() => expect(audio.sounding).toHaveLength(1));
   player.pause();
   expect(audio.sounding).toHaveLength(0);
@@ -209,7 +213,7 @@ test('repeats a section without a gap, starting at its beginning', async () => {
 
 test('repeats at another speed', async () => {
   const { audio, player } = setUpSong();
-  player.setSpeed(0.5);
+  player.setPace(evenPace(0.5));
   player.setLoop({ from: 2, to: 5 });
   await player.play();
   expect(audio.sounding[0]).toMatchObject({ offset: 4, loop: [4, 10] });
@@ -250,9 +254,9 @@ test('keeps the tone at another speed', async () => {
   const { audio, player } = setUpSong();
   player.setTones({ clicks: 6 });
   await player.play();
-  player.setSpeed(0.5);
+  player.setPace(evenPace(0.5));
   await vi.waitFor(() => expect(audio.sounding).toHaveLength(1));
-  expect(clicks).toHaveBeenLastCalledWith(0.5);
+  expect(clicks).toHaveBeenLastCalledWith(evenPace(0.5));
   expect(audio.filters).toEqual([{ strength: 6 }]);
 });
 
@@ -283,4 +287,22 @@ test('sends every sound through its tone and level, then one limit for all of th
     ['tone', 'level', 'limit', 'speakers'],
     ['level', 'limit', 'speakers'],
   ]);
+});
+
+test('follows a new speed along the way, and stays in time when a part with two speeds repeats', async () => {
+  const { audio, player } = setUpSong();
+  player.setPace([
+    { from: 0, speed: 1 },
+    { from: 4, speed: 0.5 },
+  ]);
+  player.setLoop({ from: 2, to: 6 });
+  await player.play();
+  // Two seconds at full speed, then two that take four.
+  expect(audio.sounding[0]).toMatchObject({ offset: 2, loop: [2, 8] });
+  audio.now = 1.05;
+  expect(player.position).toBeCloseTo(3);
+  audio.now = 4.05;
+  expect(player.position).toBeCloseTo(5);
+  audio.now = 7.05;
+  expect(player.position).toBeCloseTo(3);
 });

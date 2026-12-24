@@ -9,7 +9,7 @@ export default {
   parameters: { ...IN_SONG, width: 1280, layout: 'fullscreen' },
 } satisfies Meta;
 
-const playback = { playing: false, position: 0, duration: 16, speed: 1 };
+const playback = { playing: false, position: 0, duration: 16, pace: [{ from: 0, speed: 1 }] };
 const nothing = () => {};
 
 export const Default: StoryObj = {

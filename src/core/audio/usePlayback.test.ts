@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { fakeAudio } from '@/test/fakeAudio';
+import { evenPace } from './pace';
 import { usePlayback } from './usePlayback';
 
 const tracks = { song: { channels: [new Float32Array(10)], sampleRate: 10 } };
@@ -87,16 +88,19 @@ test('repeats a section instead of stopping at the end', async () => {
 });
 
 test('keeps playing when the speed changes', async () => {
-  const { result, rerender } = renderHook(({ speed }) => usePlayback(tracks, { song: 1 }, 10, { speed }), {
-    initialProps: { speed: 1 },
-  });
+  const { result, rerender } = renderHook(
+    ({ speed }) => usePlayback(tracks, { song: 1 }, 10, { pace: evenPace(speed) }),
+    {
+      initialProps: { speed: 1 },
+    },
+  );
   act(() => result.current.toggle());
   await tick();
   audio.now = 2.05;
   await tick();
   rerender({ speed: 0.5 });
   await tick();
-  expect(result.current).toMatchObject({ playing: true, speed: 0.5 });
+  expect(result.current).toMatchObject({ playing: true, pace: evenPace(0.5) });
   audio.now = 4.1;
   await tick();
   expect(result.current.position).toBeCloseTo(3);

@@ -97,6 +97,11 @@ const screens: Record<string, (page: Page) => Promise<unknown>> = {
     await page.getByRole('button', { name: /^Movement/ }).click();
     await page.getByRole('radio', { name: /II\. Andante/ }).waitFor();
   },
+  'speed of a movement': async (page) => {
+    await screens.movements(page);
+    await page.getByRole('button', { name: /^Speed, / }).click();
+    await page.getByText('Speed of I. Allegro').waitFor();
+  },
   'naming a movement': async (page) => {
     if (test.info().project.name === 'phone') return screens['no songs'](page);
     await screens.movements(page);

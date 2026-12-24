@@ -726,6 +726,7 @@
   "sound.warm": "Warmer {steps, number}",
   "sound.with": "What plays with the violin",
   "speed.faster": "Faster",
+  "speed.of": "Speed of {name}",
   "speed.original": "Original",
   "speed.presets": "Tempo",
   "speed.slower": "Slower",

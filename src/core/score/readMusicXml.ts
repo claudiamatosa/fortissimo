@@ -8,7 +8,9 @@ import { barFinder, totalLength } from './bars';
 import { findMovements, isHeading, type MovementClues } from './findMovements';
 import { endOf } from './items';
 import { keyWith } from './keys';
+import { asMarked, DEFAULT_BPM, lasts, withSpeeds } from './movementSpeeds';
 import { STRINGS } from './strings';
+import type { TempoAt } from './tempo';
 import { TICKS_PER_QUARTER, WHOLE } from './ticks';
 import type {
   Finger,
@@ -45,11 +47,6 @@ export interface SheetMusic {
   tempos?: TempoAt[];
 }
 
-export interface TempoAt {
-  at: number;
-  bpm: number;
-}
-
 const EXTENSIONS = /\.(musicxml|xml|mxl)$/i;
 export const ACCEPTED_SHEET_MUSIC = [
   '.musicxml',
@@ -66,7 +63,6 @@ const LARGEST_FILE = 20_000_000;
 const MOST_GRACES = 8;
 const MOST_NOTES = 20_000;
 const MOST_MEASURES = 3000;
-export const DEFAULT_BPM = 96;
 /** Slower than this is more likely a mistake in the file than music. */
 const SLOWEST_BPM = 20;
 /** More changes of speed than any piece has. */
@@ -172,9 +168,6 @@ export function readMusicXml(file: ArrayBuffer, fileName: string, layout?: PageL
     .filter(({ midi }) => midi >= 0 && midi <= 127)
     .sort((a, b) => a.start - b.start);
   if (violin.melody.length === 0) throw new EngineError('no-music');
-  // The backing is rendered for the whole song, so it is limited like a recording.
-  if ((totalLength(violin.score) * 60) / (violin.score.bpm * TICKS_PER_QUARTER) > MAX_SECONDS)
-    throw new EngineError('too-long');
   // Music read from a PDF or a picture has neither: the first page may show them.
   const printed = layout ? titleFromLayout(layout) : {};
   const title =
@@ -189,12 +182,18 @@ export function readMusicXml(file: ArrayBuffer, fileName: string, layout?: PageL
   const named = document.querySelector('movement-title')?.textContent?.trim();
   // A movement title names the first movement, when the work has a title of its own and there are others.
   if (movements.length && !movements[0].title && named && named !== title) movements[0].title = named;
+  // The backing is rendered for the whole song, so it is limited like a recording. Slow titles don't count.
+  const plain = movements.length ? asMarked({ ...violin.score, movements }, violin.marks) : violin;
+  if (lasts(plain.score, plain.tempos) > MAX_SECONDS) throw new EngineError('too-long');
+  const { score, tempos } = movements.length
+    ? withSpeeds({ ...violin.score, movements }, violin.marks)
+    : { score: violin.score, tempos: violin.tempos };
   return {
-    score: { ...violin.score, ...(movements.length && { movements }) },
+    score,
     piano,
     title,
     ...(composer && { composer }),
-    ...(violin.tempos.length > 0 && { tempos: violin.tempos }),
+    ...(tempos.length > 0 && { tempos }),
   };
 }
 
@@ -608,11 +607,11 @@ function readPart(part: Element) {
     measures: count,
   };
   // The changes after the first speed, each a speed that can be played, and only where it really changes.
-  const changes = tempos
-    .filter(({ at, bpm: speed }) => at > 0 && speed >= SLOWEST_BPM && speed <= 400)
-    .filter(({ bpm: speed }, i, list) => speed !== (list[i - 1]?.bpm ?? score.bpm))
-    .slice(0, MOST_TEMPOS);
-  return { score, all, melody: notes, keys, tempos: changes };
+  const marks = tempos.filter(({ bpm: speed }) => speed >= SLOWEST_BPM && speed <= 400).slice(0, MOST_TEMPOS);
+  const changes = marks
+    .filter(({ at }) => at > 0)
+    .filter(({ bpm: speed }, i, list) => speed !== (list[i - 1]?.bpm ?? score.bpm));
+  return { score, all, melody: notes, keys, tempos: changes, marks };
 }
 
 /** The numbers of the slurs that begin or end on a note, which tell those that overlap apart. */

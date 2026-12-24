@@ -6,6 +6,8 @@ import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { readVoice } from '@/core/project/takes';
 import type { VoicePiece } from '@/core/recording/pieces';
 import { linesOf, mixVoice, tracePitch, type VoicePoint } from '@/core/recording/voice';
+import { barStart } from '@/core/score/bars';
+import { temposOf } from '@/core/score/tempo';
 import type { Violin } from '@/core/score/types';
 import { isOf } from '@/core/score/violins';
 
@@ -85,7 +87,8 @@ export function useVoice(isWanted: boolean): Voice {
   }, [missing]);
 
   const { cuts, duration } = performance;
-  const { bpm } = score;
+  // The beats of a song that is written here are made again with each change, so they are compared by their speeds.
+  const timeKey = JSON.stringify([score.bpm, temposOf(score)]);
   const ready = names.filter((id) => heard[id]).join();
   const cutKey = JSON.stringify(cuts);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new track stops what is playing, so only for a new sound.
@@ -93,15 +96,16 @@ export function useVoice(isWanted: boolean): Voice {
     const trackOf = (violin: Violin) => {
       const own = pieces.filter(isOf(violin));
       if (!own.some((piece) => heard[piece.take])) return undefined;
+      const changes = (score.movements ?? []).map(({ measure }) => barStart(score, measure));
       return lazyTrack(SAMPLE_RATE, () => {
         const sounds = Object.fromEntries(Object.entries(heard).map(([id, { sound }]) => [id, sound]));
-        const mixed = mixVoice(own, takes, sounds, bpm, project.duration);
+        const mixed = mixVoice(own, takes, sounds, { grid: project.grid, changes }, project.duration);
         return [cuts.length > 1 ? arrangeSide(mixed, cuts, duration) : mixed];
       });
     };
     const [voice, secondVoice] = [trackOf(1), trackOf(2)];
     return { ...(voice && { voice }), ...(secondVoice && { secondVoice }) };
-  }, [ready, pieces, bpm, project.duration, duration, cutKey]);
+  }, [ready, pieces, timeKey, project.duration, duration, cutKey]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: what was heard only grows by what is ready.
   const lines = useMemo(() => {
     const linesFor = (violin: Violin) =>

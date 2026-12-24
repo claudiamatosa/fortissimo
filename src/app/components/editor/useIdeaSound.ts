@@ -59,7 +59,7 @@ export function useIdeaSound() {
     }
     // Something else was started in the meantime.
     if (now.current !== session) return;
-    const voice = mixVoice(pieces, project.takes ?? [], sounds, music.bpm, length);
+    const voice = mixVoice(pieces, project.takes ?? [], sounds, { grid }, length);
     const player = new Player(
       {
         violin: { channels: [renderViolin(notes, duration, SAMPLE_RATE / 2)], sampleRate: SAMPLE_RATE / 2 },

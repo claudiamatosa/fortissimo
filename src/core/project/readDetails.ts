@@ -1,4 +1,4 @@
-import { LONGEST_SAVED, MAX_SECONDS } from '@/core/audio/decode';
+import { LONGEST_SAVED, LONGEST_SHEET, MAX_SECONDS } from '@/core/audio/decode';
 import { BRIGHTEST, VOLUMES, type Volumes, WARMEST } from '@/core/audio/sound';
 import type { VoicePiece } from '@/core/recording/pieces';
 import type { Take } from '@/core/recording/take';
@@ -35,7 +35,7 @@ import type { PencilHistory, ScoreHistory, Step } from './history';
 import type { Idea, KeptMusic } from './kept';
 import { MOST_ENDINGS, MOST_IDEAS } from './limits';
 import { isLink } from './link';
-import { isShortEnough } from './longest';
+import { isShortEnough, RING } from './longest';
 import { isPianoShortEnough } from './piano';
 import type { Accompaniment, Project } from './types';
 
@@ -137,7 +137,7 @@ export function readDetails(value: unknown): Details {
     fileName: text(song.fileName),
     ...(song.composer !== undefined && { composer: text(song.composer) }),
     ...(song.link !== undefined && { link: link(song.link) }),
-    duration: number(song.duration, 0, LONGEST_SAVED),
+    duration: number(song.duration, 0, sheet ? LONGEST_SHEET + RING : LONGEST_SAVED),
     melody,
     grid,
     settings: {
@@ -148,6 +148,7 @@ export function readDetails(value: unknown): Details {
       ...(settings.finished !== undefined && { finished: settings.finished === true }),
       ...(settings.followScore !== undefined && { followScore: settings.followScore === true }),
       ...(settings.speed !== undefined && { speed: number(settings.speed, SLOWEST, FASTEST) }),
+      ...(settings.speeds !== undefined && { speeds: readSpeeds(settings.speeds) }),
       ...(settings.beatMarker !== undefined && { beatMarker: settings.beatMarker === true }),
       ...(settings.countIn !== undefined && { countIn: settings.countIn === true }),
       ...(settings.fingers !== undefined && {
@@ -177,6 +178,15 @@ export function readDetails(value: unknown): Details {
       return { ...score, isWritten };
     }),
   };
+}
+
+/** How fast each movement is practised, by the measure it starts at. */
+function readSpeeds(value: unknown): Record<number, number> {
+  const speeds = Object.entries(record(value));
+  check(speeds.length <= MOST_MEASURES, 'speeds');
+  return Object.fromEntries(
+    speeds.map(([measure, speed]) => [whole(Number(measure), 0, MOST_MEASURES), number(speed, SLOWEST, FASTEST)]),
+  );
 }
 
 function readVolumes(value: unknown): Partial<Volumes> {
@@ -216,6 +226,7 @@ function readMovements(value: unknown, measures: number): Pick<Score, 'movements
         measure: whole(movement.measure, 0, measures - 1),
         ...(title && { title }),
         ...(movement.key !== undefined && { key: readKey(movement.key) }),
+        ...(movement.bpm !== undefined && { bpm: number(movement.bpm, 20, 400) }),
       };
     });
     check(
@@ -331,6 +342,9 @@ function readHistory(value: unknown, { isWritten, ...first }: Bars): ScoreHistor
     const bars = { ...first, ...own };
     // An empty list says that the movements the piece came with were joined.
     const isNone = Array.isArray(movements) && movements.length === 0;
+    const parts = isNone ? { movements: [] } : readMovements(movements, bars.measures);
+    // Slow movements make a song longer.
+    if (isWritten) check(isShortEnough({ bpm: 1, ...bars, ...parts }), 'length');
     const length = totalLength(bars);
     longest = Math.max(longest, length);
     return {
@@ -338,7 +352,7 @@ function readHistory(value: unknown, { isWritten, ...first }: Bars): ScoreHistor
       ...readLine({ notes, rests, tuplets }, bars),
       ...(second !== undefined && { second: readLine(second, bars) }),
       ...(signs !== undefined && { signs: readSigns(signs) }),
-      ...(isNone ? { movements: [] } : readMovements(movements, bars.measures)),
+      ...parts,
       changes: whole(changes, 0, 1e9),
     };
   };
@@ -456,7 +470,6 @@ function readPage(
     key: readKey(page.key),
     bpm: number(page.bpm, 1, 6000),
   };
-  check(isShortEnough(own), 'length');
   return {
     ...own,
     ...(page.pieces !== undefined && { pieces: readPieces(page.pieces, totalLength(own)) }),

@@ -11,7 +11,7 @@ function Demo({ small }: { small?: boolean }) {
     playing,
     position,
     duration: 198,
-    speed: 1,
+    pace: [{ from: 0, speed: 1 }],
     toggle: () => setPlaying(!playing),
     seek,
   };

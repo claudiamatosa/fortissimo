@@ -14,8 +14,12 @@ import type { Project, Recordings } from './types';
 export const FILE_ENDING = '.fortissimo';
 export const ACCEPTED_FILES = FILE_ENDING;
 
-/** Version 6 added the metronome with the original recording, and version 7 songs written from an empty page. */
-const VERSION = 7;
+/**
+ * Version 6 added the metronome with the original recording, version 7 songs written from an empty page, and version 8
+ * sheet music that lasts longer than ten minutes with its slow movements.
+ */
+const VERSION = 8;
+const VERSION_OF_COMPOSED = 7;
 /** Other songs still open in the version of the app before that, unless something was composed in them. */
 const VERSION_OF_OTHERS = 6;
 /** The first version since the app stopped being called Counterpoint. Files from before don't open. */
@@ -67,10 +71,7 @@ export function savePracticeFile(
   };
   const zip = zipSync(
     {
-      'project.json': [
-        strToU8(JSON.stringify({ version: isComposed(project) ? VERSION : VERSION_OF_OTHERS, ...details })),
-        { level: 6 },
-      ],
+      'project.json': [strToU8(JSON.stringify({ version: versionFor(project), ...details })), { level: 6 }],
       ...recording('original', original),
       // The piano of sheet music is made again from its notes, which are in project.json.
       ...(!project.piano && recording('backing', backing)),
@@ -148,6 +149,12 @@ export async function openPracticeFile(file: Blob): Promise<Project> {
       }),
     ),
   );
+}
+
+/** The earliest version that can read it, so that it opens in as many versions of the app as possible. */
+function versionFor(project: Project) {
+  if (project.duration > LONGEST_SAVED) return VERSION;
+  return isComposed(project) ? VERSION_OF_COMPOSED : VERSION_OF_OTHERS;
 }
 
 /** Written here, with something only Compose adds, or with a piano kept as notes: the version before can't read those. */

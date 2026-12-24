@@ -3,7 +3,7 @@ import { zipSync } from 'fflate';
 import { describe, expect, test } from 'vitest';
 import { EngineError } from '@/core/engine/types';
 import { ATTRIBUTES, bytes, musicXml, mxl, note, odeToJoy } from '@/test/musicXml';
-import { barLength } from './bars';
+import { barLength, barStart } from './bars';
 import { endOf } from './items';
 import { toMusicXml } from './musicxml';
 import { isSheetMusic, readMusicXml } from './readMusicXml';
@@ -729,8 +729,10 @@ describe('movements', () => {
     const found = readMusicXml(new Uint8Array(readFileSync('e2e/fixtures/movements.musicxml')).buffer, 'm.musicxml');
     expect(found.score.movements).toEqual([
       { measure: 0, title: 'I. Allegro' },
-      { measure: 4, title: 'II. Andante', key: expect.objectContaining({ fifths: 1, minor: false }) },
+      { measure: 4, title: 'II. Andante', key: expect.objectContaining({ fifths: 1, minor: false }), bpm: 88 },
     ]);
+    expect(found.score.bpm).toBe(132);
+    expect(found.tempos).toEqual([{ at: barStart(found.score, 4), bpm: 88 }]);
     expect(found.score.key.fifths).toBe(-1);
   });
 

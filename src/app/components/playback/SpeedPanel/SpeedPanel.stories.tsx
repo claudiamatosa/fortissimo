@@ -19,3 +19,19 @@ export const Slower: StoryObj = {
     </InSong>
   ),
 };
+
+export const OfOneMovement: StoryObj = {
+  render: () => (
+    <InSong>
+      <SpeedPanel
+        movements={{
+          parts: [{ measure: 0, label: 'I. Allegro moderato' }],
+          current: 0,
+          go: () => {},
+          next: () => {},
+          previous: () => {},
+        }}
+      />
+    </InSong>
+  ),
+};

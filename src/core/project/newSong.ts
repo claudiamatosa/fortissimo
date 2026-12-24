@@ -1,7 +1,7 @@
 import type { Score } from '@/core/score/types';
 import { applyHistory } from './history';
 import { RING } from './longest';
-import { evenGrid } from './sheetSong';
+import { evenGrid, gridOf } from './sheetSong';
 import type { Project } from './types';
 
 /** Four empty measures. */
@@ -30,7 +30,7 @@ export const newSong = (title: string): Project =>
 /** Beats and duration follow from what is written, where measures and the tempo can change. */
 export function withOwnTime(song: Project): Project {
   if (!song.written || !song.sheet) return song;
-  const grid = evenGrid(applyHistory(song.sheet, song.edits?.[song.settings.difficulty]));
+  const grid = gridOf(applyHistory(song.sheet, song.edits?.[song.settings.difficulty]));
   return { ...song, grid, duration: grid.beats.at(-1)! + RING };
 }
 

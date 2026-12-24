@@ -35,7 +35,7 @@ export function PracticePage() {
   const { accompaniment, beatMarker } = project.settings;
   const { playback, written, place, repeat, marked, goTo } = useScorePlayback({ countsIn: true });
   const movements = useMovements(written, goTo);
-  const { bpm, change: changeSpeed } = useSpeed();
+  const { bpm, change: changeSpeed } = useSpeed({ movements });
   const [follow, setFollow] = useState(true);
   const { isFull, open, close } = useFullScreen();
   const fullScreenButton = useReturnFocus(isFull);
@@ -102,7 +102,7 @@ export function PracticePage() {
       bar={
         <PlaybackBar playback={playback} place={place}>
           {movements && !isSmall && <MovementPanel movements={movements} />}
-          <SpeedPanel />
+          <SpeedPanel movements={movements} />
           <RepeatPanel repeat={repeat} />
           {isSmall ? (
             <MorePanel follow={follow} onFollow={setFollow} onPencil={pencil.open} movements={movements} />

@@ -4,8 +4,8 @@ import type { PlacedNote } from '@/core/score/readMusicXml';
 import { secondsAt } from '@/core/score/rhythm';
 import type { BeatGrid } from '@/core/score/types';
 
-/** The most piano sound a song may have, adding up every note, in seconds: ten notes at once for ten minutes. */
-const MOST_PIANO = 6000;
+/** The most piano sound a song may have, adding up every note, in seconds: ten notes at once for fifteen minutes. */
+const MOST_PIANO = 9000;
 
 const timed = (piano: PlacedNote[], grid: BeatGrid) =>
   piano.map((n) => ({ start: secondsAt(grid, n.start), end: secondsAt(grid, n.start + n.length), midi: n.midi }));

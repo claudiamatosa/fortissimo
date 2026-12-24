@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { fakeAudio } from '@/test/fakeAudio';
+import { evenPace, type Pace } from './pace';
 import { StretchedSource } from './stretchedSource';
 
 const RATE = 8000;
@@ -19,8 +20,20 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const start = (place: { from: number; speed: number; loop?: { from: number; to: number } }) => {
-  playing = new StretchedSource(new AudioContext(), {} as AudioNode, track, { when: 1, ...place });
+const start = ({
+  speed = 1,
+  ...place
+}: {
+  from: number;
+  speed?: number;
+  pace?: Pace;
+  loop?: { from: number; to: number };
+}) => {
+  playing = new StretchedSource(new AudioContext(), {} as AudioNode, track, {
+    when: 1,
+    pace: evenPace(speed),
+    ...place,
+  });
   return playing;
 };
 /** Lets time pass, as when the song plays on. */
@@ -93,4 +106,19 @@ test('stops everything that was made ahead', () => {
   const made = audio.sources.length;
   playUntil(5);
   expect(audio.sources).toHaveLength(made);
+});
+
+test('changes speed along the way, on time', () => {
+  start({
+    from: 6,
+    pace: [
+      { from: 0, speed: 1 },
+      { from: 7, speed: 0.5 },
+    ],
+  });
+  playUntil(10);
+  const last = audio.sources.length - 1;
+  // One second as it is, then three that take six.
+  expect(audio.sources.some(({ at }) => Math.abs(at - 2) < 0.001)).toBe(true);
+  expect(audio.sources[last].at + audio.buffers[last][0].length / RATE).toBeCloseTo(1 + 1 + 6, 3);
 });

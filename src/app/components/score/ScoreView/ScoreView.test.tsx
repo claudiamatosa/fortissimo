@@ -7,8 +7,6 @@ import { ScoreView } from './ScoreView';
 const sheets = vi.hoisted(() => ({
   made: [] as { options: Record<string, unknown>; zoom: number; xml: string }[],
   broken: false,
-  /** Draws the words under a title and the title as one text, as the library does where the time changes. */
-  joined: false,
 }));
 vi.mock('opensheetmusicdisplay', () => ({
   OpenSheetMusicDisplay: class {
@@ -45,14 +43,12 @@ vi.mock('opensheetmusicdisplay', () => ({
       };
       const notes = [note(0, 1 / 4), note(1 / 4, 1 / 4, true), note(1 / 2, 1 / 8, false, true), note(1 / 2, 1 / 2)];
       // Words above the music, drawn as text where the library puts them.
-      const all = [...this.xml.matchAll(/<words[^>]*>([^<]*)<\/words>/g)].map(([, words]) => words);
-      const drawnWords = sheets.joined
-        ? all.flatMap((words, i) =>
-            words.startsWith('fortissimo-space')
-              ? []
-              : [i && all[i - 1].startsWith('fortissimo-space') ? `${all[i - 1]} ${words}` : words],
-          )
-        : all;
+      // Each line of them is a text, and words that start at one place are joined, as the library does.
+      const drawnWords = [...this.xml.matchAll(/<words[^>]*>([^<]*)<\/words>/g)]
+        .map(([, words]) => words)
+        .join('|')
+        .replace(/\|pizz/, ' pizz')
+        .split(/[|\n]/);
       for (const [i, words] of drawnWords.entries()) {
         const text = svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'text'));
         text.textContent = words;
@@ -78,7 +74,6 @@ let resize: (width: number) => Promise<void>;
 beforeEach(() => {
   sheets.made = [];
   sheets.broken = false;
-  sheets.joined = false;
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
   vi.stubGlobal(
     'ResizeObserver',
@@ -210,20 +205,20 @@ test('puts the title of each movement over its first line, as a heading, in plac
   await resize(800);
   const headings = screen.getAllByRole('heading', { level: 2 });
   expect(headings.map((h) => h.textContent)).toEqual(['I. Allegro', 'II. Andante']);
-  // Each title has spacer words under it, drawn before it: the second title is the fourth words drawn.
-  expect(headings[1].style.top).toBe('660px');
-  // The drawn words of the headings, and the spacers under them, are hidden. Other words stay.
-  const hidden = [...container.querySelectorAll('svg text')].map((t) => (t as SVGElement).style.visibility);
-  expect(hidden).toEqual(['hidden', 'hidden', 'hidden', 'hidden', '']);
+  // Each has one row here, where words have no height, but always the space under the heading: at the first row.
+  expect(headings.map((h) => h.style.top)).toEqual(['60px', '260px']);
+  // The rows that hold the space are taken out. Other words stay.
+  const left = [...container.querySelectorAll('svg text')].map((t) => t.textContent);
+  expect(left).toEqual(['dolce']);
 });
 
-test('finds the title of a movement where it is drawn as one text with the words under it', async () => {
-  sheets.joined = true;
-  const words = (measure: number, title: string) =>
-    `<direction placement="above" id="movement-${measure}"><direction-type><words>${title}</words></direction-type></direction>`;
-  const xml = `<score-partwise><part><measure>${words(0, 'Grave')}</measure><measure>${words(4, 'Courante')}</measure></part></score-partwise>`;
-  render(<ScoreView musicXml={xml} label="Full score" />);
+test('shows other words at the start of a movement, which the library joins to the space for the heading', async () => {
+  const xml =
+    '<direction placement="above" id="movement-0"><direction-type><words>Grave</words></direction-type></direction>' +
+    '<direction><direction-type><words>pizz.</words></direction-type></direction>';
+  const { container } = render(<ScoreView musicXml={xml} label="Full score" />);
   await resize(800);
-  const headings = screen.getAllByRole('heading', { level: 2 });
-  expect(headings.map((h) => h.textContent)).toEqual(['Grave', 'Courante']);
+  expect(screen.getByRole('heading', { level: 2, name: 'Grave' })).toBeVisible();
+  const shown = [...container.querySelectorAll('svg text')];
+  expect(shown.map((t) => t.textContent)).toEqual(['pizz.']);
 });

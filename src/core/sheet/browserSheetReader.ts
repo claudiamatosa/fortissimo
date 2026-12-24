@@ -1,7 +1,7 @@
 import { createReader, MODELS, type Model, ReadError, type ReadErrorKind } from '@claudiamatosa/homr-web';
 import { MAX_SECONDS } from '@/core/audio/decode';
 import { EngineError, type FailureReason } from '@/core/engine/types';
-import { DEFAULT_BPM } from '@/core/score/readMusicXml';
+import { DEFAULT_BPM } from '@/core/score/movementSpeeds';
 import { loadSheetModel } from './models';
 import { type ReadStrips, wordsOnPages } from './recognise';
 import { readStripsInBrowser } from './textRecognition';

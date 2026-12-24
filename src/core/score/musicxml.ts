@@ -3,6 +3,7 @@ import { endOf, isNote, itemsOf, split, VALUES } from './items';
 import { keyAtTick } from './movements';
 import { spell } from './spelling';
 import { fingerings, type Place, STRINGS, usualString } from './strings';
+import { bpmAt } from './tempo';
 import { TICKS_PER_QUARTER } from './ticks';
 import type { Finger, Jump, Mark, MeasureSign, Score, ScoreItem, Tuplet, ViolinString, WrittenNote } from './types';
 import { withViolin } from './violins';
@@ -136,10 +137,9 @@ function measuresXml(score: Score, { fingers = true, strings = true, letters = f
     `<attributes><divisions>${TICKS_PER_QUARTER}</divisions><key><fifths>${score.key.fifths}</fifths></key>` +
     `<time><beats>${score.meters[0].beats}</beats><beat-type>${score.meters[0].beatType}</beat-type></time>` +
     '<clef><sign>G</sign><line>2</line></clef></attributes>' +
-    (isTop
-      ? '<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit>' +
-        `<per-minute>${Math.round(score.bpm)}</per-minute></metronome></direction-type></direction>`
-      : '');
+    (isTop ? speedXml(bpmAt(score, 0)) : '');
+  // Each movement says its speed when they have speeds of their own.
+  const hasSpeeds = score.movements?.some(({ bpm }) => bpm);
 
   return bars
     .map((notes, i) => {
@@ -151,12 +151,17 @@ function measuresXml(score: Score, { fingers = true, strings = true, letters = f
       const changes = key || time ? `<attributes>${key}${time}</attributes>` : '';
       return (
         `<measure number="${i + 1}">${i > 0 && movement ? '<print new-system="yes"/>' : ''}${before.barline}` +
-        `${i === 0 ? attributes : changes}${movement?.title && isTop ? headingXml(movement.title, i) : ''}` +
+        `${i === 0 ? attributes : changes}${i > 0 && movement && isTop && hasSpeeds ? speedXml(bpmAt(score, i)) : ''}` +
+        `${movement?.title && isTop ? headingXml(movement.title, i) : ''}` +
         `${before.signs}${notes.join('')}${after}</measure>`
       );
     })
     .join('');
 }
+
+const speedXml = (bpm: number) =>
+  '<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit>' +
+  `<per-minute>${Math.round(bpm)}</per-minute></metronome></direction-type></direction>`;
 
 /** The title of a movement, above its first measure. The id tells it apart from other words. */
 const headingXml = (title: string, measure: number) =>

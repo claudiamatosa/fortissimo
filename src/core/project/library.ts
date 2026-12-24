@@ -350,7 +350,7 @@ function describe(saved: Saved): SavedSong {
   } = saved;
   // A song written here can have changed its key and tempo since the empty page.
   const sheet = saved.sheet && (written ? applyHistory(saved.sheet, edits?.[settings.difficulty]) : saved.sheet);
-  const { speed = 1, measure, finished } = settings;
+  const { speeds, speed = 1, measure, finished } = settings;
   return {
     id,
     title,
@@ -362,7 +362,7 @@ function describe(saved: Saved): SavedSong {
     ...(written && { written }),
     ...(sheet?.other && { duet: true }),
     key: sheet?.key ?? findKey(melody),
-    bpm: (sheet?.bpm ?? grid.bpm) * speed,
+    bpm: (sheet?.bpm ?? grid.bpm) * (speeds?.[0] ?? speed),
     openedAt: openedAt ?? changedAt,
     ...(measure && { measure }),
     ...(finished && { finished }),

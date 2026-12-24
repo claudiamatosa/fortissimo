@@ -7,7 +7,7 @@ const playback = {
   playing: false,
   position: 4,
   duration: 198,
-  speed: 1,
+  pace: [{ from: 0, speed: 1 }],
   toggle: vi.fn(),
   seek: vi.fn(),
 };
@@ -25,7 +25,7 @@ test('plays and moves through the score', async () => {
 });
 
 test('shows how long it takes at the chosen speed', () => {
-  renderInApp(<PlaybackBar playback={{ ...playback, position: 60, speed: 0.5 }} place="" />);
+  renderInApp(<PlaybackBar playback={{ ...playback, position: 60, pace: [{ from: 0, speed: 0.5 }] }} place="" />);
   expect(screen.getByTestId('playback-time')).toHaveTextContent('2:00 of 6:36');
   expect(screen.getByRole('slider')).toHaveValue('60');
 });

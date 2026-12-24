@@ -507,3 +507,17 @@ test('reads the movements of each version, and a version without any', () => {
   expect(readDetails(written({ movements: [] })).edits!.Beginner!.present).toEqual({ ...page, movements: [] });
   expect(readDetails(written({ movements: [{ measure: 9 }] })).edits!.Beginner!.present).toEqual(page);
 });
+
+test('keeps the speeds of movements, and refuses those that cannot be played', () => {
+  const movements = [{ measure: 0 }, { measure: 2, bpm: 60 }];
+  expect(readDetails(written({ movements })).edits!.Beginner!.present).toEqual({ ...page, movements });
+  const practised = (speeds: unknown) =>
+    readDetails(roundTrip({ ...sheetDetails, settings: { ...sheetDetails.settings, speeds } })).settings;
+  expect(practised({ 0: 1.2, 4: 0.5 }).speeds).toEqual({ 0: 1.2, 4: 0.5 });
+  for (const bad of [{ 0: 9 }, { x: 1 }, 7]) expect(() => practised(bad)).toThrow();
+});
+
+test('lets sheet music last longer than a recording, and neither for hours', () => {
+  expect(readDetails(roundTrip({ ...sheetDetails, duration: 800 })).duration).toBe(800);
+  expect(() => readDetails(roundTrip({ ...sheetDetails, duration: 1000 }))).toThrow();
+});

@@ -1,3 +1,4 @@
+import { nextChange, type Pace, speedAt } from './pace';
 import type { Track } from './player';
 import { type Stretcher, stretcher } from './stretch';
 
@@ -14,7 +15,7 @@ interface Place {
   when: number;
   /** Where in the recording, in seconds. */
   from: number;
-  speed: number;
+  pace: Pace;
   /** Go back to the start of this part whenever its end is reached. */
   loop?: { from: number; to: number };
 }
@@ -26,6 +27,8 @@ interface Run {
   /** How many of the samples are made. */
   made: number;
   sound: Stretcher;
+  /** Where in the recording the next run goes on, when the speed changes there. */
+  next?: number;
   /** The end of the last portion, which fades into the next. */
   overlap?: Float32Array<ArrayBuffer>[];
 }
@@ -37,7 +40,7 @@ interface Run {
 export class StretchedSource {
   private playing = new Set<AudioBufferSourceNode>();
   private timer: ReturnType<typeof setInterval>;
-  /** One run through the recording, or through the part that repeats. */
+  /** One run through the recording, or through the part that repeats, as far as the speed stays the same. */
   private run: Run;
 
   constructor(
@@ -59,20 +62,25 @@ export class StretchedSource {
 
   private begin(at: number, from: number): Run {
     const { channels, sampleRate } = this.track;
-    const { speed, loop } = this.place;
-    const seconds = Math.max(0, ((loop?.to ?? channels[0].length / sampleRate) - from) / speed);
+    const { pace, loop } = this.place;
+    const speed = speedAt(pace, from);
+    const end = loop?.to ?? channels[0].length / sampleRate;
+    const change = nextChange(pace, from);
+    const seconds = Math.max(0, (Math.min(end, change) - from) / speed);
     const sound = stretcher(channels, sampleRate, speed, from);
-    return { at, seconds, samples: Math.round(seconds * sampleRate), made: 0, sound };
+    const next = change < end ? change : undefined;
+    return { at, seconds, samples: Math.round(seconds * sampleRate), made: 0, sound, next };
   }
 
   private fill() {
     for (;;) {
-      const { at, seconds, samples, made } = this.run;
+      const { at, seconds, samples, made, next } = this.run;
       if (made >= samples) {
         const { loop } = this.place;
-        if (!loop) return;
+        const from = next ?? loop?.from;
+        if (from === undefined) return;
         // Counted in seconds rather than samples, so that it never drifts from the other tracks.
-        this.run = this.begin(at + seconds, loop.from);
+        this.run = this.begin(at + seconds, from);
       }
       const { run } = this;
       const when = run.at + run.made / this.track.sampleRate;

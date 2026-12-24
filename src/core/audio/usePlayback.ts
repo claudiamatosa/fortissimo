@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { countIn } from './countIn';
+import { evenPace, type Pace } from './pace';
 import { type Loop, type Playable, Player } from './player';
 
 export interface Playback {
   playing: boolean;
   position: number;
   duration: number;
-  /** 1 is the speed of the song. Positions are in the seconds of the song at that speed. */
-  speed: number;
+  /** How fast it plays along the way. Positions are in the seconds of the song at its own speed. */
+  pace: Pace;
   /** While it counts in before the music: the beat that sounds, from 1, and how many there are. */
   counting?: { beat: number; of: number };
   /** Plays, after counting in where that is asked for; or pauses; or stops the count. */
@@ -21,6 +22,8 @@ export type CountBefore = (position: number) => { beats: number; seconds: number
 /** Redrawing the page for every frame wastes power; 20 times a second looks the same. In seconds. */
 const REDRAW_EVERY = 0.05;
 
+const NORMAL = evenPace(1);
+
 /** `tracks` must keep its identity between renders; a new object starts a new player. */
 export function usePlayback(
   tracks: Record<string, Playable>,
@@ -28,13 +31,13 @@ export function usePlayback(
   duration: number,
   {
     startAt = 0,
-    speed = 1,
+    pace = NORMAL,
     loop,
     tones,
     countBefore,
   }: {
     startAt?: number;
-    speed?: number;
+    pace?: Pace;
     loop?: Loop;
     tones?: Record<string, number>;
     /** Counts in each time play is pressed. */
@@ -76,8 +79,9 @@ export function usePlayback(
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new player needs its tones too.
   useEffect(() => player.current?.setTones(JSON.parse(toneKey)), [toneKey, tracks, duration]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new player needs the speed too.
-  useEffect(() => player.current?.setSpeed(speed), [speed, tracks, duration]);
+  const paceKey = JSON.stringify(pace);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new player needs the speeds too.
+  useEffect(() => player.current?.setPace(JSON.parse(paceKey)), [paceKey, tracks, duration]);
 
   const [from, to] = [loop?.from, loop?.to];
   // biome-ignore lint/correctness/useExhaustiveDependencies: and what to repeat.
@@ -106,7 +110,7 @@ export function usePlayback(
     playing,
     position,
     duration,
-    speed,
+    pace,
     ...(counting && { counting }),
     toggle: () => {
       const current = player.current!;

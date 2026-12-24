@@ -1,6 +1,7 @@
 import { EngineError } from '@/core/engine/types';
 import { firstBeatsPerBar, totalLength } from '@/core/score/bars';
-import type { SheetMusic, TempoAt } from '@/core/score/readMusicXml';
+import type { SheetMusic } from '@/core/score/readMusicXml';
+import { type TempoAt, temposOf } from '@/core/score/tempo';
 import { TICKS_PER_QUARTER } from '@/core/score/ticks';
 import type { BeatGrid, Score } from '@/core/score/types';
 import { RING } from './longest';
@@ -35,6 +36,9 @@ export function gridWithTempos(score: Score, tempos: TempoAt[]): BeatGrid {
   });
   return { ...even, beats };
 }
+
+/** The beats of a score that is written here, where only movements change the speed. */
+export const gridOf = (score: Score): BeatGrid => gridWithTempos(score, temposOf(score));
 
 /** A song from sheet music: the violin part as written, and the piano part as its backing. */
 export function sheetSong(music: SheetMusic, source: { title: string; fileName: string }): Project {

@@ -1,6 +1,8 @@
 import { stretcher } from '@/core/audio/stretch';
 import { SAMPLE_RATE } from '@/core/audio/types';
+import { secondsAt } from '@/core/score/rhythm';
 import { TICKS_PER_QUARTER } from '@/core/score/ticks';
+import type { BeatGrid } from '@/core/score/types';
 import type { VoicePiece } from './pieces';
 import { HEARD_PER_SECOND, PitchFinder } from './pitch';
 import { delayOf, type Take, toViolin } from './take';
@@ -17,17 +19,32 @@ const secondsIn = (ticks: number, bpm: number) => (ticks * 60) / (bpm * TICKS_PE
 /** Where the first beat is in the sound. What was sung late is put on the beat, as the notes are. */
 const firstBeat = (take: Take) => take.lead + delayOf(take.notes, take.bpm);
 
-/** All the recordings in a score as one sound, at the rate of songs and in the tempo of the score. */
+/** Cuts a piece where the speed changes, as each part of it is played at one speed. `changes` are in ticks. */
+function cutAt(piece: VoicePiece, changes: number[]): VoicePiece[] {
+  const end = piece.at + piece.length;
+  const starts = [piece.at, ...changes.filter((at) => at > piece.at && at < end)];
+  return starts.map((at, i) => ({
+    ...piece,
+    at,
+    from: piece.from + at - piece.at,
+    length: (starts[i + 1] ?? end) - at,
+  }));
+}
+
+/**
+ * All the recordings in a score as one sound, at the rate of songs and in time with the beats of the song. `changes`
+ * are the places where another speed starts, in ticks.
+ */
 export function mixVoice(
   pieces: VoicePiece[],
   takes: Take[],
   sounds: Record<string, Float32Array>,
-  bpm: number,
+  { grid, changes = [] }: { grid: BeatGrid; changes?: number[] },
   duration: number,
 ): Float32Array {
   const out = new Float32Array(Math.ceil(duration * SAMPLE_RATE));
   const gains = new Map<string, number>();
-  for (const { take: id, at, from, length } of pieces) {
+  for (const { take: id, at, from, length } of pieces.flatMap((piece) => cutAt(piece, changes))) {
     const take = takes.find((t) => t.id === id);
     const sound = sounds[id];
     if (!take || !sound) continue;
@@ -36,10 +53,12 @@ export function mixVoice(
       gain = Math.min(MOST_GAIN, LOUDEST / (sound.reduce((most, v) => Math.max(most, Math.abs(v)), 0) || 1));
       gains.set(id, gain);
     }
-    const speed = bpm / take.bpm;
-    const before = from === 0 ? Math.min(BEFORE, secondsIn(at, bpm)) : 0;
-    const start = Math.round((secondsIn(at, bpm) - before) * SAMPLE_RATE);
-    const size = Math.min(out.length - start, Math.round((before + secondsIn(length, bpm)) * SAMPLE_RATE));
+    const first = secondsAt(grid, at);
+    const seconds = secondsAt(grid, at + length) - first;
+    const speed = secondsIn(length, take.bpm) / seconds;
+    const before = from === 0 ? Math.min(BEFORE, Math.max(0, first)) : 0;
+    const start = Math.round((first - before) * SAMPLE_RATE);
+    const size = Math.min(out.length - start, Math.round((before + seconds) * SAMPLE_RATE));
     if (size <= 0) continue;
     const [heard] = stretcher(
       [sound],

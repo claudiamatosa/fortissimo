@@ -353,3 +353,13 @@ test('keeps the notes of a piano from sheet music in the file, and makes its sou
   expect(opened.piano).toEqual(song.piano);
   expect(opened.backing?.left).toEqual(song.backing?.left);
 });
+
+test('saves sheet music that slow movements make longer than ten minutes, and opens it again', async () => {
+  const { strFromU8, unzipSync } = await import('fflate');
+  const song = { ...sheetProject({ piano: false }), duration: 800 };
+  const file = savePracticeFile(song);
+  const { 'project.json': details } = unzipSync(new Uint8Array(await file.arrayBuffer()));
+  // An older version of the app says that it is too old, instead of that the file is broken.
+  expect(JSON.parse(strFromU8(details)).version).toBe(8);
+  expect((await openPracticeFile(file)).duration).toBe(800);
+});

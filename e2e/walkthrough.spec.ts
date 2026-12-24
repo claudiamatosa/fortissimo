@@ -110,6 +110,25 @@ test('Escape ends a walkthrough and leaves the example, and another can be chose
   await expect(card(page, 'For composers')).toBeVisible();
 });
 
+test('a card stays where it appears when its part has to be scrolled into view', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Phones show the card in another place');
+  // Low enough for the box for files to reach below the window.
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/?walkthrough=teacher');
+  await press(page, 'Start');
+  const next = await card(page, 'Adding new music').getByRole('button', { name: 'Next', exact: true }).elementHandle();
+  // Looked at in every frame for half a second: a press during a jump is lost.
+  const places = await next!.evaluate(async (button) => {
+    const tops = new Set<number>();
+    for (const start = performance.now(); performance.now() - start < 500; ) {
+      tops.add(Math.round(button.getBoundingClientRect().top));
+      await new Promise(requestAnimationFrame);
+    }
+    return [...tops];
+  });
+  expect(places).toHaveLength(1);
+});
+
 test('starts the walkthrough for students from the first page', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Let me show you how it works!' }).click();

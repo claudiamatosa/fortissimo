@@ -18,11 +18,13 @@ export function useWalkthroughTarget(name?: string) {
     let seen = false;
     const look = () => {
       const part = document.querySelector(`[data-walkthrough="${name}"]`);
-      const { top = 0, left = 0, width = 0, height = 0 } = part?.getBoundingClientRect() ?? {};
-      const isThere = width > 0 && height > 0;
-      // Once, as it is found: what the card is about has to be in sight.
+      const size = part?.getBoundingClientRect();
+      const isThere = Boolean(size && size.width > 0 && size.height > 0);
+      // Once, as it is found: what the card is about has to be in sight. Before it is measured, or the card would appear
+      // in one place and jump to another, and a press during the jump would be lost.
       if (isThere && !seen) part?.scrollIntoView?.({ block: 'nearest' });
       seen ||= isThere;
+      const { top = 0, left = 0, width = 0, height = 0 } = part?.getBoundingClientRect() ?? {};
       setFound((last) => {
         const ready = isThere || (last.name === name && last.ready) || Date.now() - started >= LONGEST;
         const { box } = last;

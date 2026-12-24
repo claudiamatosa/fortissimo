@@ -17,15 +17,16 @@ const SETTING = 'server';
 const CHANGED = 'server-changed';
 const OFF: ServerSetting = { on: false };
 
-/** For this visit, where the browser keeps nothing. */
+/** What couldn't be kept, for this visit. It comes before what is stored, which would be an older choice. */
 let unkept: string | null = null;
 
 const stored = () => {
+  if (unkept !== null) return unkept;
   try {
     return localStorage.getItem(SETTING);
   } catch {
     // Some browsers refuse when storage is turned off.
-    return unkept;
+    return null;
   }
 };
 
@@ -56,12 +57,23 @@ export function chosenServer(): Server | undefined {
   return on ? server : undefined;
 }
 
+/** Without room for the new choice, the next visit starts on this device rather than with an older one. */
+function forget() {
+  try {
+    localStorage.removeItem(SETTING);
+  } catch {
+    // Nothing was kept there either.
+  }
+}
+
 function keep(setting: ServerSetting) {
   const text = JSON.stringify({ on: setting.on, ...setting.server });
   try {
     localStorage.setItem(SETTING, text);
+    unkept = null;
   } catch {
     unkept = text;
+    forget();
   }
   window.dispatchEvent(new Event(CHANGED));
 }

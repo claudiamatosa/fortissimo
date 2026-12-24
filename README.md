@@ -108,7 +108,7 @@ Firefox and Safari are tested as well, without holding back a deployment.
 ## Security
 
 - The page can only load and contact files from the same site. `vite.config.ts` adds that policy when building.
-- The policy doesn't cover workers. `serverWorker.ts` uses this to contact the server chosen in Settings, so it is the only code that takes an address from the page. The address has to be https, except for a server on the same device, and no cookies or redirects are allowed. Answers are checked in the same way as saved files.
+- The policy doesn't cover workers. `serverWorker.ts` uses this to contact the server chosen in Settings, so it is the only code that takes an address from the page. The address has to be https, except for a server on the same device, and no cookies are sent. Redirects are refused, except that a browser can follow one while a file is being uploaded: the answer is then thrown away. Answers are checked in the same way as saved files.
 - The API key of a server is kept in the browser as plain text, and sent only to that server.
 - Saved files can come from anyone, so `readDetails.ts` checks every value before using it.
 - The models are fixed to exact versions, and checked against their fingerprints after downloading. Workers download them, and only from a fixed list.

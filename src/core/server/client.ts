@@ -44,6 +44,8 @@ const MOST_MISSES = 10;
 const ANSWER_MS = 30_000;
 /** More than ten minutes in stereo. */
 const LARGEST_BACKING = 150 * 1024 ** 2;
+/** Far more than the MusicXML of 200 pages. */
+const LARGEST_ANSWER = 100 * 1024 ** 2;
 
 const headersFor = ({ key }: Server): Record<string, string> => (key ? { Authorization: `Bearer ${key}` } : {});
 
@@ -78,11 +80,41 @@ async function request({ fetch }: Parts, server: Server, path: string, init: Req
   return response;
 }
 
+/** The whole answer, given up as soon as it is larger than it could rightly be. */
+async function readBytes({ body }: Response, most: number, signal: AbortSignal): Promise<ArrayBuffer> {
+  const parts: Uint8Array<ArrayBuffer>[] = [];
+  let size = 0;
+  const reader = body?.getReader();
+  try {
+    for (let part = await reader?.read(); part && !part.done; part = await reader?.read()) {
+      size += part.value.length;
+      if (size > most) {
+        void reader?.cancel().catch(() => {});
+        throw new EngineError('server-failed', 'The answer is too large');
+      }
+      parts.push(part.value);
+    }
+  } catch (error) {
+    signal.throwIfAborted();
+    throw error instanceof EngineError ? error : new EngineError('server-offline', String(error));
+  }
+  return new Blob(parts).arrayBuffer();
+}
+
+function parsed(bytes: ArrayBuffer): unknown {
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return undefined;
+  }
+}
+
 type Fields = Record<string, unknown>;
 const isObject = (value: unknown): value is Fields =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 async function ask(parts: Parts, server: Server, query: string, variables: Fields, signal: AbortSignal) {
+  const limited = AbortSignal.any([signal, AbortSignal.timeout(ANSWER_MS)]);
   const response = await request(
     parts,
     server,
@@ -92,13 +124,14 @@ async function ask(parts: Parts, server: Server, query: string, variables: Field
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ query, variables }),
     },
-    AbortSignal.any([signal, AbortSignal.timeout(ANSWER_MS)]),
+    limited,
   ).catch((error) => {
     // Out of time is the same as out of reach, unless the person stopped it.
     signal.throwIfAborted();
     throw error instanceof EngineError ? error : new EngineError('server-offline', String(error));
   });
-  const body: unknown = await response.json().catch(() => undefined);
+  const bytes = await readBytes(response, LARGEST_ANSWER, signal);
+  const body = parsed(bytes);
   if (isObject(body) && Array.isArray(body.errors) && body.errors.length) {
     const [first] = body.errors;
     const code = isObject(first) && isObject(first.extensions) ? first.extensions.code : undefined;
@@ -293,11 +326,5 @@ async function readResult(
   if (typeof backingUrl !== 'string' || !/^\/files\/[\w-]+$/.test(backingUrl))
     throw new EngineError('server-failed', 'No backing');
   const response = await request(parts, server, backingUrl, {}, signal);
-  if (Number(response.headers.get('Content-Length')) > LARGEST_BACKING)
-    throw new EngineError('server-failed', 'The backing is too large');
-  const backing = await response.arrayBuffer().catch((error) => {
-    signal.throwIfAborted();
-    throw new EngineError('server-offline', String(error));
-  });
-  return { notes, beats, backing };
+  return { notes, beats, backing: await readBytes(response, LARGEST_BACKING, signal) };
 }

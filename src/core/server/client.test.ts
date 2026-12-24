@@ -197,11 +197,22 @@ test.each(['https://elsewhere.example/files/a', '//elsewhere.example/files/a', '
   },
 );
 
-test('refuses a backing larger than any song', async () => {
-  const huge = new Response('', { headers: { 'Content-Length': '999999999' } });
-  await expect(setUp([LIMITS, DONE, RECORDING, huge]).run('recording')).rejects.toMatchObject({
+test('gives up a backing larger than any song, whatever its length was said to be', async () => {
+  const part = new Uint8Array(40 * 1024 ** 2);
+  let given = 0;
+  const cancel = vi.fn();
+  const endless = new ReadableStream({
+    pull: (stream) => {
+      given += 1;
+      stream.enqueue(part);
+    },
+    cancel,
+  });
+  await expect(setUp([LIMITS, DONE, RECORDING, new Response(endless)]).run('recording')).rejects.toMatchObject({
     reason: 'server-failed',
   });
+  expect(cancel).toHaveBeenCalled();
+  expect(given).toBeLessThan(7);
 });
 
 test.each([{ job: null }, { job: { result: {} } }])('refuses a result without a score', async (result) => {

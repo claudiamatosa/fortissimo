@@ -5,6 +5,7 @@ class FakeRequest {
   static last: FakeRequest;
   upload: { onprogress?: (event: { loaded: number }) => void } = {};
   status = 0;
+  responseURL = 'https://scores.example.org/files';
   responseText = '';
   onload?: () => void;
   onerror?: () => void;
@@ -43,6 +44,13 @@ test('sends the file as a form and reports the bytes', async () => {
   request.onload!();
   await expect(result).resolves.toEqual({ status: 201, body: '{"id":"f"}' });
   expect(sent).toEqual([3]);
+});
+
+test('uses no answer from another address', async () => {
+  const { result, request } = start();
+  Object.assign(request, { status: 201, responseURL: 'https://elsewhere.example/files' });
+  request.onload!();
+  await expect(result).rejects.toThrow('another address');
 });
 
 test('fails when the server can’t be reached', async () => {

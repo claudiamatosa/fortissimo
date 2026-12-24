@@ -58,3 +58,18 @@ test('works for this visit where the browser keeps nothing', () => {
   makeScoresHere();
   expect(chosenServer()).toBeUndefined();
 });
+
+test('goes back to this device even when there is no room to keep that', () => {
+  makeScoresOn(server);
+  const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('full', 'QuotaExceededError');
+  });
+  makeScoresHere();
+  expect(chosenServer()).toBeUndefined();
+  // Nor does the next visit find the server that was turned off.
+  expect(localStorage.getItem('server')).toBeNull();
+  full.mockRestore();
+  makeScoresOn(server);
+  expect(chosenServer()).toEqual(server);
+  expect(localStorage.getItem('server')).toContain(server.address);
+});

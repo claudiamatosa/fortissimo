@@ -1,9 +1,10 @@
-import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { WalkthroughStop } from '@/app/components/walkthrough/WalkthroughStop/WalkthroughStop';
 import { WalkthroughContext } from '@/app/hooks/useWalkthrough';
 import { PATHS, songPath } from '@/app/routing/paths';
 import { EXAMPLE_ID } from '@/core/project/example';
+import { useProjectStore } from '@/core/project/projectStore';
 import {
   type Stop,
   stopAt,
@@ -31,7 +32,13 @@ const isOnExample = (pathname: string) => pathname.startsWith(`/songs/${EXAMPLE_
 export function WalkthroughGuide({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
+  const { pieceProblem } = useProjectStore();
   const [place, setPlace] = useState<WalkthroughPlace>();
+
+  // The example couldn't be loaded, so there is nothing to show, and the notice about it is on the page behind.
+  useEffect(() => {
+    if (pieceProblem) setPlace(undefined);
+  }, [pieceProblem]);
 
   useEffect(() => {
     const inPage = walkthroughIn(window.location.search);
@@ -56,8 +63,11 @@ export function WalkthroughGuide({ children }: { children: ReactNode }) {
   };
   const start = useCallback((name: WalkthroughName) => setPlace({ at: 'start', name }), []);
 
+  const stop = place && stopAt(place);
+  const walkthrough = useMemo(() => ({ start, stop }), [start, stop]);
+
   return (
-    <WalkthroughContext value={start}>
+    <WalkthroughContext value={walkthrough}>
       {children}
       {place && <WalkthroughStop key={`${place.at}`} place={place} onMove={move} />}
     </WalkthroughContext>

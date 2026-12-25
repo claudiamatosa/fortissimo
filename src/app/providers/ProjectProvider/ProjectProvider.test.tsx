@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, screen as page, render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -454,8 +455,11 @@ test('saves a file once when it is asked for again before it is done', async () 
 });
 
 test('has nothing to save for the example of a walkthrough', async () => {
+  vi.stubGlobal('fetch', async () => new Response(readFileSync('src/core/pieces/music/ode-to-joy.mxl')));
   const { store } = setUp();
   await act(() => store().openSong(EXAMPLE_ID));
+  vi.unstubAllGlobals();
+  expect(store().open!.project.title).toBe('Ode to Joy');
   await act(async () => store().saveFile());
   expect(download).not.toHaveBeenCalled();
 });
@@ -965,6 +969,7 @@ test('has nothing to save for an empty page', async () => {
 });
 
 test('opens the example of a walkthrough without reading or keeping it, even after a change', async () => {
+  vi.stubGlobal('fetch', async () => new Response(readFileSync('src/core/pieces/music/ode-to-joy.mxl')));
   const library = fakeLibrary();
   const { store } = setUp(library);
   await act(() => store().openSong('example'));
@@ -975,6 +980,7 @@ test('opens the example of a walkthrough without reading or keeping it, even aft
   expect(library.open).not.toHaveBeenCalled();
   expect(library.save).not.toHaveBeenCalled();
   expect(store().saving).toBe('saved');
+  vi.unstubAllGlobals();
 });
 
 describe('with a server', () => {

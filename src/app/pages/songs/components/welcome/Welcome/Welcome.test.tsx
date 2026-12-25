@@ -35,7 +35,7 @@ test('opens saved music from the second button where music can’t be written, a
 test('starts the walkthrough for students from the words that offer to show how it works', async () => {
   const start = vi.fn();
   const { user } = renderInApp(
-    <WalkthroughContext value={start}>
+    <WalkthroughContext value={{ start }}>
       <Welcome />
     </WalkthroughContext>,
   );
@@ -56,15 +56,4 @@ test('offers the pieces that are ready to play, and opens the one that is chosen
   const pieces = screen.getByRole('region', { name: 'Or start with one of these' });
   await user.click(within(pieces).getByRole('button', { name: /Ode to Joy/ }));
   expect(store.choosePiece).toHaveBeenCalledExactlyOnceWith('ode-to-joy');
-});
-
-test('offers to try a piece again when it couldn’t be loaded', async () => {
-  const { user, store } = renderInApp(<Welcome />, { pieceProblem: 'ode-to-joy' });
-  const notice = screen.getByRole('alert');
-  expect(notice).toHaveTextContent('I couldn’t open this piece');
-  expect(notice).toHaveTextContent('“Ode to Joy” didn’t load.');
-  await user.click(within(notice).getByRole('button', { name: 'Try again' }));
-  expect(store.choosePiece).toHaveBeenCalledExactlyOnceWith('ode-to-joy');
-  await user.click(within(notice).getByRole('button', { name: 'Not now' }));
-  expect(store.dismissPieceProblem).toHaveBeenCalledOnce();
 });

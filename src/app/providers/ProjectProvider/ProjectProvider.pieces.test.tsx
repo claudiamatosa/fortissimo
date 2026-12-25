@@ -153,3 +153,19 @@ test('asks before it takes the place of a song that isn’t saved', async () => 
   });
   expect(store().open!.project.id).not.toBe(first);
 });
+
+test('opens the example of a walkthrough without keeping it', async () => {
+  const { store, kept } = setUp();
+  await act(() => store().openSong('example'));
+  expect(store().open!.project).toMatchObject({ id: 'example', title: 'Ode to Joy', composer: 'L. van Beethoven' });
+  expect(kept.size).toBe(0);
+});
+
+test('goes to the songs, with the notice, when the example of a walkthrough can’t be loaded', async () => {
+  fetched.mockResolvedValue(new Response(null, { status: 404 }));
+  const { store, path } = setUp();
+  await act(() => store().openSong('example'));
+  expect(store().pieceProblem).toBe('ode-to-joy');
+  expect(store().open).toBeUndefined();
+  expect(path()).toBe('/');
+});

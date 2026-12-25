@@ -1,10 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { ProjectContext, type ProjectStore } from '@/core/project/projectStore';
 import { WalkthroughStop } from './WalkthroughStop';
 
 const meta = {
   title: 'App/Walkthrough/WalkthroughStop',
   component: WalkthroughStop,
   args: { place: { at: 0, name: 'student' }, onMove: () => {} },
+  decorators: [
+    (Story) => (
+      <ProjectContext value={{ songs: [] } as Partial<ProjectStore> as ProjectStore}>
+        <Story />
+      </ProjectContext>
+    ),
+  ],
 } satisfies Meta<typeof WalkthroughStop>;
 export default meta;
 

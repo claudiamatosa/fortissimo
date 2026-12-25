@@ -870,6 +870,7 @@
   "violins.remove": "Remove the second violin",
   "violins.removed": "Violin 2 is removed.",
   "violins.title": "Violins",
+  "walkthrough.add.ready": "There are also pieces below the box that are ready to play.",
   "walkthrough.add.serverText": "A recording or sheet music can be dropped here. So can a piece you saved earlier. The score and a backing to play along with will be made on your server, then kept in this app.",
   "walkthrough.add.text": "A recording or sheet music can be dropped here. So can a piece you saved earlier. The score and a backing to play along with will be made on this device, and nothing is uploaded anywhere.",
   "walkthrough.add.title": "Adding new music",

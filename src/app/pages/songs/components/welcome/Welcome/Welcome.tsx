@@ -1,5 +1,4 @@
 import logo from '@/app/components/navigation/Logo/logo.svg?raw';
-import { PieceProblem } from '@/app/components/pieces/PieceProblem/PieceProblem';
 import { useWalkthrough } from '@/app/hooks/useWalkthrough';
 import { PieceSheets } from '@/app/pages/songs/components/welcome/PieceSheets/PieceSheets';
 import { PATHS } from '@/app/routing/paths';
@@ -78,7 +77,6 @@ export function Welcome({ onCompose }: { onCompose?: () => void }) {
       <div className={styles.end}>
         <PieceSheets pieces={PIECES} choosing={choosing} onChoose={(id) => void choosePiece(id)} />
       </div>
-      <PieceProblem />
     </div>
   );
 }

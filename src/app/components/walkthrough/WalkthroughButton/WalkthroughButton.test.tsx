@@ -7,7 +7,7 @@ import { WalkthroughButton } from './WalkthroughButton';
 test('opens the walkthroughs, and starts the one that is chosen', async () => {
   const start = vi.fn();
   const { user } = renderInApp(
-    <WalkthroughContext value={start}>
+    <WalkthroughContext value={{ start }}>
       <WalkthroughButton />
     </WalkthroughContext>,
   );

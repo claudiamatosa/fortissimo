@@ -21,7 +21,7 @@ import { pieceOf } from '@/core/pieces/catalogue';
 import { loadPiece } from '@/core/pieces/loadPiece';
 import { isCopied, linkedFile, outdated, unlinked, withCopy } from '@/core/project/copy';
 import { moveEndings } from '@/core/project/endings';
-import { EXAMPLE_ID, exampleSong, isExample } from '@/core/project/example';
+import { EXAMPLE_ID, EXAMPLE_PIECE, exampleSong, isExample } from '@/core/project/example';
 import { WORTH_RETRYING } from '@/core/project/failures';
 import {
   applyHistory,
@@ -467,17 +467,24 @@ export function ProjectProvider({
 
   const openSong = useCallback(
     async (id: string) => {
-      if (id === EXAMPLE_ID) {
-        // Made here each time, so a walkthrough never depends on what is kept.
-        opening.current = undefined;
-        setHardToRead(undefined);
-        setProject(exampleSong());
-        setProblem(undefined);
-        return;
-      }
       if (opening.current === id) return;
       opening.current = id;
       setHardToRead(undefined);
+      if (id === EXAMPLE_ID) {
+        // Made each time, so a walkthrough never depends on what is kept.
+        setPieceProblem(undefined);
+        const example = await exampleSong().catch((error) => void console.error(error));
+        if (opening.current !== id) return;
+        opening.current = undefined;
+        if (example) {
+          setProject(example);
+          setProblem(undefined);
+        } else {
+          setPieceProblem(EXAMPLE_PIECE);
+          void navigate(PATHS.songs, { replace: true });
+        }
+        return;
+      }
       const song = await library.open(id).catch((error) => void console.error(error));
       // Another song may have been asked for while this one was being read.
       if (opening.current !== id) return;

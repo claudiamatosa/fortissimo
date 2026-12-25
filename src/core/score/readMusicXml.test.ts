@@ -6,6 +6,7 @@ import { ATTRIBUTES, bytes, musicXml, mxl, note, odeToJoy } from '@/test/musicXm
 import { barLength, barStart } from './bars';
 import { endOf } from './items';
 import { toMusicXml } from './musicxml';
+import { playOrder } from './playOrder';
 import { isSheetMusic, readMusicXml } from './readMusicXml';
 import { fingerings } from './strings';
 import { SIXTEENTH as S } from './ticks';
@@ -240,6 +241,30 @@ test('keeps repeats, endings and the final bar line', () => {
     ),
   );
   expect(score.signs).toEqual({ 0: ['repeat-start'], 1: ['ending-1', 'repeat-end'], 2: ['ending-2', 'final-bar'] });
+});
+
+test('marks every measure of an ending that is longer than one', () => {
+  const ending = (location: string, number: number, type: string, more = '') =>
+    `<barline location="${location}"><ending number="${number}" type="${type}"/>${more}</barline>`;
+  const { score } = read(
+    violin(
+      note('C5', 4),
+      ending('left', 1, 'start') + note('D5', 4),
+      note('D5', 4),
+      note('D5', 4) + ending('right', 1, 'stop', '<repeat direction="backward"/>'),
+      ending('left', 2, 'start') + note('E5', 4),
+      note('E5', 4) + ending('right', 2, 'discontinue'),
+      note('F5', 4),
+    ),
+  );
+  expect(score.signs).toEqual({
+    1: ['ending-1'],
+    2: ['ending-1'],
+    3: ['ending-1', 'repeat-end'],
+    4: ['ending-2'],
+    5: ['ending-2'],
+  });
+  expect(playOrder(score)).toEqual([0, 1, 2, 3, 0, 4, 5, 6]);
 });
 
 test('uses the first part when no part is a violin, and finds the piano by its two staves', () => {
@@ -784,6 +809,39 @@ describe('movements', () => {
 
   test('finds none in a piece with a double bar and a key change', () => {
     expect(movements(piece([bar, bar + double, key(-1) + bar, bar]))).toBeUndefined();
+  });
+
+  const repeated =
+    '<barline location="right"><bar-style>light-heavy</bar-style><repeat direction="backward"/></barline>';
+
+  test('finds none after a repeat that the same music follows', () => {
+    expect(movements(piece([bar, bar + repeated, bar, bar + repeated]))).toBeUndefined();
+  });
+
+  test('finds none between two endings, even where the speed or key changes', () => {
+    const second = '<barline location="left"><ending number="2" type="start"/></barline>';
+    expect(movements(piece([bar, bar + repeated, second + key(2) + bar, bar]))).toBeUndefined();
+  });
+
+  test('finds a movement after a repeat when it starts with a heading or a new key', () => {
+    const starts = (measures: string[]) => movements(piece(measures))?.map(({ measure }) => measure);
+    expect(starts([bar, bar + repeated, words('Adagio', 10) + bar, bar])).toEqual([0, 2]);
+    expect(starts([bar, bar + repeated, key(2) + bar, bar])).toEqual([0, 2]);
+  });
+
+  test('finds none after a pickup, though the next measure is number 1', () => {
+    const pickup = piece([note('A4', 1), bar, bar])
+      .replace('<measure number="1">', '<measure number="0" implicit="yes">')
+      .replace('<measure number="2">', '<measure number="1">');
+    expect(pickup).toContain('<measure number="1">');
+    expect(movements(pickup)).toBeUndefined();
+  });
+
+  test('starts a movement at the pickup where the numbers start again', () => {
+    const again = piece([bar, bar, note('A4', 1), bar])
+      .replace('<measure number="3">', '<measure number="0" implicit="yes">')
+      .replace('<measure number="4">', '<measure number="1">');
+    expect(movements(again)?.map(({ measure }) => measure)).toEqual([0, 2]);
   });
 
   test('names the first movement from the movement title only when there is a second', () => {

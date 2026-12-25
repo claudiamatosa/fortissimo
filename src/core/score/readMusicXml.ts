@@ -210,6 +210,11 @@ const numberIn = (element: Element | null) => Math.round(Number(element?.textCon
 /** The size of the words in most music, in points, for telling a heading from a direction. */
 const WORDS_SIZE = 10;
 
+const SECOND_ENDING = 'barline > ending[number="2"][type="start"]';
+const isRepeated = (measure: Element) => measure.querySelector('barline > repeat[direction="backward"]') !== null;
+const isPickup = (measure: Element) =>
+  measure.getAttribute('number') === '0' || measure.getAttribute('implicit') === 'yes';
+
 /**
  * What a part shows about where movements start: lines of music, the bar lines before them, changes of key, time and
  * tempo, bar numbers that start again, and words above the first bar of a line. A file without lines of music has one
@@ -233,7 +238,7 @@ export function readClues(part: Element, title?: string): MovementClues {
   measures.forEach((measure, i) => {
     if (measure.querySelector('print[new-system="yes"], print[new-page="yes"]')) printed.add(i);
     const style = measure.querySelector('barline[location="right"] > bar-style')?.textContent;
-    if (style === 'light-heavy') clues.endings[i] = 'final';
+    if (style === 'light-heavy' && !isRepeated(measure)) clues.endings[i] = 'final';
     else if (style === 'light-light' || style === 'heavy-heavy') clues.endings[i] = 'double';
     const key = measure.querySelector('attributes > key');
     if (key) {
@@ -243,7 +248,10 @@ export function readClues(part: Element, title?: string): MovementClues {
     }
     if (i > 0 && measure.querySelector('attributes > time')) clues.timeChanges.push(i);
     if (i > 0 && measure.querySelector('sound[tempo]')) clues.tempoChanges.push(i);
-    if (i > 0 && measure.getAttribute('number') === '1') clues.numberRestarts.push(i);
+    if (i > 0 && measure.getAttribute('number') === '1') {
+      const from = isPickup(measures[i - 1]) ? i - 1 : i;
+      if (from > 0) clues.numberRestarts.push(from);
+    }
     const words = [...measure.querySelectorAll('direction words, direction rehearsal')].find((w) =>
       isHeading(w.textContent ?? ''),
     );
@@ -254,6 +262,17 @@ export function readClues(part: Element, title?: string): MovementClues {
         ...(size > 0 && { headingSize: size / WORDS_SIZE }),
       });
     }
+  });
+  // A repeat ends a movement only if something new begins after it.
+  const isNew = new Set([
+    ...clues.keyChanges.map(({ measure }) => measure),
+    ...clues.timeChanges,
+    ...clues.tempoChanges,
+    ...headings.keys(),
+  ]);
+  measures.slice(0, -1).forEach((measure, i) => {
+    if (isRepeated(measure) && isNew.has(i + 1) && !measures[i + 1].querySelector(SECOND_ENDING))
+      clues.endings[i] = 'final';
   });
   const starts = new Set(printed);
   if (printed.size === 1) {
@@ -379,6 +398,21 @@ function readPart(part: Element) {
     if (!signs[index].includes(value)) signs[index].push(value);
   };
 
+  /** The ending that has started and not stopped, which is marked on every measure once it does. */
+  let opened: { from: number; ending: MeasureSign } | undefined;
+  const readEnding = (barline: Element, index: number) => {
+    const ending = barline.querySelector('ending');
+    if (!ending) return;
+    const number = ending.getAttribute('number')?.trim();
+    if (ending.getAttribute('type') === 'start') {
+      opened = number === '1' || number === '2' ? { from: index, ending: `ending-${number}` } : undefined;
+      if (opened) sign(index, opened.ending);
+    } else if (opened) {
+      for (let at = opened.from; at <= index; at++) sign(at, opened.ending);
+      opened = undefined;
+    }
+  };
+
   measures.forEach((measure, index) => {
     let cursor = 0;
     let longest = 0;
@@ -467,6 +501,7 @@ function readPart(part: Element) {
           cursor += amount(child.querySelector('duration'));
           break;
         case 'barline':
+          readEnding(child, index);
           readBarline(child, index, sign);
           break;
         case 'note': {
@@ -737,12 +772,6 @@ function topLine(events: Event[]): LineItem[] {
 function readBarline(barline: Element, index: number, sign: (index: number, value: MeasureSign) => void) {
   const repeat = barline.querySelector('repeat')?.getAttribute('direction');
   if (repeat === 'forward') sign(index, 'repeat-start');
-  const ending = barline.querySelector('ending');
-  if (ending?.getAttribute('type') === 'start') {
-    const number = ending.getAttribute('number')?.trim();
-    if (number === '1') sign(index, 'ending-1');
-    if (number === '2') sign(index, 'ending-2');
-  }
   if (repeat === 'backward') sign(index, 'repeat-end');
   const style = barline.querySelector('bar-style')?.textContent;
   if (style === 'light-heavy' && repeat !== 'backward') sign(index, 'final-bar');

@@ -4,6 +4,7 @@ import { describe, expect, it, test } from 'vitest';
 import { isLink } from '@/core/project/link';
 import { sheetSong } from '@/core/project/sheetSong';
 import { barLength, barStart, measureAt, meterAt } from '@/core/score/bars';
+import { playOrder } from '@/core/score/playOrder';
 import { readMusicXml } from '@/core/score/readMusicXml';
 import { summarise } from '@/test/summarise';
 import { alternating, offeredPieces, PIECES, type Piece, pieceOf } from './catalogue';
@@ -50,6 +51,11 @@ describe.each(PIECES.map((piece) => [piece.id, piece] as const))('%s', (id, piec
     expect(score.notes.length + graces.length).toBe(last + 1);
   });
 
+  it('has a movement only where the print has one', () => {
+    const starts = music(id).score.movements?.map(({ measure }) => measure);
+    expect(starts).toEqual(id === 'concerto-in-b-minor' ? [0, 84, 134] : undefined);
+  });
+
   it('is shown with the opening bars of its music, from the first one the violin plays', () => {
     const { score } = summaryOf(id);
     expect(score.measures).toBeGreaterThan(1);
@@ -66,6 +72,14 @@ describe.each(PIECES.map((piece) => [piece.id, piece] as const))('%s', (id, piec
       })),
     );
   });
+});
+
+test('plays the long first ending of Moto perpetuo only once', () => {
+  const order = playOrder(music('moto-perpetuo').score);
+  // All 147 measures, and again the 42 from the second to the one before the ending.
+  expect(order).toHaveLength(147 + 42);
+  expect(order.slice(46, 48)).toEqual([46, 1]);
+  expect(order.slice(88, 91)).toEqual([42, 47, 48]);
 });
 
 // After a change to the music, `npx vitest run src/core/pieces -u` writes the file again.
@@ -105,4 +119,10 @@ test('takes one piece of each level in turn', () => {
 test('loses no piece where the levels have different sizes', () => {
   const some = [piece('a', 'beginner'), piece('b', 'beginner'), piece('c', 'beginner'), piece('d', 'advanced')];
   expect(alternating(some).map(({ id }) => id)).toEqual(['a', 'd', 'b', 'c']);
+});
+
+test('puts Ode to Joy in the middle of the row, between the pieces it is drawn with', () => {
+  const row = alternating(PIECES).map(({ id }) => id);
+  const at = row.indexOf('ode-to-joy');
+  expect(row.slice(at - 2, at + 1)).toEqual(['greensleeves', 'gigue', 'ode-to-joy']);
 });

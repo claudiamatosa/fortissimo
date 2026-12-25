@@ -1,0 +1,33 @@
+# Pieces to choose from
+
+Where the music of each ready-made piece comes from. Every piece is credited in the app, whatever its licence. The entries are in `src/core/pieces/catalogue.ts`, and the music in `src/core/pieces/music`.
+
+A piece can be used when:
+
+- its composer died more than 70 years ago;
+- the edition is in the public domain, CC0 or CC BY, never share-alike, non-commercial or no-derivatives;
+- the violin plays one note at a time, apart from a closing chord, because the app keeps only the highest note of a chord.
+
+IMSLP marks every edition linked below "Public Domain". The editors all died before 1956.
+
+| Piece                                            | Edition                                                                                                                                                                                                                                  | Licence       | Violin                                                                                  | Backing                      |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------- | ---------------------------- |
+| Twinkle, Twinkle, Little Star (traditional)      | [Mozarts Werke XXI, 6](https://imslp.org/wiki/12_Variations_on_%27Ah,_vous_dirai-je_maman%27,_K.265/300e_(Mozart,_Wolfgang_Amadeus)), Breitkopf & Härtel, 1878: the theme                                                                | Public domain | The tune, in D                                                                          | Chords written for the app   |
+| Frère Jacques (traditional)                      | [La Clé du Caveau, No. 726](https://archive.org/details/laclducaveau00cape), Capelle et Renand, 1811                                                                                                                                     | Public domain | The tune, in G                                                                          | Chords written for the app   |
+| Ode to Joy (L. van Beethoven)                    | [Beethovens Werke 1, 9](https://imslp.org/wiki/Symphony_No.9,_Op.125_(Beethoven,_Ludwig_van)), Breitkopf & Härtel, 1864                                                                                                                  | Public domain | The theme, in D                                                                         | Chords written for the app   |
+| Long, Long Ago (T. H. Bayly)                     | [Cramer, Addison & Beale](https://imslp.org/wiki/Long,_Long_Ago_(Bayly,_Thomas_Haynes)), 1839                                                                                                                                            | Public domain | The tune                                                                                | Chords written for the app   |
+| Minuet in G (C. Petzold)                         | [Bach-Gesellschaft 43.2](https://imslp.org/wiki/Notebooks_for_Anna_Magdalena_Bach_(Bach,_Johann_Sebastian)), 1894, ed. P. Waldersee, from the [Mutopia file](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=75) by Allen Garvin | Public domain | The right hand                                                                          | The left hand                |
+| Greensleeves (traditional)                       | [Popular Music of the Olden Time, vol. 1, p. 230](https://imslp.org/wiki/Popular_Music_of_the_Olden_Time_(Chappell,_William)), 1855–56                                                                                                   | Public domain | The tune                                                                                | Chords written for the app   |
+| Spring, opening theme (A. Vivaldi)               | [Le Cène](https://imslp.org/wiki/Violin_Concerto_in_E_major,_RV_269_(Vivaldi,_Antonio)), Amsterdam, 1725                                                                                                                                 | Public domain | The solo part                                                                           | Violins, viola and continuo  |
+| Concerto in B minor, Op. 35 (O. Rieding)         | Bosworth, 1909, from the [Mutopia file](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1781) by Michael Fischer v. Mollard                                                                                                      | CC BY 3.0     | The violin part. One closing chord                                                      | The piano part               |
+| Méditation, from Thaïs (J. Massenet)             | [Heugel](https://imslp.org/wiki/Tha%C3%AFs_(Massenet,_Jules)), 1894, arr. M. P. Marsick                                                                                                                                                  | Public domain | The violin part. The harmonics in the last two bars are written as the notes they sound | The piano part               |
+| Gigue, from Partita No. 2 (J. S. Bach)           | [Bach-Gesellschaft 27.1](https://imslp.org/wiki/Violin_Partita_No.2_in_D_minor,_BWV_1004_(Bach,_Johann_Sebastian)), 1879, ed. A. Dörffel                                                                                                 | Public domain | As written                                                                              | None: it is for violin alone |
+| Concerto in A minor, first movement (J. S. Bach) | [Bach-Gesellschaft 21.1](https://imslp.org/wiki/Violin_Concerto_in_A_minor,_BWV_1041_(Bach,_Johann_Sebastian)), 1874, ed. W. Rust                                                                                                        | Public domain | The solo part                                                                           | Violins, viola and continuo  |
+| Moto perpetuo, Op. 11 (N. Paganini)              | [Breitkopf & Härtel](https://imslp.org/wiki/Moto_perpetuo,_Op.11_(Paganini,_Niccol%C3%B2)), ed. F. David (d. 1873)                                                                                                                       | Public domain | The violin part                                                                         | The piano part               |
+
+## Checked against the source
+
+A piece is added to the app once every bar has been compared with its source.
+
+| Piece | How it was compared |
+| ----- | ------------------- |

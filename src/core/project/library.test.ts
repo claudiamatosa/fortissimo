@@ -85,9 +85,14 @@ test('says what each song is like, without opening it', async () => {
   expect(fromRecording.score().notes[0].start).toBe(score.notes[1].start);
 
   await library.remove('a');
-  await library.save(sheetProject({}, { id: 'b', composer: 'A. Winter', settings: { ...settings, finished: true } }));
+  await library.save(
+    sheetProject(
+      {},
+      { id: 'b', composer: 'A. Winter', starter: 'ode-to-joy', settings: { ...settings, finished: true } },
+    ),
+  );
   const [fromSheet] = await library.list();
-  expect(fromSheet).toMatchObject({ fromSheet: true, composer: 'A. Winter', finished: true });
+  expect(fromSheet).toMatchObject({ fromSheet: true, composer: 'A. Winter', starter: 'ode-to-joy', finished: true });
   expect(fromSheet.score().notes).toEqual(sheetProject().sheet!.notes);
 });
 

@@ -17,6 +17,8 @@ import {
   type Step,
   type Update,
 } from '@/core/engine/types';
+import { pieceOf } from '@/core/pieces/catalogue';
+import { loadPiece } from '@/core/pieces/loadPiece';
 import { isCopied, linkedFile, outdated, unlinked, withCopy } from '@/core/project/copy';
 import { moveEndings } from '@/core/project/endings';
 import { EXAMPLE_ID, exampleSong, isExample } from '@/core/project/example';
@@ -123,6 +125,10 @@ export function ProjectProvider({
   const [songs, setSongs] = useState<SavedSong[]>();
   // A file with several pieces, until the person has chosen what to add.
   const [adding, setAdding] = useState<{ file: MusicFile; savedAt: number; pieces: PieceToAdd[] }>();
+  const [choosing, setChoosing] = useState<string>();
+  const [pieceProblem, setPieceProblem] = useState<string>();
+  // Known at once, so that a second press doesn't make a second song.
+  const isChoosing = useRef(false);
   const running = useRef<AbortController>(null);
   // The details typed for the song being made. A ref as well, for the work that is already running to read at its end.
   const typed = useRef<SongDetails>(undefined);
@@ -392,6 +398,31 @@ export function ProjectProvider({
     void navigate(songPath(song.id, 'compose'), { state: BLANK });
   };
 
+  const choosePiece = async (id: string) => {
+    const piece = pieceOf(id);
+    if (!piece || isChoosing.current) return;
+    isChoosing.current = true;
+    const from = page.current;
+    setPieceProblem(undefined);
+    try {
+      if (!(await mayReplaceSong())) return;
+      setChoosing(id);
+      const song = await loadPiece(piece);
+      // Someone who has gone elsewhere in the meantime isn't brought back.
+      if (page.current !== from) return;
+      setHardToRead(undefined);
+      setProblem(undefined);
+      setProject(song);
+      void navigate(songPath(song.id, 'practice'));
+    } catch (error) {
+      console.error(error);
+      setPieceProblem(id);
+    } finally {
+      isChoosing.current = false;
+      setChoosing(undefined);
+    }
+  };
+
   /** A file with several pieces is listed, for the person to choose from. It opens no song. */
   const listMusic = async (file: File) => {
     const music = await readMusicFile(file);
@@ -583,6 +614,10 @@ export function ProjectProvider({
     leaveHardToRead: () => setHardToRead(undefined),
     // Any browser will do when the work is done elsewhere.
     speed: async () => (chosenServer() ? 'fast' : engine.speed()),
+    choosePiece,
+    choosing,
+    pieceProblem,
+    dismissPieceProblem: () => setPieceProblem(undefined),
     startSong,
     openFile,
     opened,

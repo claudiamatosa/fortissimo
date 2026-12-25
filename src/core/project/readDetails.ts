@@ -138,6 +138,7 @@ export function readDetails(value: unknown): Details {
     fileName: text(song.fileName),
     ...(song.composer !== undefined && { composer: text(song.composer) }),
     ...(song.link !== undefined && { link: link(song.link) }),
+    ...(song.starter !== undefined && { starter: starter(song.starter) }),
     duration: number(song.duration, 0, sheet ? LONGEST_SHEET + RING : LONGEST_SAVED),
     melody,
     grid,
@@ -380,6 +381,12 @@ function readPieces(value: unknown, total: number): VoicePiece[] {
     end[violin] = at + length;
     return { take: takeId(piece.take), at, from: whole(piece.from, 0, 1e9), length, ...of };
   });
+}
+
+/** The name of a piece in the catalogue. It may be one that only a later version has. */
+function starter(value: unknown): string {
+  check(typeof value === 'string' && /^[a-z0-9-]{1,60}$/.test(value), 'starter');
+  return value;
 }
 
 /** The notes of a piano part, which the backing is made from each time the song opens. */

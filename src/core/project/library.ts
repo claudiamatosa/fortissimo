@@ -21,6 +21,8 @@ export interface SavedSong {
   composer?: string;
   /** The page the music came from. */
   link?: string;
+  /** The piece of the catalogue that it was made from. */
+  starter?: string;
   fromSheet: boolean;
   /** Started here from an empty page. */
   written?: boolean;
@@ -337,6 +339,7 @@ function describe(saved: Saved): SavedSong {
     title,
     composer,
     link,
+    starter,
     duration,
     melody,
     grid,
@@ -358,6 +361,7 @@ function describe(saved: Saved): SavedSong {
     changes: Object.values(edits ?? {}).reduce((sum, history) => sum + changeCount(history), 0),
     ...(composer && { composer }),
     ...(link && { link }),
+    ...(starter && { starter }),
     fromSheet: Boolean(sheet),
     ...(written && { written }),
     ...(sheet?.other && { duet: true }),

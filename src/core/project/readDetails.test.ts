@@ -367,6 +367,14 @@ test('keeps the composer and the place someone stopped at, and checks both', () 
     expect(() => readDetails(roundTrip({ ...sheetDetails, ...bad }))).toThrow();
 });
 
+test('keeps the piece that a song was made from, even one that this version doesn’t have', () => {
+  const song = (starter: unknown) => readDetails(roundTrip({ ...sheetDetails, starter }));
+  expect(song('ode-to-joy')).toMatchObject({ starter: 'ode-to-joy' });
+  expect(song('a-later-piece')).toMatchObject({ starter: 'a-later-piece' });
+  expect(readDetails(roundTrip(sheetDetails))).not.toHaveProperty('starter');
+  for (const bad of ['<b>', '', 'a'.repeat(200), 7]) expect(() => song(bad)).toThrow();
+});
+
 test('keeps the link to the original, only when it is a web page', () => {
   const link = 'https://imslp.org/wiki/Minuet_in_G';
   expect(readDetails(roundTrip({ ...sheetDetails, link }))).toMatchObject({ link });

@@ -573,6 +573,43 @@ test('makes the backing from every part that isn’t the violin, where there is 
   expect(piano[2].start).toBeGreaterThan(0);
 });
 
+test('says which backing notes are for strings and winds, and leaves the piano as it is', () => {
+  const { piano } = readMusicXml(
+    bytes(
+      musicXml({
+        parts: [
+          { name: 'Violin', measures: [note('A5', 4)] },
+          { name: 'Viola', measures: [note('C4', 4)] },
+          { name: 'Oboe', measures: [note('D4', 4)] },
+          { name: 'Piano', measures: [note('E4', 4)] },
+        ],
+      }),
+    ),
+    'quartet.musicxml',
+  );
+  expect(piano.map((n) => n.instrument)).toEqual(['strings', 'winds', undefined]);
+  expect(piano[2]).not.toHaveProperty('instrument');
+});
+
+test('finds the instrument of a part without a name by the sound or the MIDI program', () => {
+  const xml = musicXml({
+    parts: [
+      { name: 'Violin', measures: [note('A5', 4)] },
+      { name: 'One', measures: [note('C4', 4)] },
+      { name: 'Two', measures: [note('D4', 4)] },
+    ],
+  })
+    .replace(
+      '<part-name>One</part-name>',
+      '<part-name>One</part-name><score-instrument id="a"><instrument-name>x</instrument-name><instrument-sound>strings.cello</instrument-sound></score-instrument>',
+    )
+    .replace(
+      '<part-name>Two</part-name>',
+      '<part-name>Two</part-name><midi-instrument id="b"><midi-program>72</midi-program></midi-instrument>',
+    );
+  expect(read(xml).piano.map((n) => n.instrument)).toEqual(['strings', 'winds']);
+});
+
 test('plays a part written in another key than the violin at the pitch it sounds', () => {
   // As a picture of a score gives it: a clarinet in B flat and an alto saxophone, with nothing that says so.
   const { piano } = readMusicXml(

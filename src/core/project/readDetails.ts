@@ -3,6 +3,7 @@ import { BRIGHTEST, VOLUMES, type Volumes, WARMEST } from '@/core/audio/sound';
 import type { VoicePiece } from '@/core/recording/pieces';
 import type { Take } from '@/core/recording/take';
 import { barFinder, totalLength } from '@/core/score/bars';
+import { INSTRUMENTS } from '@/core/score/instruments';
 import { endOf } from '@/core/score/items';
 import type { Offset, PencilColour, PencilMark, TimedPoint } from '@/core/score/marks';
 import { LONGEST_MOVEMENT_TITLE } from '@/core/score/movements';
@@ -389,6 +390,7 @@ function readPiano(value: unknown, grid: BeatGrid): PlacedNote[] {
       start: whole(note.start, 0, MOST_TICKS),
       length: whole(note.length, 1, MOST_TICKS),
       midi: whole(note.midi, 21, 108),
+      ...(note.instrument !== undefined && { instrument: oneOf(INSTRUMENTS, note.instrument) }),
     };
   });
   // Making its sound takes as long as the notes sound, so a file can't ask for hours of it.

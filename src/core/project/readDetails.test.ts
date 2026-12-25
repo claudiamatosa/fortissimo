@@ -489,10 +489,13 @@ test('checks the notes of a piano part', () => {
   const piano = [{ start: 0, length: 960, midi: 48 }];
   const song = (notes: unknown) => roundTrip({ ...sheetDetails, backing: undefined, piano: notes });
   expect(readDetails(song(piano)).piano).toEqual(piano);
+  const strings = [{ ...piano[0], instrument: 'strings' }];
+  expect(readDetails(song(strings)).piano).toEqual(strings);
   for (const wrong of [
     [{ start: -1, length: 960, midi: 48 }],
     [{ start: 0, length: 0, midi: 48 }],
     [{ start: 0, length: 960, midi: 200 }],
+    [{ start: 0, length: 960, midi: 48, instrument: 'kazoo' }],
     'notes',
   ])
     expect(() => readDetails(song(wrong))).toThrow();

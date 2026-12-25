@@ -6,6 +6,7 @@ import { titleFromLayout } from '@/core/sheet/titleFromLayout';
 import type { PageLayout } from '@/core/sheet/types';
 import { barFinder, totalLength } from './bars';
 import { findMovements, isHeading, type MovementClues } from './findMovements';
+import { type Instrument, instrumentOf } from './instruments';
 import { endOf } from './items';
 import { keyWith } from './keys';
 import { asMarked, DEFAULT_BPM, lasts, withSpeeds } from './movementSpeeds';
@@ -33,6 +34,8 @@ export interface PlacedNote {
   start: number;
   length: number;
   midi: number;
+  /** The kind of instrument that plays it, where that isn't the piano. */
+  instrument?: Instrument;
 }
 
 /** What a sheet-music file holds that the app can use. */
@@ -138,15 +141,19 @@ export function readMusicXml(file: ArrayBuffer, fileName: string, layout?: PageL
   if (document.querySelector('parsererror') || document.documentElement.nodeName !== 'score-partwise')
     throw unreadable('not MusicXML');
 
-  const names = new Map(
+  const listed = new Map(
     [...document.querySelectorAll('part-list > score-part')].map((p) => [
       p.getAttribute('id'),
-      p.querySelector('part-name')?.textContent ?? '',
+      {
+        name: p.querySelector('part-name')?.textContent ?? '',
+        sound: p.querySelector('instrument-sound')?.textContent?.trim(),
+        program: numberIn(p.querySelector('midi-program')),
+      },
     ]),
   );
   const parts = [...document.querySelectorAll('score-partwise > part')].map((part) => ({
     element: part,
-    name: names.get(part.getAttribute('id')) ?? '',
+    ...(listed.get(part.getAttribute('id')) ?? { name: '' }),
     staves: Number(part.querySelector('attributes > staves')?.textContent ?? 1),
   }));
   if (parts.length === 0) throw new EngineError('no-music');
@@ -163,7 +170,8 @@ export function readMusicXml(file: ArrayBuffer, fileName: string, layout?: PageL
     .flatMap((p) => {
       const { all, keys } = readPart(p.element);
       const shift = shiftOf(p.element, keys, violin.keys);
-      return all.map((n) => ({ ...n, midi: n.midi + shift(n.start) }));
+      const instrument = instrumentOf(p);
+      return all.map((n) => ({ ...n, midi: n.midi + shift(n.start), ...(instrument && { instrument }) }));
     })
     .filter(({ midi }) => midi >= 0 && midi <= 127)
     .sort((a, b) => a.start - b.start);

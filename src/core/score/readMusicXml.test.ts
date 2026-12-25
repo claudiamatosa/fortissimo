@@ -862,6 +862,58 @@ describe('movements', () => {
     expect(starts([bar, bar + repeated, key(2) + bar, bar])).toEqual([0, 2]);
   });
 
+  test.each([
+    ['a dance, in words of any size', 'Badinerie', 10],
+    ['a dance with a number', 'Passepied II', 10],
+    ['another name in large words', 'La Réjouissance de Claire', 18],
+  ])('finds a movement after a repeat under the name of %s', (_, name, size) => {
+    const suite = [bar, bar + repeated, words(name, size) + bar, bar + repeated];
+    expect(movements(piece(suite))?.map(({ measure, title }) => [measure, title])).toEqual([
+      [0, undefined],
+      [2, name],
+    ]);
+  });
+
+  test('names a movement after a final bar line, whatever it is called', () => {
+    expect(movements(piece([bar, bar + final, words('Badinerie') + bar, bar]))?.[1].title).toBe('Badinerie');
+  });
+
+  test.each([
+    ['Fine', 18],
+    ['D.C. al Fine', 18],
+    ['Chorus', 18],
+    ['Tutti', 18],
+    ['2nd time only', 18],
+    ['A', 18],
+    ['Sonatina', 18],
+    ['With feeling', 12],
+  ])('finds none after a repeat under “%s”', (text, size) => {
+    expect(movements(piece([bar, bar + repeated, words(text, size) + bar, bar]))).toBeUndefined();
+  });
+
+  test('takes the name of a dance in the middle of the music for a remark', () => {
+    expect(movements(piece([bar, bar, words('Badinerie', 18) + bar, bar]))).toBeUndefined();
+  });
+
+  test('finds a dance after a repeat on the pages of a PDF', () => {
+    const xml = piece([bar, bar + repeated, `<print new-system="yes"/>${bar}`, bar + repeated]);
+    const line = (measure: number, top: number) => ({ measure, top, bottom: top + 0.04, left: 0.1, right: 0.9 });
+    const layout = (text: string) => [
+      {
+        file: 1,
+        page: 1,
+        lines: [line(0, 0.2), line(2, 0.3)],
+        text: [{ text, left: 0.1, top: 0.27, width: 0.1, height: 0.01 }],
+      },
+    ];
+    const read = (text: string) => readMusicXml(bytes(xml), 'read.musicxml', layout(text)).score.movements;
+    expect(read('Badinerie')?.map(({ measure, title }) => [measure, title])).toEqual([
+      [0, undefined],
+      [2, 'Badinerie'],
+    ]);
+    expect(read('dolce')).toBeUndefined();
+  });
+
   test('finds none after a pickup, though the next measure is number 1', () => {
     const pickup = piece([note('A4', 1), bar, bar])
       .replace('<measure number="1">', '<measure number="0" implicit="yes">')

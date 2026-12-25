@@ -5,7 +5,7 @@ import { headingsFromLayout } from '@/core/sheet/headingsFromLayout';
 import { titleFromLayout } from '@/core/sheet/titleFromLayout';
 import type { PageLayout } from '@/core/sheet/types';
 import { barFinder, totalLength } from './bars';
-import { findMovements, isHeading, type MovementClues } from './findMovements';
+import { findMovements, isHeading, isMovementName, type MovementClues, sameText } from './findMovements';
 import { type Instrument, instrumentOf } from './instruments';
 import { endOf } from './items';
 import { keyWith } from './keys';
@@ -225,6 +225,16 @@ const isClosing = (measure: Element) =>
 const isPickup = (measure: Element) =>
   (measure.getAttribute('number') === '0' || measure.getAttribute('implicit') === 'yes') && !isClosing(measure);
 
+/** Whether words above a measure name a movement, where the measure before it closes something. */
+const isNameHere = (words: Element, title = '') => {
+  const text = words.textContent ?? '';
+  return (
+    words.localName === 'words' &&
+    !sameText(text, title) &&
+    isMovementName(text, Number(words.getAttribute('font-size')) / WORDS_SIZE)
+  );
+};
+
 /**
  * What a part shows about where movements start: lines of music, the bar lines before them, changes of key, time and
  * tempo, bar numbers that start again, and words above the first bar of a line. A file without lines of music has one
@@ -242,7 +252,7 @@ export function readClues(part: Element, title?: string): MovementClues {
     numberRestarts: [],
     ...(title && { title }),
   };
-  const headings = new Map<number, { heading: string; headingSize?: number }>();
+  const headings = new Map<number, { heading: string; headingSize?: number; isName?: boolean }>();
   const printed = new Set<number>([0]);
   let minor = false;
   measures.forEach((measure, i) => {
@@ -262,13 +272,15 @@ export function readClues(part: Element, title?: string): MovementClues {
       const from = isPickup(measures[i - 1]) ? i - 1 : i;
       if (from > 0) clues.numberRestarts.push(from);
     }
-    const words = [...measure.querySelectorAll('direction words, direction rehearsal')].find((w) =>
-      isHeading(w.textContent ?? ''),
-    );
+    const texts = [...measure.querySelectorAll('direction words, direction rehearsal')];
+    const usual = texts.find((w) => isHeading(w.textContent ?? ''));
+    const isAfterClosing = i > 0 && isClosing(measures[i - 1]) && !measure.querySelector(SECOND_ENDING);
+    const words = usual ?? (isAfterClosing ? texts.find((w) => isNameHere(w, title)) : undefined);
     if (words) {
       const size = Number(words.getAttribute('font-size'));
       headings.set(i, {
         heading: (words.textContent ?? '').trim(),
+        ...(!usual && { isName: true }),
         ...(size > 0 && { headingSize: size / WORDS_SIZE }),
       });
     }
@@ -280,10 +292,10 @@ export function readClues(part: Element, title?: string): MovementClues {
     ...clues.tempoChanges,
     ...headings.keys(),
   ]);
-  measures.slice(0, -1).forEach((measure, i) => {
-    if (isRepeated(measure) && isNew.has(i + 1) && !measures[i + 1].querySelector(SECOND_ENDING))
-      clues.endings[i] = 'final';
-  });
+  clues.repeats = measures.flatMap((measure, i) =>
+    isRepeated(measure) && measures[i + 1] && !measures[i + 1].querySelector(SECOND_ENDING) ? [i] : [],
+  );
+  for (const i of clues.repeats) if (isNew.has(i + 1)) clues.endings[i] = 'final';
   const starts = new Set(printed);
   if (printed.size === 1) {
     for (const at of Object.keys(clues.endings)) starts.add(Number(at) + 1);

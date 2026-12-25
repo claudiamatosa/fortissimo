@@ -101,7 +101,8 @@ test('plays slower at the same place, and remembers the speed', async ({ page })
   await expect(time).toHaveText(/of 0:2\d$/);
   const position = page.getByRole('slider', { name: 'Position' });
   await page.getByRole('button', { name: 'Play', exact: true }).click();
-  await expect.poll(async () => Number(await position.inputValue())).toBeGreaterThan(0.3);
+  // Four beats are counted in first, which takes more than three seconds at this speed.
+  await expect.poll(async () => Number(await position.inputValue()), { timeout: 15_000 }).toBeGreaterThan(0.3);
   const from = Number(await position.inputValue());
   const started = Date.now();
   await page.waitForTimeout(2000);
@@ -170,7 +171,7 @@ test('marks the beat while playing', async ({ page }) => {
   await expect(marker).toHaveCount(0);
   const beats = await recordText(page, '[data-testid=beat-marker]', 'data-beat');
   await page.getByRole('button', { name: 'Play', exact: true }).click();
-  await expect.poll(async () => (await beats()).join('')).toMatch(/^12341/);
+  await expect.poll(async () => (await beats()).join(''), { timeout: 15_000 }).toMatch(/^12341/);
   await page.getByRole('button', { name: 'Pause' }).click();
   await expect(marker).toHaveCount(0);
 });

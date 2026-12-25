@@ -25,10 +25,12 @@ interface DropZoneProps {
   /** With the link to the file, when it was dropped in a browser that can write to it again. */
   onSaved: (file: File, link?: FileSystemFileHandle) => void;
   initialState?: DropZoneState;
+  /** With the pieces to choose from under it, so everything is closer together. */
+  compact?: boolean;
 }
 
 /** The sheet where music is dropped, chosen or, where the camera can open, photographed. Saved songs can be opened here too. */
-export function DropZone({ onFiles, accept, onSaved, initialState = 'default' }: DropZoneProps) {
+export function DropZone({ onFiles, accept, onSaved, initialState = 'default', compact }: DropZoneProps) {
   const t = useT();
   const id = useId();
   const [state, setState] = useState(initialState);
@@ -46,7 +48,13 @@ export function DropZone({ onFiles, accept, onSaved, initialState = 'default' }:
   return (
     // biome-ignore lint/a11y/noNoninteractiveElementInteractions: dropping is a shortcut; the button inside does the same from the keyboard.
     <fieldset
-      className={cx(styles.zone, state === 'drag-over' && styles.dragOver, state === 'wrong-file' && styles.wrongFile)}
+      className={cx(
+        styles.zone,
+        compact && styles.compact,
+        state === 'drag-over' && styles.dragOver,
+        state === 'wrong-file' && styles.wrongFile,
+      )}
+      data-compact={compact || undefined}
       aria-label={t('drop.label')}
       data-walkthrough="add"
       onDragOver={(event) => {

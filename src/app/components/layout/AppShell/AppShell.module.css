@@ -94,6 +94,11 @@
     display: none;
   }
 
+  /* As wide as the page, whose edges are left free around the sheet. */
+  .end {
+    margin: 0 calc(-1 * var(--space-10)) calc(-1 * var(--space-10));
+  }
+
   .name h1 {
     font: var(--type-heading-item);
   }

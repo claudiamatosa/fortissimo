@@ -30,3 +30,12 @@ test('leads back to the songs, and never translates the name of one', async () =
   await user.click(screen.getByRole('link', { name: 'Your music' }));
   expect(path()).toBe('/');
 });
+
+test('puts the bar at the end of the page, where it scrolls with the rest, when asked', () => {
+  renderInApp(
+    <AppShell title="Add a piece" barAtEnd {...parts}>
+      Content
+    </AppShell>,
+  );
+  expect(screen.getByRole('main')).toHaveTextContent('ContentPanelBar');
+});

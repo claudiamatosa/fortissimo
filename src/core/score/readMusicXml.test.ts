@@ -100,6 +100,39 @@ test('counts 6/8 as three crotchets', () => {
   expect(score.notes[1].start).toBe(12 * S);
 });
 
+describe('names of notes', () => {
+  const D_MINOR = ATTRIBUTES.replace('<fifths>0', '<fifths>-1');
+  const read = (measures: string[]) =>
+    readMusicXml(bytes(musicXml({ parts: [{ name: 'Violin', attributes: D_MINOR, measures }] })), 'a.musicxml').score;
+
+  test('are kept as written where the key would give another', () => {
+    const { notes } = read([note('C#5', 1) + note('Bb4', 1) + note('E#4', 1) + note('F4', 1)]);
+    expect(notes.map(({ midi, alter }) => [midi, alter])).toEqual([
+      [73, 1],
+      // As the key has them.
+      [70, undefined],
+      [65, 1],
+      [65, undefined],
+    ]);
+  });
+
+  test('are kept for grace notes too, and come back from an export', () => {
+    const grace =
+      '<note><grace/><pitch><step>C</step><alter>1</alter><octave>5</octave></pitch><voice>1</voice></note>';
+    const score = read([grace + note('D5', 3) + note('G#4', 1)]);
+    expect(score.notes[0].graces).toEqual([{ midi: 73, alter: 1 }]);
+    expect(score.notes[1]).toMatchObject({ midi: 68, alter: 1 });
+    const again = readMusicXml(bytes(toMusicXml(score, 'Test', 'Violin')), 'a.musicxml').score;
+    // An export also writes the fingers.
+    expect(again.notes).toMatchObject(score.notes);
+  });
+
+  test('follow the key where a sign is one the app has no sign for', () => {
+    const doubled = note('F#4', 4).replace('<alter>1', '<alter>2');
+    expect(read([doubled]).notes[0]).toEqual({ start: 0, length: 4 * 960, midi: 67 });
+  });
+});
+
 test('keeps ties, fingering, dynamics and articulations', () => {
   const marks =
     '<notations><tied type="start"/><articulations><staccato/><accent/><tenuto/></articulations><fermata/><technical><down-bow/><fingering>3</fingering></technical></notations>';

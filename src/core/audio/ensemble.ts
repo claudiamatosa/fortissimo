@@ -69,7 +69,9 @@ function addHeld(out: Float32Array, note: TimedNote & { instrument: Instrument }
   const voice = VOICES[note.instrument];
   const from = Math.max(0, Math.round(note.start * rate));
   const release = Math.round(note.end * rate);
-  const to = Math.min(out.length, release + Math.round(voice.release * rate));
+  const fade = Math.round(voice.release * rate);
+  // The song can end before the note has faded, or even before it is let go.
+  const to = Math.min(out.length, release + fade);
   // A quick note begins faster, or it would end before it is heard.
   const attack = Math.max(1, Math.min(voice.attack * rate, (release - from) / 2));
   const pitch = 440 * 2 ** ((note.midi - 69) / 12);
@@ -86,7 +88,7 @@ function addHeld(out: Float32Array, note: TimedNote & { instrument: Instrument }
       for (let i = block; i < end; i++) {
         const at = Math.floor(phase);
         const sample = cycle[at] + (phase - at) * (cycle[at + 1] - cycle[at]);
-        const shape = Math.min(1, (i - from) / attack, (to - i) / (to - release));
+        const shape = Math.min(1, (i - from) / attack, (release + fade - i) / fade);
         out[i] += sample * level * shape;
         phase = (phase + step) % CYCLE;
       }

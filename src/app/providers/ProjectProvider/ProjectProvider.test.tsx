@@ -456,7 +456,8 @@ test('saves a file once when it is asked for again before it is done', async () 
 
 test('has nothing to save for the example of a walkthrough', async () => {
   vi.stubGlobal('fetch', async () => new Response(readFileSync('src/core/pieces/music/ode-to-joy.mxl')));
-  const { store } = setUp();
+  const { store, router } = setUp();
+  await act(() => router.navigate('/songs/example/practice'));
   await act(() => store().openSong(EXAMPLE_ID));
   vi.unstubAllGlobals();
   expect(store().open!.project.title).toBe('Ode to Joy');
@@ -971,7 +972,8 @@ test('has nothing to save for an empty page', async () => {
 test('opens the example of a walkthrough without reading or keeping it, even after a change', async () => {
   vi.stubGlobal('fetch', async () => new Response(readFileSync('src/core/pieces/music/ode-to-joy.mxl')));
   const library = fakeLibrary();
-  const { store } = setUp(library);
+  const { store, router } = setUp(library);
+  await act(() => router.navigate('/songs/example/practice'));
   await act(() => store().openSong('example'));
   expect(store().open!.project).toMatchObject({ id: 'example', title: 'Ode to Joy' });
   expect(store().problem).toBeUndefined();

@@ -82,6 +82,20 @@ test('makes one song when a piece is pressed twice', async () => {
   expect(fetched).toHaveBeenCalledTimes(1);
 });
 
+test('makes one song when a piece is pressed again before Practice appears', async () => {
+  const { kept, store, path } = setUp();
+  await act(async () => {
+    // The page is only drawn again after this, so the second press still comes from the first page.
+    await store().choosePiece('ode-to-joy');
+    await store().choosePiece('ode-to-joy');
+  });
+  expect(fetched).toHaveBeenCalledTimes(1);
+  expect(kept.size).toBe(1);
+  expect(path()).toMatch(/practice$/);
+  await act(() => store().choosePiece('ode-to-joy'));
+  expect(kept.size).toBe(2);
+});
+
 test('says which piece is loading', async () => {
   let arrive!: (response: Response) => void;
   fetched.mockReturnValue(new Promise((resolve) => (arrive = resolve)));
@@ -155,7 +169,8 @@ test('asks before it takes the place of a song that isn’t saved', async () => 
 });
 
 test('opens the example of a walkthrough without keeping it', async () => {
-  const { store, kept } = setUp();
+  const { store, kept, router } = setUp();
+  await act(() => router.navigate('/songs/example/practice'));
   await act(() => store().openSong('example'));
   expect(store().open!.project).toMatchObject({ id: 'example', title: 'Ode to Joy', composer: 'L. van Beethoven' });
   expect(kept.size).toBe(0);
@@ -163,9 +178,33 @@ test('opens the example of a walkthrough without keeping it', async () => {
 
 test('goes to the songs, with the notice, when the example of a walkthrough can’t be loaded', async () => {
   fetched.mockResolvedValue(new Response(null, { status: 404 }));
-  const { store, path } = setUp();
+  const { store, path, router } = setUp();
+  await act(() => router.navigate('/songs/example/practice'));
   await act(() => store().openSong('example'));
   expect(store().pieceProblem).toBe('ode-to-joy');
   expect(store().open).toBeUndefined();
   expect(path()).toBe('/');
+});
+
+test.each([
+  ['arrives', () => music()],
+  ['can’t be loaded', () => new Response(null, { status: 404 })],
+])('leaves the person where they are when the example %s after they have left', async (_, response) => {
+  let arrive!: (response: Response) => void;
+  fetched.mockReturnValue(new Promise((resolve) => (arrive = resolve)));
+  const { router, store, path } = setUp();
+  await act(() => router.navigate('/songs/example/practice'));
+  let example!: Promise<void>;
+  await act(async () => {
+    example = store().openSong('example');
+  });
+  await act(() => store().startSong());
+  const composing = store().open!.project.id;
+  await act(async () => {
+    arrive(response());
+    await example;
+  });
+  expect(store().open!.project.id).toBe(composing);
+  expect(store().pieceProblem).toBeUndefined();
+  expect(path()).toBe(`/songs/${composing}/compose`);
 });

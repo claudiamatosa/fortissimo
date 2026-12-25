@@ -215,8 +215,15 @@ const WORDS_SIZE = 10;
 
 const SECOND_ENDING = 'barline > ending[number="2"][type="start"]';
 const isRepeated = (measure: Element) => measure.querySelector('barline > repeat[direction="backward"]') !== null;
+/** A bar that closes something, with a repeat or a final or double bar line. */
+const isClosing = (measure: Element) =>
+  isRepeated(measure) ||
+  ['light-heavy', 'light-light', 'heavy-heavy'].includes(
+    measure.querySelector('barline[location="right"] > bar-style')?.textContent ?? '',
+  );
+/** A short bar before the first one. Files mark a short last bar in the same way, so one that closes isn't a pickup. */
 const isPickup = (measure: Element) =>
-  measure.getAttribute('number') === '0' || measure.getAttribute('implicit') === 'yes';
+  (measure.getAttribute('number') === '0' || measure.getAttribute('implicit') === 'yes') && !isClosing(measure);
 
 /**
  * What a part shows about where movements start: lines of music, the bar lines before them, changes of key, time and

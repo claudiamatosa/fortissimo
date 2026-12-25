@@ -129,6 +129,8 @@ export function ProjectProvider({
   const [pieceProblem, setPieceProblem] = useState<string>();
   // Known at once, so that a second press doesn't make a second song.
   const isChoosing = useRef(false);
+  // The piece is ready, but the page it was chosen on can still be pressed until Practice appears.
+  const isLeaving = useRef(false);
   const running = useRef<AbortController>(null);
   // The details typed for the song being made. A ref as well, for the work that is already running to read at its end.
   const typed = useRef<SongDetails>(undefined);
@@ -179,6 +181,7 @@ export function ProjectProvider({
   const isBlankPage = useRef(false);
   useLayoutEffect(() => {
     page.current = pathname;
+    if (isLeaving.current) isChoosing.current = isLeaving.current = false;
     isBlankPage.current = state === BLANK;
   }, [pathname, state]);
 
@@ -413,12 +416,13 @@ export function ProjectProvider({
       setHardToRead(undefined);
       setProblem(undefined);
       setProject(song);
+      isLeaving.current = true;
       void navigate(songPath(song.id, 'practice'));
     } catch (error) {
       console.error(error);
       setPieceProblem(id);
     } finally {
-      isChoosing.current = false;
+      if (!isLeaving.current) isChoosing.current = false;
       setChoosing(undefined);
     }
   };
@@ -476,6 +480,8 @@ export function ProjectProvider({
         const example = await exampleSong().catch((error) => void console.error(error));
         if (opening.current !== id) return;
         opening.current = undefined;
+        // Someone who has left the walkthrough in the meantime keeps the song that is open now.
+        if (!page.current.includes(EXAMPLE_ID)) return;
         if (example) {
           setProject(example);
           setProblem(undefined);

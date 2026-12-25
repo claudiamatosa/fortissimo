@@ -22,6 +22,15 @@ describe.each(['strings', 'winds'] as const)('%s', (instrument) => {
     expect(at(sound, 2.3)).toBe(0);
   });
 
+  it('stay as loud in a note that is cut by the end of the song', () => {
+    const whole = renderEnsemble([{ ...held, instrument }], 5, RATE);
+    for (const past of [0.01, 1]) {
+      const cut = renderEnsemble([{ ...held, instrument }], held.end - past, RATE);
+      expect(rms(cut.subarray(-0.05 * RATE)) / at(whole, 2)).toBeCloseTo(1, 0);
+      expect(at(cut, 1)).toBeCloseTo(at(whole, 1), 5);
+    }
+  });
+
   it('are heard in a very short note, without a click at the start', () => {
     const sound = renderEnsemble([{ start: 0, end: 0.05, midi: 81, instrument }], 1, RATE);
     expect(rms(sound.subarray(0, 0.05 * RATE))).toBeGreaterThan(0.005);

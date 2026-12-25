@@ -877,6 +877,18 @@ describe('movements', () => {
     expect(movements(again)?.map(({ measure }) => measure)).toEqual([0, 2]);
   });
 
+  test.each([
+    ['a final bar line', final],
+    ['a repeat', repeated],
+    ['a double bar line', double],
+  ])('leaves a short last bar with %s in the movement it closes', (_, line) => {
+    const short = piece([note('A4', 1), bar, bar, note('A4', 3) + line, bar, bar])
+      .replace('<measure number="4">', '<measure number="X1" implicit="yes">')
+      .replace('<measure number="5">', '<measure number="1">')
+      .replace('<measure number="6">', '<measure number="2">');
+    expect(movements(short)?.map(({ measure }) => measure)).toEqual([0, 4]);
+  });
+
   test('names the first movement from the movement title only when there is a second', () => {
     const titled = (measures: string[]) =>
       piece(measures).replace('<part-list>', '<movement-title>Allegro</movement-title><part-list>');

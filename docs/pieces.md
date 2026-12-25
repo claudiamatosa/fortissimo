@@ -29,5 +29,6 @@ IMSLP marks every edition linked below "Public Domain". The editors all died bef
 
 A piece is added to the app once every bar has been compared with its source.
 
-| Piece | How it was compared |
-| ----- | ------------------- |
+| Piece         | How it was compared                                                                                                                             |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frère Jacques | Every note against page 309 of the print. The print starts in the middle of a bar; here the first note starts one, as the song is written today |

@@ -75,8 +75,7 @@ test.describe('without a connection', () => {
   });
 });
 
-test('the row starts in the middle and moves with the arrows, a drag and the keyboard', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'Phones have no arrows: a finger moves the row');
+test('the row starts in the middle and moves with the arrows and the keyboard', async ({ page }) => {
   await firstPage(page);
   await expect.poll(() => fromMiddle(page)).toBeLessThan(3);
 
@@ -85,16 +84,6 @@ test('the row starts in the middle and moves with the arrows, a drag and the key
   await expect.poll(() => fromMiddle(page)).toBeGreaterThan(start + 150);
   await row(page).getByRole('button', { name: 'Earlier pieces' }).click();
   await expect.poll(() => fromMiddle(page)).toBeLessThan(3);
-
-  // A drag moves the row, and doesn't open the sheet under the pointer.
-  const sheet = (await (await middle(page)).boundingBox())!;
-  const [x, y] = [sheet.x + sheet.width / 2, sheet.y + 60];
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x - 120, y, { steps: 5 });
-  await page.mouse.up();
-  await expect.poll(() => fromMiddle(page)).toBeGreaterThan(150);
-  await expect(page.getByRole('heading', { name: 'Shall we practise?' })).toBeVisible();
 
   // Each sheet comes into sight when the keyboard reaches it, down to the last one.
   for (const sheet of [sheets(page).first(), sheets(page).last()]) {
@@ -107,6 +96,20 @@ test('the row starts in the middle and moves with the arrows, a drag and the key
   await expect(row(page).getByRole('button', { name: 'Later pieces' })).toBeDisabled();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { level: 1, name: /^Practice / })).toBeVisible();
+});
+
+test('a drag with the mouse moves the row, and doesn’t open a sheet', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'For a mouse');
+  await firstPage(page);
+  await expect.poll(() => fromMiddle(page)).toBeLessThan(3);
+  const sheet = (await (await middle(page)).boundingBox())!;
+  const [x, y] = [sheet.x + sheet.width / 2, sheet.y + 60];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 120, y, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(() => fromMiddle(page)).toBeGreaterThan(150);
+  await expect(page.getByRole('heading', { name: 'Shall we practise?' })).toBeVisible();
 });
 
 test('a finger moves the row on phones @chrome', async ({ page, isMobile }) => {

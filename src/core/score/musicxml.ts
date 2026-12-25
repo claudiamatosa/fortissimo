@@ -61,18 +61,33 @@ interface Line {
   onLast: string;
 }
 
+/** Who wrote the music, and where it comes from. */
+interface About {
+  composer?: string;
+  rights?: string;
+}
+
 /** `names` are of the first violin and the second. A score with one violin has the first of them. */
-export function toMusicXml(score: Score, title: string, names: string | [string, string], help: Help = {}) {
+export function toMusicXml(
+  score: Score,
+  title: string,
+  names: string | [string, string],
+  help: Help = {},
+  { composer, rights }: About = {},
+) {
   const [first, second] = Array.isArray(names) ? names : [names, names];
   const parts = [{ name: first, measures: measuresXml(withViolin(score, 1), help, true) }];
   if (score.other) parts.push({ name: second, measures: measuresXml(withViolin(score, 2), help, false) });
   const list = parts
     .map(({ name }, i) => `<score-part id="P${i + 1}"><part-name>${escapeXml(name)}</part-name></score-part>`)
     .join('');
+  const identification =
+    (composer ? `<creator type="composer">${escapeXml(composer)}</creator>` : '') +
+    (rights ? `<rights>${escapeXml(rights)}</rights>` : '');
   const group = '<part-group type="start" number="1"><group-symbol>bracket</group-symbol>';
   return (
     '<?xml version="1.0" encoding="UTF-8"?><score-partwise version="4.0">' +
-    `<work><work-title>${escapeXml(title)}</work-title></work><part-list>` +
+    `<work><work-title>${escapeXml(title)}</work-title></work>${identification && `<identification>${identification}</identification>`}<part-list>` +
     (score.other
       ? `${group}<group-barline>yes</group-barline></part-group>${list}<part-group type="stop" number="1"/>`
       : list) +

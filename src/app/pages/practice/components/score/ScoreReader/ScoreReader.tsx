@@ -1,4 +1,5 @@
 import { type KeyboardEvent, useEffect, useMemo, useState } from 'react';
+import { PieceCredit } from '@/app/components/credits/PieceCredit/PieceCredit';
 import { LevelChoice } from '@/app/components/score/LevelChoice/LevelChoice';
 import { PencilTools } from '@/app/components/score/PencilTools/PencilTools';
 import { ScoreSheet } from '@/app/components/score/ScoreSheet/ScoreSheet';
@@ -164,6 +165,7 @@ export function ScoreReader({
         onKeyDown={onKeyDown}
       >
         {music}
+        <PieceCredit starter={project.starter} />
       </ScoreSheet>
       <p className={shared.visuallyHidden} aria-live="polite">
         {announcement}

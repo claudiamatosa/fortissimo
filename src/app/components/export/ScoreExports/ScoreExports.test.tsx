@@ -31,3 +31,13 @@ test('exports fingers and strings for other apps, whatever is shown on the music
   expect(xml).toContain('<string>3</string>');
   expect(xml).toContain('<fingering>3</fingering>');
 });
+
+test('keeps the credit of a starter piece in the file, also once it has another name', async () => {
+  const open = sampleOpen({ title: 'My favourite', composer: 'L. van Beethoven', starter: 'ode-to-joy' });
+  const { user } = renderInApp(<ScoreExports onPrint={() => {}} />, { open });
+  await user.click(screen.getByRole('button', { name: 'For other music apps MusicXML' }));
+  const xml = await vi.mocked(download).mock.lastCall![1].text();
+  expect(xml).toContain('<work-title>My favourite</work-title>');
+  expect(xml).toContain('<creator type="composer">L. van Beethoven</creator>');
+  expect(xml).toMatch(/<rights>Music by L\. van Beethoven\. Typeset for fortissimo from .*Public domain.*<\/rights>/);
+});

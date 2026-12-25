@@ -418,3 +418,18 @@ test('prints the speed of each movement when they have their own, and reads it b
   const same = { ...score, movements: score.movements!.map(({ bpm: _, ...rest }) => rest) };
   expect(toMusicXml(same, 'Sonatina', 'Violin').match(/<per-minute>/g)).toHaveLength(1);
 });
+
+test('says who wrote the music and what rights there are, where the format asks for them', () => {
+  const about = { composer: 'Petzold & Bach', rights: 'From <1725>. Public domain' };
+  const xml = toMusicXml(score(THREE), 'Song', 'Violin', {}, about);
+  const doc = new DOMParser().parseFromString(xml, 'text/xml');
+  const [work, identification, list] = doc.documentElement.children;
+  expect([work, identification, list].map(({ tagName }) => tagName)).toEqual(['work', 'identification', 'part-list']);
+  expect([...identification.children].map(({ tagName }) => tagName)).toEqual(['creator', 'rights']);
+  expect(identification.querySelector('creator[type="composer"]')!.textContent).toBe('Petzold & Bach');
+  expect(identification.querySelector('rights')!.textContent).toBe('From <1725>. Public domain');
+  expect(readMusicXml(new TextEncoder().encode(xml).buffer as ArrayBuffer, 'x.musicxml').composer).toBe(
+    'Petzold & Bach',
+  );
+  expect(toMusicXml(score(THREE), 'Song', 'Violin', {}, {})).not.toContain('identification');
+});

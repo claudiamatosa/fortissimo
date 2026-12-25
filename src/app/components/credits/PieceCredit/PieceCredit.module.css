@@ -1,0 +1,14 @@
+.credit {
+  margin: var(--space-20) auto 0;
+  max-width: 1032px;
+  font: var(--type-body-compact);
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.credit a {
+  color: var(--text-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -1,6 +1,7 @@
 {
   "primitives": {
     "velvet-100": "#edecee",
+    "velvet-120": "#dfd6f1",
     "velvet-150": "#c1b1c5",
     "velvet-200": "#97909f",
     "velvet-300": "#5d5367",
@@ -48,6 +49,7 @@
     "text/link": "velvet-500",
     "text/on-dark": "paper",
     "text/on-dark-secondary": "velvet-100",
+    "text/on-dark-quiet": "velvet-120",
     "text/on-dark-disabled": "velvet-200",
     "text/on-dark-heading": "gold-300",
     "text/on-gold": "raspberry-700",
@@ -112,6 +114,7 @@
     "surface/shortcuts": "grey-200",
     "text/on-dark": "ink",
     "text/on-dark-secondary": "grey-600",
+    "text/on-dark-quiet": "velvet-500",
     "text/on-dark-disabled": "grey-400",
     "text/on-dark-heading": "velvet-700",
     "action/switch-on": "velvet-500",

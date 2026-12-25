@@ -1,10 +1,10 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { WalkthroughContext } from '@/app/hooks/useWalkthrough';
 import { renderInApp } from '@/test/renderInApp';
 import { Welcome } from './Welcome';
 
-const sentence = 'Arranging and composing are available on wider screens.';
+const sentence = 'Arranging and composing can be done on computers and tablets.';
 
 test('offers to add a piece, compose and open saved music where there is room to write', async () => {
   const onCompose = vi.fn();
@@ -39,6 +39,32 @@ test('starts the walkthrough for students from the words that offer to show how 
       <Welcome />
     </WalkthroughContext>,
   );
-  await user.click(screen.getByRole('button', { name: 'Let me show you how it works!' }));
+  await user.click(screen.getByRole('button', { name: 'See how it works' }));
   expect(start).toHaveBeenCalledExactlyOnceWith('student');
+});
+
+test('shows how it works after the buttons, with an icon that isn’t read out', () => {
+  renderInApp(<Welcome onCompose={() => {}} />);
+  const show = screen.getByRole('button', { name: 'See how it works' });
+  const open = screen.getByLabelText('Open saved music');
+  expect(open.compareDocumentPosition(show) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(show.querySelector('svg')).toBeInTheDocument();
+});
+
+test('offers the pieces that are ready to play, and opens the one that is chosen', async () => {
+  const { user, store } = renderInApp(<Welcome />);
+  const pieces = screen.getByRole('region', { name: 'Or start with one of these' });
+  await user.click(within(pieces).getByRole('button', { name: /Ode to Joy/ }));
+  expect(store.choosePiece).toHaveBeenCalledExactlyOnceWith('ode-to-joy');
+});
+
+test('offers to try a piece again when it couldn’t be loaded', async () => {
+  const { user, store } = renderInApp(<Welcome />, { pieceProblem: 'ode-to-joy' });
+  const notice = screen.getByRole('alert');
+  expect(notice).toHaveTextContent('I couldn’t open this piece');
+  expect(notice).toHaveTextContent('“Ode to Joy” didn’t load.');
+  await user.click(within(notice).getByRole('button', { name: 'Try again' }));
+  expect(store.choosePiece).toHaveBeenCalledExactlyOnceWith('ode-to-joy');
+  await user.click(within(notice).getByRole('button', { name: 'Not now' }));
+  expect(store.dismissPieceProblem).toHaveBeenCalledOnce();
 });

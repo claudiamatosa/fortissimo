@@ -31,6 +31,7 @@ const PAIRS: [Name, Name[]][] = [
     ],
   ],
   ['text/on-dark-secondary', ['background/app', 'surface/panel', 'surface/bar', 'surface/shortcuts']],
+  ['text/on-dark-quiet', ['background/app']],
   ['text/on-dark-heading', ['background/app', 'surface/panel', 'surface/shortcuts']],
   ['text/main-on-dark', ['action/main-on-dark', 'action/main-on-dark-hover']],
   ['text/on-dark', ['action/secondary-on-dark', 'surface/footnote']],

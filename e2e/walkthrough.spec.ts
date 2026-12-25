@@ -131,7 +131,7 @@ test('a card stays where it appears when its part has to be scrolled into view',
 
 test('starts the walkthrough for students from the first page', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Let me show you how it works!' }).click();
+  await page.getByRole('button', { name: 'See how it works' }).click();
   await expect(card(page, 'For students')).toHaveAccessibleDescription(
     'To help you get started, I’ll show you an example song, starting with Practice.',
   );

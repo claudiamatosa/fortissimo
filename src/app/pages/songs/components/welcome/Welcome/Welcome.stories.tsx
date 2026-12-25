@@ -8,7 +8,7 @@ export default { title: 'App/Pages/Songs/Welcome/Welcome', parameters: { width: 
 
 export const Default: StoryObj = {
   render: () => (
-    <ProjectContext value={{} as ProjectStore}>
+    <ProjectContext value={{ dismissPieceProblem: () => {} } as Partial<ProjectStore> as ProjectStore}>
       <div style={{ background: 'var(--background-app)' }}>
         <Welcome onCompose={() => {}} />
       </div>
@@ -20,7 +20,7 @@ export const Default: StoryObj = {
 export const WithoutComposing: StoryObj = {
   parameters: { width: 390 },
   render: () => (
-    <ProjectContext value={{} as ProjectStore}>
+    <ProjectContext value={{ dismissPieceProblem: () => {} } as Partial<ProjectStore> as ProjectStore}>
       <div style={{ background: 'var(--background-app)' }}>
         <Welcome />
       </div>

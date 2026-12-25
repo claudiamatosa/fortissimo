@@ -5,7 +5,7 @@ import { type TempoAt, temposOf } from '@/core/score/tempo';
 import { TICKS_PER_QUARTER } from '@/core/score/ticks';
 import type { BeatGrid, Score } from '@/core/score/types';
 import { RING } from './longest';
-import { isPianoShortEnough, pianoBacking } from './piano';
+import { pianoBacking, playable } from './piano';
 import { readSheet } from './readDetails';
 import type { Project } from './types';
 
@@ -51,8 +51,9 @@ export function sheetSong(music: SheetMusic, source: { title: string; fileName: 
   const grid = music.tempos?.length ? gridWithTempos(music.score, music.tempos) : evenGrid(music.score);
   const duration = grid.beats.at(-1)! + RING;
   // The backing takes as long to work out as its notes sound, so a file cannot ask for hours of it.
-  if (!isPianoShortEnough(music.piano, grid)) throw new EngineError('too-long');
-  const piano = pianoBacking(music.piano, grid, duration);
+  const piano = playable(music.piano, grid);
+  if (!piano) throw new EngineError('too-long');
+  const backing = pianoBacking(piano, grid, duration);
   return {
     id: crypto.randomUUID(),
     title: music.title ?? source.title,
@@ -62,11 +63,11 @@ export function sheetSong(music: SheetMusic, source: { title: string; fileName: 
     melody: [],
     grid,
     sheet: music.score,
-    ...(piano && { piano: music.piano, backing: piano }),
+    ...(backing && { piano, backing }),
     // The piano is played from the score, so it follows repeats, endings and holds from the start.
     settings: {
       difficulty: 'Beginner',
-      accompaniment: piano ? 'backing-metronome' : 'metronome',
+      accompaniment: backing ? 'backing-metronome' : 'metronome',
       position: 0,
       followScore: true,
     },

@@ -499,6 +499,9 @@ test('checks the notes of a piano part', () => {
     'notes',
   ])
     expect(() => readDetails(song(wrong))).toThrow();
+  // Strings can take too long where the piano doesn't, for example once the song is slower. The piano plays them then.
+  const long = Array.from({ length: 1000 }, () => ({ start: 0, length: 96_000, midi: 48, instrument: 'strings' }));
+  expect(readDetails(song(long)).piano).toEqual(long.map(({ instrument: _, ...rest }) => rest));
   // More sound than anyone could play would take hours to make.
   const busy = Array.from({ length: 10_000 }, (_, i) => ({ start: i * 10, length: 96_000, midi: 48 + (i % 30) }));
   expect(() => readDetails(song(busy))).toThrow();

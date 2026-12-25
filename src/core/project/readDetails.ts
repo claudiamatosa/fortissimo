@@ -37,7 +37,7 @@ import type { Idea, KeptMusic } from './kept';
 import { MOST_ENDINGS, MOST_IDEAS } from './limits';
 import { isLink } from './link';
 import { isShortEnough, RING } from './longest';
-import { isPianoShortEnough } from './piano';
+import { playable } from './piano';
 import type { Accompaniment, Project } from './types';
 
 export type Details = Omit<Project, 'id' | 'original' | 'backing'>;
@@ -394,8 +394,9 @@ function readPiano(value: unknown, grid: BeatGrid): PlacedNote[] {
     };
   });
   // Making its sound takes as long as the notes sound, so a file can't ask for hours of it.
-  check(isPianoShortEnough(piano, grid), 'piano');
-  return piano;
+  const played = playable(piano, grid);
+  check(played !== undefined, 'piano');
+  return played;
 }
 
 /** Only said for the second one. */

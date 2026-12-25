@@ -71,6 +71,19 @@ test('refuses a piano part with more sound than anyone could play', () => {
   expect(() => sheetSong({ ...music, piano: held }, source)).toThrow(expect.objectContaining({ reason: 'too-long' }));
 });
 
+test('plays an orchestra that would take too long to make as a piano, so that it still opens', () => {
+  const music = readMusicXml(odeToJoy(), source.fileName);
+  const piano = Array.from({ length: 400 }, (_, i) => ({
+    start: 0,
+    length: 64 * 960,
+    midi: 40 + (i % 40),
+    instrument: 'strings' as const,
+  }));
+  const song = sheetSong({ ...music, piano }, source);
+  expect(song.piano).toHaveLength(400);
+  expect(song.piano!.some((n) => n.instrument)).toBe(false);
+});
+
 test('renders a busy five-minute accompaniment quickly', () => {
   const music = readMusicXml(odeToJoy(), source.fileName);
   const score = { ...music.score, measures: 120, bpm: 96 };

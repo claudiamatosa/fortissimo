@@ -16,6 +16,7 @@
 - `server` makes scores on a fortissimo-api server instead, when one is chosen in Settings. `client.ts` speaks to it from a worker, and `onServer.ts` checks what comes back.
 - `score` turns notes into melody, rhythm and notation. `edit.ts` has every change the editor can make, and keeps measures full.
 - `audio` decodes, plays and renders sound.
+- `pieces` holds the ready-made pieces: what each one is and where it comes from (`catalogue.ts`), the music as compressed MusicXML, and the opening bars and length of each (`summaries.json`, written from the music by `npx vitest run src/core/pieces -u`). The music is loaded only when a piece is chosen, and `samples.ts` picks those the walkthrough shows. The sources are in [Pieces to choose from](pieces.md).
 - `project` describes the open song and its undo history, saves songs in IndexedDB (`library.ts`), and reads and writes `.fortissimo` files.
 - `offline` is the service worker (`serviceWorker.ts`, built as `sw.js` with the names of every file of the build), what it keeps, and checking for updates.
 - `install` works out how the app can be installed (`installState.ts`), keeps the browser install event for a button to use later (`installer.ts`), and asks the browser to keep saved songs (`persist.ts`).
@@ -47,6 +48,8 @@ The app can be installed from Chrome and Edge, and added to the Home Screen or D
 ## Sound
 
 Playback, mixing and WAV export use the Web Audio API and code in `src/core/audio`, without a library. At another speed, the violin and the clicks are made again, and recordings are stretched a few seconds ahead (`stretch.ts`, `stretchedSource.ts`), so the pitch stays the same. Recordings are compressed with the WebCodecs API (`opus.ts`) and kept in Ogg files (`ogg.ts`). Each one is decoded and compared with the original before the WAV is removed.
+
+The backing of sheet music is made from the parts other than the violin (`ensemble.ts`), when a song is opened. The name of a part decides between strings, winds and piano. A long or dense piece falls back to the piano, which takes less work.
 
 Recording in Compose uses the microphone through an audio worklet (`recorder.ts`, `capture.worklet.js`). The notes are found without a model, in `src/core/recording`: `pitch.ts` follows the pitch with the YIN method, `notes.ts` turns that into notes, and `take.ts` writes them into the score. The sound is kept beside the song in the browser and in saved files, and is never sent anywhere.
 

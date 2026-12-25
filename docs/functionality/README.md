@@ -2,6 +2,7 @@
 
 What fortissimo does, one page for each part.
 
+- [Ready-made pieces](ready-made-pieces.md): pieces in three levels, ready to practise.
 - [Scores from recordings](scores-from-recordings.md): turning a sung or played song into a violin part and a backing track.
 - [Making scores on a server](making-scores-on-a-server.md): using a hosted fortissimo-api in place of the browser.
 - [Saving songs](saving-songs.md): keeping songs in the browser, and in `.fortissimo` files.

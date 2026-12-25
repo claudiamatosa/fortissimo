@@ -1,0 +1,147 @@
+import { readFileSync } from 'node:fs';
+import { chooseFile, fixture, openApp, openSetting, saved, songRows, toSongs, withSong } from './helpers';
+import { expect, type Page, test } from './test';
+
+/** The row of sheets on the first page. */
+const row = (page: Page) => page.getByRole('region', { name: 'Or start with one of these' });
+/** The list under the box for files. */
+const list = (page: Page) => page.getByRole('region', { name: 'Or start with a piece that’s ready to play' });
+const practises = async (page: Page, title: string) => {
+  await expect(page.getByRole('heading', { level: 1, name: `Practice ${title}` })).toBeVisible();
+  await expect(page.locator('.vf-note').first()).toBeVisible();
+};
+const firstPage = async (page: Page) => {
+  await page.goto('/?engine=ok');
+  await expect(page.getByRole('heading', { name: 'Shall we practise?' })).toBeVisible();
+};
+const sheets = (page: Page) => row(page).getByRole('listitem').getByRole('button');
+/** The sheet that the row starts on, and how far it is from the middle of the window, in pixels. */
+const middle = async (page: Page) => sheets(page).nth(Math.floor((await sheets(page).count()) / 2));
+const fromMiddle = async (page: Page) => {
+  const box = (await (await middle(page)).boundingBox())!;
+  return Math.abs(box.x + box.width / 2 - page.viewportSize()!.width / 2);
+};
+
+test('a piece from the first page opens in Practice and is kept as a song', async ({ page }) => {
+  await firstPage(page);
+  await row(page)
+    .getByRole('button', { name: /Ode to Joy/ })
+    .click();
+  await practises(page, 'Ode to Joy');
+  await expect(page.getByTestId('piece-credit')).toContainText('Typeset for fortissimo from Beethovens Werke');
+  await saved(page);
+  await page.reload();
+  await practises(page, 'Ode to Joy');
+  await expect(page.getByTestId('piece-credit')).toContainText('Public domain');
+  await toSongs(page);
+  await expect(songRows(page)).toHaveCount(1);
+  await expect(songRows(page)).toContainText('Ode to Joy');
+});
+
+test('Add a piece offers the pieces that aren’t in Your music, and a deleted one again', async ({ page }) => {
+  await openApp(page);
+  const twinkle = list(page).getByRole('button', { name: /^Twinkle/ });
+  await expect(list(page).getByRole('list')).toHaveCount(3);
+  await twinkle.click();
+  await practises(page, 'Twinkle, Twinkle, Little Star');
+  await saved(page);
+
+  await openApp(page);
+  await expect(list(page).getByRole('button', { name: /^Frère Jacques/ })).toBeVisible();
+  await expect(twinkle).toHaveCount(0);
+
+  await toSongs(page);
+  await withSong(page, 'Twinkle, Twinkle, Little Star', 'Delete');
+  await page.getByRole('button', { name: 'Delete song' }).click();
+  await expect(page.getByRole('heading', { name: 'Shall we practise?' })).toBeVisible();
+  await openApp(page);
+  await expect(twinkle).toBeVisible();
+});
+
+test.describe('without a connection', () => {
+  test.use({ expectedErrors: /Failed to (load resource|fetch)/ });
+
+  test('a piece that doesn’t load can be tried again @chrome', async ({ page }) => {
+    await firstPage(page);
+    await page.route(/ode-to-joy.*\.mxl/, (route) => route.abort());
+    await row(page)
+      .getByRole('button', { name: /Ode to Joy/ })
+      .click();
+    const notice = page.getByRole('alert').filter({ hasText: 'I couldn’t open this piece' });
+    await expect(notice).toContainText('“Ode to Joy” didn’t load.');
+    await page.unroute(/ode-to-joy.*\.mxl/);
+    await notice.getByRole('button', { name: 'Try again' }).click();
+    await practises(page, 'Ode to Joy');
+  });
+});
+
+test('the row starts in the middle and moves with the arrows, a drag and the keyboard', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Phones have no arrows: a finger moves the row');
+  await firstPage(page);
+  await expect.poll(() => fromMiddle(page)).toBeLessThan(3);
+
+  const start = await fromMiddle(page);
+  await row(page).getByRole('button', { name: 'Later pieces' }).click();
+  await expect.poll(() => fromMiddle(page)).toBeGreaterThan(start + 150);
+  await row(page).getByRole('button', { name: 'Earlier pieces' }).click();
+  await expect.poll(() => fromMiddle(page)).toBeLessThan(3);
+
+  // A drag moves the row, and doesn't open the sheet under the pointer.
+  const sheet = (await (await middle(page)).boundingBox())!;
+  const [x, y] = [sheet.x + sheet.width / 2, sheet.y + 60];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 120, y, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(() => fromMiddle(page)).toBeGreaterThan(150);
+  await expect(page.getByRole('heading', { name: 'Shall we practise?' })).toBeVisible();
+
+  // Each sheet comes into sight when the keyboard reaches it, down to the last one.
+  for (const sheet of [sheets(page).first(), sheets(page).last()]) {
+    await sheet.focus();
+    await expect(sheet).toBeInViewport({ ratio: 0.5 });
+    const box = (await sheet.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(-1);
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
+  }
+  await expect(row(page).getByRole('button', { name: 'Later pieces' })).toBeDisabled();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { level: 1, name: /^Practice / })).toBeVisible();
+});
+
+test('a finger moves the row on phones @chrome', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'For touch');
+  await firstPage(page);
+  await expect.poll(() => fromMiddle(page)).toBeLessThan(3);
+  const sheet = (await (await middle(page)).boundingBox())!;
+  const session = await page.context().newCDPSession(page);
+  await session.send('Input.synthesizeScrollGesture', {
+    x: sheet.x + sheet.width / 2,
+    y: sheet.y + 40,
+    xDistance: -200,
+    gestureSourceType: 'touch',
+  });
+  await expect.poll(() => fromMiddle(page)).toBeGreaterThan(100);
+  await expect(page.getByRole('heading', { name: 'Shall we practise?' })).toBeVisible();
+});
+
+test('imported music with string parts has a backing to play along with', async ({ page }) => {
+  const xml = readFileSync(fixture('ode-to-joy.musicxml'), 'utf8').replace(
+    '<part-name>Piano</part-name>',
+    '<part-name>Cello</part-name>',
+  );
+  expect(xml).toContain('Cello');
+  await openApp(page);
+  const file = { name: 'strings.musicxml', mimeType: 'text/xml', buffer: Buffer.from(xml) };
+  await page.getByLabel('Choose a file').setInputFiles(file);
+  await practises(page, 'Ode to Joy');
+  await openSetting(page, 'Sound');
+  await expect(page.getByRole('radio', { name: 'Backing', exact: true })).toBeVisible();
+});
+
+test('a song of one’s own has no credit', async ({ page }) => {
+  await openApp(page);
+  await chooseFile(page, 'violin-only.musicxml');
+  await practises(page, 'Ode to Joy');
+  await expect(page.getByTestId('piece-credit')).toHaveCount(0);
+});

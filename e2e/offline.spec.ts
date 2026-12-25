@@ -31,6 +31,14 @@ test('opens without a connection once it has been opened, and makes a score', as
   await expect(page.locator('.vf-note').first()).toBeVisible();
 });
 
+test('opens a piece that is ready to play without a connection', async ({ page, context }) => {
+  await openOnce(page);
+  await context.setOffline(true);
+  await page.getByRole('button', { name: /Ode to Joy/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Practice Ode to Joy' })).toBeVisible();
+  await expect(page.locator('.vf-note').first()).toBeVisible();
+});
+
 test('says this is the latest version, and when there is no connection to check with', async ({ page, context }) => {
   await openOnce(page);
   await checkForUpdates(page);

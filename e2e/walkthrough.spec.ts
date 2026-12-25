@@ -1,4 +1,4 @@
-import { openApp } from './helpers';
+import { openApp, reachSheet, saved, songRows } from './helpers';
 import { expect, type Page, test } from './test';
 
 const card = (page: Page, title: string) => page.getByRole('dialog', { name: title });
@@ -38,6 +38,8 @@ test('an address starts the walkthrough for students, on an example that is neve
 
   await expect(card(page, 'Your music')).toContainText('Your music · 2 of 5');
   await expect(page).toHaveURL(/#\/$/);
+  // Pieces fill the page, as there are no songs yet.
+  await expect(songRows(page).filter({ hasText: 'Long, Long Ago' })).toHaveCount(1);
   await press(page, 'Next');
 
   await expect(card(page, 'Adding new music')).toContainText('nothing is uploaded anywhere');
@@ -135,4 +137,31 @@ test('starts the walkthrough for students from the first page', async ({ page })
   await expect(card(page, 'For students')).toHaveAccessibleDescription(
     'To help you get started, I’ll show you an example song, starting with Practice.',
   );
+});
+
+test('shows the songs that are there, and leaves none behind', async ({ page }) => {
+  await reachSheet(page, 'movements.musicxml', 'Sonatina');
+  await saved(page);
+  await page.goto('/?walkthrough=student');
+  await press(page, 'Start');
+  await press(page, 'Next');
+  await expect(card(page, 'Your music')).toBeVisible();
+  await expect(songRows(page)).toHaveCount(1);
+  await expect(songRows(page)).toContainText('Sonatina');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.reload();
+  await expect(songRows(page)).toHaveCount(1);
+});
+
+test('leaves no pieces behind when it ends at Your music', async ({ page }) => {
+  await page.goto('/?walkthrough=student');
+  await press(page, 'Start');
+  await press(page, 'Next');
+  await expect(card(page, 'Your music')).toBeVisible();
+  await expect(songRows(page).first()).toBeAttached();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('heading', { name: 'Shall we practise?' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Shall we practise?' })).toBeVisible();
 });

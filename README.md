@@ -8,6 +8,7 @@ Your music stays private: it is processed in the browser, and never uploaded, un
 
 ## What you can do
 
+- **Choose a piece** that is ready to play, from beginner to advanced.
 - **Make a score** from a recording, a PDF or a photo of sheet music, or a MusicXML file.
 - **Practise** by playing along, at any speed, from any note, or on repeat.
 - **Arrange** the notes, and add rests and symbols, on a tablet or a computer.

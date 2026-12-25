@@ -68,6 +68,80 @@ const DETAILS: Omit<Piece, 'url'>[] = [
       made: 'typeset',
     },
   },
+  {
+    id: 'long-long-ago',
+    title: 'Long, Long Ago',
+    composer: 'T. H. Bayly',
+    level: 'beginner',
+    credit: {
+      source: 'Cramer, Addison & Beale, London, 1839',
+      link: 'https://archive.org/details/BaylyLongLongAgo1839Sheetmusic',
+      licence: PUBLIC_DOMAIN,
+      made: 'typeset',
+    },
+  },
+  {
+    id: 'minuet-in-g',
+    title: 'Minuet in G',
+    composer: 'C. Petzold',
+    level: 'intermediate',
+    credit: {
+      source: 'Bachs Werke, vol. 43.2, ed. P. Waldersee. Breitkopf & Härtel, Leipzig, 1894. From the Mutopia Project',
+      link: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=75',
+      by: 'Allen Garvin',
+      licence: PUBLIC_DOMAIN,
+      made: 'converted',
+    },
+  },
+  {
+    id: 'greensleeves',
+    title: 'Greensleeves',
+    composer: 'Traditional',
+    level: 'intermediate',
+    credit: {
+      source: 'W. Chappell, Popular Music of the Olden Time, vol. 1, p. 230. Cramer, Beale & Chappell, London, 1859',
+      link: 'https://archive.org/details/popularmusicofol01chapuoft',
+      licence: PUBLIC_DOMAIN,
+      made: 'typeset',
+    },
+  },
+  {
+    id: 'concerto-in-b-minor',
+    title: 'Concerto in B minor, Op. 35',
+    composer: 'O. Rieding',
+    level: 'intermediate',
+    credit: {
+      source: 'Bosworth & Co., Leipzig, 1909. From the Mutopia Project',
+      link: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1781',
+      by: 'Michael Fischer v. Mollard',
+      licence: { name: 'CC BY 3.0', link: 'https://creativecommons.org/licenses/by/3.0/' },
+      made: 'converted',
+    },
+  },
+  {
+    id: 'gigue',
+    title: 'Gigue, from Partita No. 2',
+    composer: 'J. S. Bach',
+    level: 'advanced',
+    credit: {
+      source: 'Bachs Werke, vol. 27.1, ed. A. Dörffel. Breitkopf & Härtel, Leipzig, 1879',
+      link: 'https://archive.org/details/bach-gesellschaft-ausgabe',
+      licence: PUBLIC_DOMAIN,
+      made: 'typeset',
+    },
+  },
+  {
+    id: 'concerto-in-a-minor',
+    title: 'Concerto in A minor, first movement',
+    composer: 'J. S. Bach',
+    level: 'advanced',
+    credit: {
+      source: 'Bachs Werke, vol. 21.1, ed. W. Rust. Breitkopf & Härtel, Leipzig, 1874',
+      link: 'https://archive.org/details/bach-gesellschaft-ausgabe',
+      licence: PUBLIC_DOMAIN,
+      made: 'typeset',
+    },
+  },
 ];
 
 /** In order of level. */

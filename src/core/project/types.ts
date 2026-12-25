@@ -79,6 +79,8 @@ export interface Project {
   composer?: string;
   /** The page the music came from, typed while its score was made. Always http or https, as `readLink` makes it. */
   link?: string;
+  /** The piece of the catalogue that it was made from, for crediting its source. See core/pieces. */
+  starter?: string;
   duration: number;
   /** What was sung, for songs from recordings. Empty for songs from sheet music. */
   melody: SungNote[];

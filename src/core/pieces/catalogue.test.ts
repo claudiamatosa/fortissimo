@@ -1,0 +1,99 @@
+import { readFileSync } from 'node:fs';
+import { strFromU8, unzipSync } from 'fflate';
+import { describe, expect, it, test } from 'vitest';
+import { isLink } from '@/core/project/link';
+import { sheetSong } from '@/core/project/sheetSong';
+import { readMusicXml } from '@/core/score/readMusicXml';
+import { summarise } from '@/test/summarise';
+import { alternating, offeredPieces, PIECES, type Piece, pieceOf } from './catalogue';
+import { summaryOf } from './summaries';
+
+const file = (id: string) => {
+  const bytes = readFileSync(`src/core/pieces/music/${id}.mxl`);
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+};
+const music = (id: string) => readMusicXml(file(id), `${id}.mxl`);
+
+test('has a name of its own for every piece', () => {
+  for (const { id } of PIECES) expect(id).toMatch(/^[a-z0-9-]+$/);
+  expect(new Set(PIECES.map(({ id }) => id)).size).toBe(PIECES.length);
+});
+
+describe.each(PIECES.map((piece) => [piece.id, piece] as const))('%s', (id, piece) => {
+  it('has a credit with a source and a licence that can be opened', () => {
+    const { source, link, licence, made } = piece.credit;
+    for (const text of [source, licence.name]) expect(text.trim()).not.toBe('');
+    for (const address of [link, licence.link]) expect(address).toMatch(/^https:\/\//);
+    // It is kept as the link of the song, which couldn't be opened again with a bad one.
+    expect(isLink(link)).toBe(true);
+    expect(['converted', 'typeset']).toContain(made);
+    expect(piece.credit.by).not.toBe('');
+  });
+
+  it('opens as a song with the title and composer of the catalogue', () => {
+    const song = sheetSong(music(id), { title: 'no title', fileName: `${id}.mxl` });
+    expect(song).toMatchObject({ title: piece.title, composer: piece.composer });
+  });
+
+  it('loses no note of the violin, except below the top of the last chord', () => {
+    const zip = unzipSync(new Uint8Array(file(id)));
+    const path = Object.keys(zip).find((name) => !name.startsWith('META-INF'))!;
+    const xml = new DOMParser().parseFromString(strFromU8(zip[path]), 'application/xml');
+    const notes = [...xml.querySelector('part')!.querySelectorAll('note')].filter((n) => n.querySelector('pitch'));
+    const isChord = (n: Element) => n.querySelector('chord') !== null;
+    const last = notes.findLastIndex((n) => !isChord(n));
+    // Notes after the last one that starts by itself are the rest of its chord.
+    expect(notes.slice(0, last).filter(isChord)).toEqual([]);
+    const { score } = music(id);
+    const graces = score.notes.flatMap((n) => n.graces ?? []);
+    expect(score.notes.length + graces.length).toBe(last + 1);
+  });
+
+  it('is shown with the opening bars of its music', () => {
+    const { score } = summaryOf(id);
+    expect(score.measures).toBeGreaterThan(1);
+    const opening = music(id).score.notes.slice(0, score.notes.length);
+    expect(score.notes).toEqual(
+      opening.map(({ start, length, midi, alter }) => ({ start, length, midi, ...(alter !== undefined && { alter }) })),
+    );
+  });
+});
+
+// After a change to the music, `npx vitest run src/core/pieces -u` writes the file again.
+test('has a summary of every piece that matches its music', async () => {
+  const all = Object.fromEntries(PIECES.map(({ id }) => [id, summarise(music(id))]));
+  await expect(`${JSON.stringify(all)}\n`).toMatchFileSnapshot('./summaries.json');
+});
+
+const piece = (id: string, level: Piece['level']) => ({ ...PIECES[0], id, level });
+
+test('keeps the pieces in order of level', () => {
+  const order = ['beginner', 'intermediate', 'advanced'];
+  const levels = PIECES.map(({ level }) => order.indexOf(level));
+  expect(levels).toEqual([...levels].sort());
+});
+
+test('finds a piece by its id, and nothing for one that isn’t here', () => {
+  expect(pieceOf('ode-to-joy')?.title).toBe('Ode to Joy');
+  expect(pieceOf('gone')).toBeUndefined();
+  expect(pieceOf()).toBeUndefined();
+});
+
+test('offers only the pieces that aren’t among the songs', () => {
+  expect(offeredPieces([])).toEqual(PIECES);
+  expect(offeredPieces([{ starter: 'ode-to-joy' }, {}, { starter: 'gone' }])).toEqual(
+    PIECES.filter(({ id }) => id !== 'ode-to-joy'),
+  );
+});
+
+test('takes one piece of each level in turn', () => {
+  const levels = ['beginner', 'intermediate', 'advanced'] as const;
+  const twelve = levels.flatMap((level) => [1, 2, 3, 4].map((i) => piece(`${level}-${i}`, level)));
+  expect(alternating(twelve).map(({ level }) => level)).toEqual([...levels, ...levels, ...levels, ...levels]);
+  expect(alternating(twelve)[3].id).toBe('beginner-2');
+});
+
+test('loses no piece where the levels have different sizes', () => {
+  const some = [piece('a', 'beginner'), piece('b', 'beginner'), piece('c', 'beginner'), piece('d', 'advanced')];
+  expect(alternating(some).map(({ id }) => id)).toEqual(['a', 'd', 'b', 'c']);
+});

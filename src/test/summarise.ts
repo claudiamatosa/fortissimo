@@ -1,0 +1,26 @@
+import type { StoredSummary } from '@/core/pieces/summaries';
+import { evenGrid, gridWithTempos } from '@/core/project/sheetSong';
+import { barStart } from '@/core/score/bars';
+import type { SheetMusic } from '@/core/score/readMusicXml';
+
+/** Two lines of a small picture hold at most eight bars, or about this many notes. */
+const MOST_BARS = 8;
+const ENOUGH_NOTES = 64;
+
+/** What the lists show of a piece before its music is loaded. It is kept in summaries.json, which a test compares. */
+export function summarise({ score, tempos }: SheetMusic): StoredSummary {
+  const within = (bars: number) => score.notes.filter(({ start }) => start < barStart(score, bars));
+  let measures = 1;
+  while (measures < Math.min(MOST_BARS, score.measures) && within(measures).length < ENOUGH_NOTES) measures++;
+  const grid = tempos?.length ? gridWithTempos(score, tempos) : evenGrid(score);
+  return {
+    duration: Math.round(grid.beats.at(-1)!),
+    bpm: score.bpm,
+    key: score.key,
+    meters: score.meters.filter(({ measure }) => measure < measures),
+    measures,
+    notes: within(measures).map(({ start, length, midi, alter }) =>
+      alter === undefined ? [start, length, midi] : [start, length, midi, alter],
+    ),
+  };
+}

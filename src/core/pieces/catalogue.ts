@@ -142,6 +142,18 @@ const DETAILS: Omit<Piece, 'url'>[] = [
       made: 'typeset',
     },
   },
+  {
+    id: 'meditation',
+    title: 'Méditation, from Thaïs',
+    composer: 'J. Massenet',
+    level: 'advanced',
+    credit: {
+      source: 'Transcribed for violin and piano by M. P. Marsick. Heugel, Paris, 1894',
+      link: 'https://archive.org/details/ThaisMeditationViolinPiano',
+      licence: PUBLIC_DOMAIN,
+      made: 'typeset',
+    },
+  },
 ];
 
 /** In order of level. */

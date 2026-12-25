@@ -3,6 +3,7 @@ import { strFromU8, unzipSync } from 'fflate';
 import { describe, expect, it, test } from 'vitest';
 import { isLink } from '@/core/project/link';
 import { sheetSong } from '@/core/project/sheetSong';
+import { barLength, barStart, measureAt, meterAt } from '@/core/score/bars';
 import { readMusicXml } from '@/core/score/readMusicXml';
 import { summarise } from '@/test/summarise';
 import { alternating, offeredPieces, PIECES, type Piece, pieceOf } from './catalogue';
@@ -49,12 +50,20 @@ describe.each(PIECES.map((piece) => [piece.id, piece] as const))('%s', (id, piec
     expect(score.notes.length + graces.length).toBe(last + 1);
   });
 
-  it('is shown with the opening bars of its music', () => {
+  it('is shown with the opening bars of its music, from the first one the violin plays', () => {
     const { score } = summaryOf(id);
     expect(score.measures).toBeGreaterThan(1);
-    const opening = music(id).score.notes.slice(0, score.notes.length);
+    expect(score.notes[0].start).toBeLessThan(barLength(meterAt(score, 0)));
+    const full = music(id).score;
+    const skipped = barStart(full, measureAt(full, full.notes[0].start));
+    const opening = full.notes.slice(0, score.notes.length);
     expect(score.notes).toEqual(
-      opening.map(({ start, length, midi, alter }) => ({ start, length, midi, ...(alter !== undefined && { alter }) })),
+      opening.map(({ start, length, midi, alter }) => ({
+        start: start - skipped,
+        length,
+        midi,
+        ...(alter !== undefined && { alter }),
+      })),
     );
   });
 });

@@ -228,8 +228,14 @@ const screens: Record<string, (page: Page) => Promise<unknown>> = {
     await page.getByTestId('piece-credit').waitFor();
     await page.locator('.vf-note').first().waitFor();
   },
+  'a piece that a change has added to the songs': async (page) => {
+    await screens['a piece that is ready to play'](page);
+    await page.keyboard.press('-');
+    await page.getByRole('button', { name: 'Got it' }).waitFor();
+  },
   'adding music with a piece missing': async (page) => {
     await screens['a piece that is ready to play'](page);
+    await page.getByRole('status').getByRole('button', { name: 'Add to your music' }).click();
     await openApp(page);
     await page.getByRole('region', { name: 'Or start with a piece that’s ready to play' }).waitFor();
   },

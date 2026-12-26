@@ -63,37 +63,110 @@ function setUp(save?: Library['save']) {
   return { kept, router, store: () => store, path: () => router.state.location.pathname };
 }
 
-test('opens a piece in Practice, as a song of one’s own', async () => {
+test('opens a piece in Practice without adding it to the songs', async () => {
   const { kept, store, path } = setUp();
   await act(() => store().choosePiece('ode-to-joy'));
-  const [song] = kept.values();
-  expect(kept.size).toBe(1);
-  expect(song).toMatchObject({ title: 'Ode to Joy', starter: 'ode-to-joy' });
-  expect(path()).toBe(`/songs/${song.id}/practice`);
+  expect(store().open!.project).toMatchObject({ title: 'Ode to Joy', starter: 'ode-to-joy', unkept: 'asking' });
+  expect(path()).toBe('/songs/piece-ode-to-joy/practice');
   expect(store().choosing).toBeUndefined();
+  // As it plays.
+  act(() => store().changeSettings({ position: 4, measure: 2 }));
+  act(() => store().skipPiece());
+  expect(store().open!.project.unkept).toBe('declined');
+  expect(kept.size).toBe(0);
 });
 
-test('makes one song when a piece is pressed twice', async () => {
+test('adds the piece to the songs when asked, without leaving the page', async () => {
+  const { kept, store, path } = setUp();
+  await act(() => store().choosePiece('ode-to-joy'));
+  await act(async () => store().keepPiece());
+  expect([...kept.keys()]).toEqual(['piece-ode-to-joy']);
+  expect(kept.get('piece-ode-to-joy')).not.toHaveProperty('unkept');
+  expect(store().addedPiece).toEqual({ id: 'piece-ode-to-joy', how: 'asked' });
+  expect(path()).toBe('/songs/piece-ode-to-joy/practice');
+});
+
+test.each<[string, (store: ProjectStore) => void]>([
+  ['speed', (store) => store.changeSettings({ speed: 0.8 })],
+  [
+    'pencil mark',
+    (store) => store.changeMarks([{ id: 1, kind: 'words', colour: 'red', at: 0, by: [0, 0], text: 'slower' }]),
+  ],
+])('adds the piece to the songs once it has another %s, and says so', async (_, change) => {
   const { kept, store } = setUp();
+  await act(() => store().choosePiece('ode-to-joy'));
+  act(() => store().skipPiece());
+  await act(async () => change(store()));
+  expect([...kept.keys()]).toEqual(['piece-ode-to-joy']);
+  expect(store().addedPiece).toEqual({ id: 'piece-ode-to-joy', how: 'changed' });
+  act(() => store().dismissAddedPiece());
+  await act(async () => store().changeSettings({ speed: 0.6 }));
+  expect(store().addedPiece).toBeUndefined();
+});
+
+test('doesn’t say that a piece was added once another song is open', async () => {
+  const { store } = setUp();
+  await act(() => store().choosePiece('ode-to-joy'));
+  await act(async () => store().changeSettings({ speed: 0.8 }));
+  await act(() => store().startSong());
+  expect(store().addedPiece).toBeUndefined();
+});
+
+test('loads a piece once when it is pressed twice', async () => {
+  const { store } = setUp();
   await act(async () => {
     await Promise.all([store().choosePiece('ode-to-joy'), store().choosePiece('ode-to-joy')]);
   });
-  expect(kept.size).toBe(1);
   expect(fetched).toHaveBeenCalledTimes(1);
 });
 
-test('makes one song when a piece is pressed again before Practice appears', async () => {
-  const { kept, store, path } = setUp();
+test('loads a piece once when it is pressed again before Practice appears', async () => {
+  const { store, path } = setUp();
   await act(async () => {
     // The page is only drawn again after this, so the second press still comes from the first page.
     await store().choosePiece('ode-to-joy');
     await store().choosePiece('ode-to-joy');
   });
   expect(fetched).toHaveBeenCalledTimes(1);
-  expect(kept.size).toBe(1);
   expect(path()).toMatch(/practice$/);
+});
+
+test('goes back to the open piece when it is chosen again', async () => {
+  const { router, store, path } = setUp();
   await act(() => store().choosePiece('ode-to-joy'));
-  expect(kept.size).toBe(2);
+  await act(() => router.navigate('/add'));
+  await act(() => store().choosePiece('ode-to-joy'));
+  expect(path()).toBe('/songs/piece-ode-to-joy/practice');
+  expect(fetched).toHaveBeenCalledTimes(1);
+});
+
+test('opens the song when the piece was added before', async () => {
+  const { kept, router, store } = setUp();
+  await act(() => store().choosePiece('ode-to-joy'));
+  await act(async () => store().keepPiece());
+  await act(() => store().startSong());
+  await act(() => router.navigate('/add'));
+  await act(() => store().choosePiece('ode-to-joy'));
+  expect(store().open!.project.unkept).toBeUndefined();
+  expect(store().open!.project.id).toBe('piece-ode-to-joy');
+  expect(kept.size).toBe(1);
+});
+
+test('opens the piece again from its address, as after a refresh', async () => {
+  const { kept, router, store } = setUp();
+  await act(() => router.navigate('/songs/piece-ode-to-joy/practice'));
+  await act(() => store().openSong('piece-ode-to-joy'));
+  expect(store().open!.project).toMatchObject({ id: 'piece-ode-to-joy', title: 'Ode to Joy', unkept: 'asking' });
+  expect(kept.size).toBe(0);
+});
+
+test('goes to the songs, with the notice, when the piece of an address can’t be loaded', async () => {
+  fetched.mockResolvedValue(new Response(null, { status: 404 }));
+  const { store, path, router } = setUp();
+  await act(() => router.navigate('/songs/piece-ode-to-joy/practice'));
+  await act(() => store().openSong('piece-ode-to-joy'));
+  expect(store().pieceProblem).toBe('ode-to-joy');
+  expect(path()).toBe('/');
 });
 
 test('says which piece is loading', async () => {
@@ -114,13 +187,13 @@ test('says which piece is loading', async () => {
 
 test('stays on the page when the music can’t be loaded, and works the next time', async () => {
   fetched.mockRejectedValueOnce(new TypeError('Failed to fetch'));
-  const { kept, store, path } = setUp();
+  const { store, path } = setUp();
   await act(() => store().choosePiece('ode-to-joy'));
   expect(store().pieceProblem).toBe('ode-to-joy');
   expect(path()).toBe('/');
   await act(() => store().choosePiece('ode-to-joy'));
   expect(store().pieceProblem).toBeUndefined();
-  expect(kept.size).toBe(1);
+  expect(path()).toBe('/songs/piece-ode-to-joy/practice');
 });
 
 test('closes the notice about a piece', async () => {
@@ -154,11 +227,12 @@ test('asks before it takes the place of a song that isn’t saved', async () => 
   };
   const { store } = setUp(full);
   await act(() => store().choosePiece('ode-to-joy'));
+  await act(async () => store().keepPiece());
   const first = store().open!.project.id;
   expect(store().saving).toBe('no-space');
   let chosen!: Promise<void>;
   await act(async () => {
-    chosen = store().choosePiece('ode-to-joy');
+    chosen = store().choosePiece('greensleeves');
   });
   expect(store().open!.project.id).toBe(first);
   await act(async () => {

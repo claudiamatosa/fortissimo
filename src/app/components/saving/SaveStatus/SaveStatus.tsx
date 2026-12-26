@@ -20,7 +20,7 @@ const ANNOUNCED_FOR = 4000;
  */
 export function SaveStatus() {
   const t = useT();
-  const { saving, fileSaving, fileSavedAt, saveFile } = useProjectStore();
+  const { saving, fileSaving, fileSavedAt, saveFile, keepPiece } = useProjectStore();
   const [announced, setAnnounced] = useState<number>();
   const isNew = fileSavedAt !== undefined && fileSavedAt !== announced && Date.now() - fileSavedAt < ANNOUNCED_FOR;
   useEffect(() => {
@@ -32,6 +32,18 @@ export function SaveStatus() {
   const fileText = useFileText();
   // An empty page isn't kept, and there is nothing to lose. Neither is the example of a walkthrough.
   if (isBlank(project) || isExample(project)) return null;
+  if (project.unkept)
+    return (
+      <p className={styles.saveStatus}>
+        <span className={cx(styles.status, styles.unkept)} data-testid="save-status">
+          {t('save.unkept')}
+        </span>
+        <button type="button" onClick={keepPiece}>
+          <Icon name="plus" className={styles.icon} />
+          <span>{t('pieces.keep.add')}</span>
+        </button>
+      </p>
+    );
   const state = saving === 'saved' || saving === 'saving' ? saving : 'problem';
   return (
     <p className={cx(styles.saveStatus, state === 'problem' && styles.withProblem)}>

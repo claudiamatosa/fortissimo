@@ -1,0 +1,32 @@
+/* Over the end of the music, so that the first lines stay in sight. */
+.keep {
+  position: absolute;
+  z-index: 3;
+  inset: auto var(--space-12) calc(var(--under-bar, 0px) + var(--space-12));
+}
+
+.keep .notice {
+  box-shadow: 0 8px 24px rgb(2 27 32 / 35%);
+}
+
+.keep.below {
+  position: static;
+  margin: var(--space-12) var(--space-12) calc(var(--under-bar, 0px) + var(--space-12));
+}
+
+/* The end of the music, and whatever the keyboard reaches there, can be scrolled clear of it. */
+:has(> .keep:not(.below)) [data-score-viewport] {
+  padding-bottom: calc(var(--under-bar, 0px) + 130px);
+  scroll-padding-bottom: calc(var(--under-bar, 0px) + 130px);
+}
+
+@media (max-width: 700px) {
+  :has(> .keep:not(.below)) [data-score-viewport] {
+    padding-bottom: calc(var(--under-bar, 0px) + 250px);
+    scroll-padding-bottom: calc(var(--under-bar, 0px) + 250px);
+  }
+
+  .keep {
+    inset-inline: 0;
+  }
+}

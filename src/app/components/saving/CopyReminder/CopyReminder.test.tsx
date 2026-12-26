@@ -18,6 +18,11 @@ test('reminds once there is a change to lose, with two answers', async () => {
 test.each([
   ['nothing has changed', { open: sampleOpen() }],
   ['there is a copy', changed({ copy: { at: 1, changed: true } })],
+  ['it is a piece that isn’t kept yet', changed({ unkept: 'declined' })],
+  [
+    'the notice about a piece that was just added is open',
+    { ...changed(), addedPiece: { id: sampleOpen().project.id, how: 'changed' as const } },
+  ],
   ['it was answered before', changed({ reminded: true })],
   ['the song can’t be kept here at all', { ...changed(), saving: 'blocked' as const }],
 ])('stays away when %s', (_, store) => {

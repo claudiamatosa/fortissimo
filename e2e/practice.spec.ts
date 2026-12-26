@@ -191,22 +191,22 @@ test('spreads beats evenly through empty measures, even when they are joined', a
     await score.press('ArrowRight');
   }
   const bands = async (beats: number) => {
-    const found = [];
+    const found: { left: number; width: number }[] = [];
     for (let beat = 0; beat < beats; beat++) {
       await page.getByRole('slider', { name: 'Position' }).fill(String(6.1 + beat / 2));
       await expect(page.getByTestId('measure')).toContainText(
         `Bar ${4 + Math.floor(beat / 4)} of 6 · Beat ${(beat % 4) + 1}`,
       );
-      const box = await page
-        .getByTestId('beat-marker')
-        .evaluate((e: HTMLElement) => ({ left: e.offsetLeft, width: e.offsetWidth }));
-      found.push(box);
+      const box = () =>
+        page.getByTestId('beat-marker').evaluate((e: HTMLElement) => ({ left: e.offsetLeft, width: e.offsetWidth }));
+      // The band is drawn just after the words above change.
+      if (beat > 0) await expect.poll(async () => (await box()).left).toBeGreaterThan(found[beat - 1].left);
+      found.push(await box());
     }
     return found;
   };
   const expectEven = (found: { left: number; width: number }[]) => {
     for (const { width } of found) expect(Math.abs(width - found[0].width)).toBeLessThanOrEqual(2);
-    for (let i = 1; i < found.length; i++) expect(found[i].left).toBeGreaterThan(found[i - 1].left);
   };
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   expectEven(await bands(4));
@@ -296,13 +296,19 @@ test('keeps the playback bar small up to an upright tablet, and the buttons in r
   const bar = page.getByRole('region', { name: 'Playback' });
   const play = page.getByRole('button', { name: 'Play', exact: true });
   const speed = page.getByRole('button', { name: /^Speed/ });
+  const position = page.getByRole('slider', { name: 'Position' });
+  const size = (await page.evaluate(() => matchMedia('(pointer: coarse)').matches)) ? 56 : 48;
   for (const [width, height] of [
     [390, 844],
     [834, 1112],
     [1024, 768],
   ]) {
     await page.setViewportSize({ width, height });
-    await expect.poll(async () => (await play.boundingBox())?.height, `${width}`).toBe(56);
+    await expect.poll(async () => (await play.boundingBox())?.height, `${width}`).toBe(size);
+    // The handle of the slider is 22 px high, and it starts right above the button.
+    const slider = (await position.boundingBox())!;
+    const handleEnds = slider.y + slider.height / 2 + 11;
+    expect((await play.boundingBox())!.y - handleEnds, `${width}`).toBeGreaterThanOrEqual(3);
     expect((await speed.boundingBox())?.height, `${width}`).toBe(52);
     expect((await bar.boundingBox())!.height, `${width}`).toBeLessThanOrEqual(170);
   }

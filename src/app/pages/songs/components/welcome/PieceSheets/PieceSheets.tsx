@@ -25,11 +25,14 @@ export function PieceSheets({ pieces, choosing, onChoose }: PieceSheetsProps) {
   const t = useT();
   const row = useRef<HTMLUListElement>(null);
   const press = useRef<{ x: number; dragged: boolean }>(null);
+  /** Where an arrow is taking the row. A press on the way counts from there, or it would stop between two sheets. */
+  const goingTo = useRef<number>(null);
   const [ends, setEnds] = useState({ start: false, end: false });
   const inTurn = alternating(pieces);
 
   const look = () => {
     const { scrollLeft, clientWidth, scrollWidth } = row.current!;
+    if (goingTo.current !== null && Math.abs(scrollLeft - goingTo.current) <= 1) goingTo.current = null;
     // A pixel either way, as zoomed pages stop between two pixels.
     const start = scrollLeft <= 1;
     const end = scrollLeft + clientWidth >= scrollWidth - 1;
@@ -45,12 +48,24 @@ export function PieceSheets({ pieces, choosing, onChoose }: PieceSheetsProps) {
   }, [pieces.length]);
 
   const step = (by: 1 | -1) => {
-    const [first, second] = row.current!.children as unknown as HTMLElement[];
+    const list = row.current!;
+    const stops = ([...list.children] as HTMLElement[]).map(
+      (sheet) => sheet.offsetLeft + sheet.offsetWidth / 2 - list.clientWidth / 2,
+    );
+    const from = goingTo.current ?? list.scrollLeft;
+    const nearest = stops.reduce(
+      (best, stop, i) => (Math.abs(stop - from) < Math.abs(stops[best] - from) ? i : best),
+      0,
+    );
+    const last = list.scrollWidth - list.clientWidth;
+    const left = Math.min(Math.max(stops[nearest + by] ?? from, 0), last);
+    goingTo.current = left;
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    row.current!.scrollBy({
-      left: by * ((second ?? first).offsetLeft - first.offsetLeft),
-      behavior: smooth ? 'smooth' : 'auto',
-    });
+    list.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
+  };
+  /** The row is moved in another way: by hand, or by the focus coming to a sheet. */
+  const forget = () => {
+    goingTo.current = null;
   };
 
   return (
@@ -79,7 +94,8 @@ export function PieceSheets({ pieces, choosing, onChoose }: PieceSheetsProps) {
     >
       <h2 id="ready-pieces">{t('pieces.start')}</h2>
       <div className={styles.window}>
-        <ul ref={row} onScroll={look}>
+        {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: only notices that the row moves. The sheets are the buttons. */}
+        <ul ref={row} onScroll={look} onWheel={forget} onPointerDown={forget} onFocus={forget}>
           {inTurn.map((piece) => (
             <li key={piece.title}>
               <PieceSheet piece={piece} opening={choosing === piece.id} onChoose={() => onChoose(piece.id)} />

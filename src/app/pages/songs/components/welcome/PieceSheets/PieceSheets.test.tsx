@@ -29,6 +29,13 @@ afterEach(() => void vi.restoreAllMocks());
 
 const row = () => screen.getByRole('list');
 const sheets = () => within(row()).getAllByRole('button');
+/** How far the row is scrolled when this sheet, counted from 0, is centred. */
+const centred = (i: number) => i * PITCH + SHEET / 2 - 500;
+function withScrollTo() {
+  const scrollTo = vi.fn();
+  Element.prototype.scrollTo = scrollTo;
+  return scrollTo;
+}
 const arrow = (name: 'Earlier pieces' | 'Later pieces') => screen.getByRole('button', { name });
 
 test('has a sheet for each piece, one level after another, named with level, title and composer', async () => {
@@ -48,7 +55,7 @@ test('starts with the piece in the middle centred, at once and without taking th
   withLayout();
   renderInApp(<PieceSheets pieces={twelve} onChoose={() => {}} />);
   // The seventh of twelve.
-  expect(row().scrollLeft).toBe(6 * PITCH + SHEET / 2 - 500);
+  expect(row().scrollLeft).toBe(centred(6));
   expect(document.body).toHaveFocus();
   expect(arrow('Earlier pieces')).toBeEnabled();
   expect(arrow('Later pieces')).toBeEnabled();
@@ -69,20 +76,51 @@ test('has nothing earlier at the start and nothing later at the end', () => {
 
 test('moves by one sheet with an arrow, smoothly unless less motion is asked for', async () => {
   withLayout();
-  const scrollBy = vi.fn();
-  Element.prototype.scrollBy = scrollBy;
+  const scrollTo = withScrollTo();
   const { user } = renderInApp(<PieceSheets pieces={twelve} onChoose={() => {}} />);
   await user.click(arrow('Later pieces'));
-  expect(scrollBy).toHaveBeenLastCalledWith({ left: PITCH, behavior: 'smooth' });
+  expect(scrollTo).toHaveBeenLastCalledWith({ left: centred(7), behavior: 'smooth' });
   vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
   await user.click(arrow('Earlier pieces'));
-  expect(scrollBy).toHaveBeenLastCalledWith({ left: -PITCH, behavior: 'auto' });
+  expect(scrollTo).toHaveBeenLastCalledWith({ left: centred(6), behavior: 'auto' });
+});
+
+test('counts presses from where the row is going, so that a quick one never stops between two sheets', async () => {
+  withLayout();
+  const scrollTo = withScrollTo();
+  const { user } = renderInApp(<PieceSheets pieces={twelve} onChoose={() => {}} />);
+  const goes = () => scrollTo.mock.lastCall![0].left;
+  await user.click(arrow('Later pieces'));
+  // Still on the way, and not yet past the middle between the two.
+  row().scrollLeft = centred(6) + 40;
+  fireEvent.scroll(row());
+  await user.click(arrow('Later pieces'));
+  expect(goes()).toBe(centred(8));
+  await user.click(arrow('Earlier pieces'));
+  expect(goes()).toBe(centred(7));
+});
+
+test('counts from the sheet in the middle after a finger, a wheel or the focus moved the row', async () => {
+  withLayout();
+  const scrollTo = withScrollTo();
+  const { user } = renderInApp(<PieceSheets pieces={twelve} onChoose={() => {}} />);
+  for (const takeOver of [
+    () => fireEvent.wheel(row()),
+    () => fireEvent.pointerDown(sheets()[3]),
+    () => fireEvent.focus(sheets()[3]),
+  ]) {
+    await user.click(arrow('Later pieces'));
+    takeOver();
+    row().scrollLeft = centred(3) + 10;
+    fireEvent.scroll(row());
+    await user.click(arrow('Later pieces'));
+    expect(scrollTo.mock.lastCall![0].left).toBe(centred(4));
+  }
 });
 
 test('a drag with the mouse moves the row and doesn’t choose the sheet under it', () => {
   withLayout();
-  const scrollBy = vi.fn();
-  Element.prototype.scrollBy = scrollBy;
+  const scrollTo = withScrollTo();
   const onChoose = vi.fn();
   renderInApp(<PieceSheets pieces={twelve} onChoose={onChoose} />);
   const sheet = sheets()[6];
@@ -90,7 +128,7 @@ test('a drag with the mouse moves the row and doesn’t choose the sheet under i
   fireEvent.pointerUp(sheet, { clientX: 200 });
   fireEvent.click(sheet);
   expect(onChoose).not.toHaveBeenCalled();
-  expect(scrollBy).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ left: PITCH }));
+  expect(scrollTo).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ left: centred(7) }));
   // The next press is a press again.
   fireEvent.pointerDown(sheet, { clientX: 300 });
   fireEvent.pointerUp(sheet, { clientX: 301 });

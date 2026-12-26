@@ -114,40 +114,42 @@ test('Add a piece offers the pieces that aren’t in Your music, and a deleted o
   await expect(twinkle).toBeVisible();
 });
 
-test('the words of each piece are beside its play sign, and the levels are in the middle', async ({ page }) => {
+test('each piece is in the middle, under the level, with its play sign beside the title', async ({ page }) => {
   await openApp(page);
   await expect(list(page).getByRole('list')).toHaveCount(3);
   // Not found by role: measuring what was found that way crashes the Firefox of Playwright.
-  const { middle, levels } = await page.locator('section:has(> div ul strong)').evaluate((section) => {
-    const { left, right } = section.getBoundingClientRect();
-    /** Where the letters start, rather than the box around them. */
-    const start = (element: Element) => {
+  const levels = await page.locator('ul:has(strong)').evaluateAll((lists) => {
+    /** Where the letters and the sign are, rather than the box around them. */
+    const place = (element: Element) => {
       const range = document.createRange();
       range.selectNodeContents(element);
-      return range.getBoundingClientRect().left;
+      const { left, right } = range.getBoundingClientRect();
+      return { left, right, middle: (left + right) / 2 };
     };
-    return {
-      middle: (left + right) / 2,
-      levels: [...section.querySelectorAll('ul')].map((level) => ({
-        middle: (level.getBoundingClientRect().left + level.getBoundingClientRect().right) / 2,
-        heading: start(level.previousElementSibling!),
-        signs: [...level.querySelectorAll('button > span:first-child')].map((e) => e.getBoundingClientRect().right),
-        words: [...level.querySelectorAll('strong')].map(start),
-      })),
-    };
+    return lists.map((level) => ({
+      heading: place(level.previousElementSibling!).middle,
+      pieces: [...level.querySelectorAll('button')].map((piece) => {
+        const title = piece.querySelector('strong')!;
+        const sign = title.firstElementChild!.getBoundingClientRect();
+        const letters = document.createRange();
+        letters.selectNode(title.lastChild!);
+        return {
+          gap: letters.getClientRects()[0].left - sign.right,
+          title: place(title).middle,
+          composer: place(piece.lastElementChild!).middle,
+        };
+      }),
+    }));
   });
   expect(levels).toHaveLength(3);
-  for (const { heading, signs, words } of levels) {
-    expect(words.length).toBeGreaterThan(0);
-    // The same small gap in every row, however short the title is.
-    for (const [i, word] of words.entries()) {
-      expect(Math.abs(word - signs[i] - 12)).toBeLessThan(1.5);
-      expect(Math.abs(word - heading)).toBeLessThan(1.5);
+  for (const { heading, pieces } of levels) {
+    expect(pieces.length).toBeGreaterThan(0);
+    for (const { gap, title, composer } of pieces) {
+      expect(Math.abs(gap - 8)).toBeLessThan(1.5);
+      expect(Math.abs(title - heading)).toBeLessThan(1.5);
+      expect(Math.abs(composer - heading)).toBeLessThan(1.5);
     }
-    expect(Math.max(...signs) - Math.min(...signs)).toBeLessThan(1);
   }
-  // The middle one of three beside each other, and on phones all of them.
-  expect(Math.abs(levels[1].middle - middle)).toBeLessThan(1.5);
 });
 
 test.describe('without a connection', () => {

@@ -36,13 +36,13 @@ export function PieceList({ pieces, choosing, onChoose }: PieceListProps) {
                         aria-busy={choosing === piece.id || undefined}
                         onClick={() => onChoose(piece.id)}
                       >
-                        <span className={styles.play}>
-                          <Icon name="play" />
-                        </span>
-                        <span className={styles.words} translate="no">
-                          <strong>{piece.title}</strong>
-                          <span className={shared.visuallyHidden}>,</span> <span>{piece.composer}</span>
-                        </span>
+                        <strong translate="no">
+                          <span className={styles.play}>
+                            <Icon name="play" />
+                          </span>
+                          {piece.title}
+                        </strong>
+                        <span className={shared.visuallyHidden}>,</span> <span translate="no">{piece.composer}</span>
                       </button>
                     </li>
                   ))}

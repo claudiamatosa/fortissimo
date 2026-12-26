@@ -197,24 +197,27 @@ test('spreads beats evenly through empty measures, even when they are joined', a
       await expect(page.getByTestId('measure')).toContainText(
         `Bar ${4 + Math.floor(beat / 4)} of 6 · Beat ${(beat % 4) + 1}`,
       );
-      const box = () =>
-        page.getByTestId('beat-marker').evaluate((e: HTMLElement) => ({ left: e.offsetLeft, width: e.offsetWidth }));
-      // The band is drawn just after the words above change.
-      if (beat > 0) await expect.poll(async () => (await box()).left).toBeGreaterThan(found[beat - 1].left);
-      found.push(await box());
+      const box = await page
+        .getByTestId('beat-marker')
+        .evaluate((e: HTMLElement) => ({ left: e.offsetLeft, width: e.offsetWidth }));
+      found.push(box);
     }
     return found;
   };
-  const expectEven = (found: { left: number; width: number }[]) => {
-    for (const { width } of found) expect(Math.abs(width - found[0].width)).toBeLessThanOrEqual(2);
-  };
+  // The music goes on while the bands are measured, so a slow moment can catch one before it moves, or after.
+  const expectEven = (beats: number) =>
+    expect(async () => {
+      const found = await bands(beats);
+      for (const { width } of found) expect(Math.abs(width - found[0].width)).toBeLessThanOrEqual(2);
+      for (let i = 1; i < found.length; i++) expect(found[i].left).toBeGreaterThan(found[i - 1].left);
+    }).toPass({ timeout: 15_000 });
   await page.getByRole('button', { name: 'Play', exact: true }).click();
-  expectEven(await bands(4));
+  await expectEven(4);
   // Practice joins the two empty measures into one long rest.
   await toPractice(page);
   await page.locator('.vf-note').first().waitFor();
   await page.getByRole('button', { name: 'Play', exact: true }).click();
-  expectEven(await bands(8));
+  await expectEven(8);
 });
 
 test('changes the volume and the violin tone without stopping, and remembers them', async ({ page, isMobile }) => {

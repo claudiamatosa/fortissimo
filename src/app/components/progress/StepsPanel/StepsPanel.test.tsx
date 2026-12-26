@@ -23,7 +23,7 @@ test('shows the reading steps and the page being read for sheet music', () => {
     'Get the reading tools ready Done',
     'Find the staves on each page Page 2 of 2',
     'Read the notes Waiting',
-    'Write the violin part and piano backing Waiting',
+    'Write the violin part and the backing Waiting',
   ]);
 });
 

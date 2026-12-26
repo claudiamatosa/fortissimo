@@ -2,6 +2,8 @@ import { WalkthroughList } from '@/app/components/walkthrough/WalkthroughList/Wa
 import { FOR } from '@/app/components/walkthrough/walkthroughText';
 import { useServerHost } from '@/app/hooks/useServer';
 import { useWalkthroughTarget } from '@/app/hooks/useWalkthroughTarget';
+import { offeredPieces } from '@/core/pieces/catalogue';
+import { useProjectStore } from '@/core/project/projectStore';
 import {
   lastPlace,
   NEEDS_ROOM,
@@ -58,6 +60,7 @@ interface WalkthroughStopProps {
 export function WalkthroughStop({ place, onMove }: WalkthroughStopProps) {
   const t = useT();
   const host = useServerHost();
+  const { songs = [] } = useProjectStore();
   const isSmall = useMediaQuery(SMALL_SCREEN);
   const stop = stopAt(place);
   const lacksRoom = Boolean(stop && isSmall && NEEDS_ROOM.has(stop));
@@ -112,6 +115,7 @@ export function WalkthroughStop({ place, onMove }: WalkthroughStopProps) {
   const count = WALKTHROUGHS[place.name].length;
   const isLast = place.at === count - 1;
   const text = host && stop === 'add' ? 'walkthrough.add.serverText' : STOPS[stop].text;
+  const isReady = stop === 'add' && offeredPieces(songs).length > 0;
   const small = lacksRoom && stop in SMALL ? SMALL[stop as keyof typeof SMALL] : undefined;
   return (
     <WalkthroughStep
@@ -130,6 +134,7 @@ export function WalkthroughStop({ place, onMove }: WalkthroughStopProps) {
       }
     >
       {t(small ?? text)}
+      {isReady && ` ${t('walkthrough.add.ready')}`}
     </WalkthroughStep>
   );
 }

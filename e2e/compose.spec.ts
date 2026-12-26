@@ -158,7 +158,7 @@ test('starts from the first visit and from Add a piece, except on phones', async
   if (isPhone()) {
     await expect(button).toHaveCount(0);
     // Opening saved music is the second button, and a sentence says where music can be written.
-    await expect(page.getByText('Arranging and composing are available on wider screens.')).toBeVisible();
+    await expect(page.getByText('Arranging and composing can be done on computers and tablets.')).toBeVisible();
     const add = await page.getByRole('main').getByRole('link', { name: 'Add a piece' }).boundingBox();
     const open = await page.locator('label', { hasText: 'Open saved music' }).boundingBox();
     expect(open!.height).toBe(add!.height);

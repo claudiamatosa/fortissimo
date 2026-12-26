@@ -1,6 +1,9 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, expect, test } from 'vitest';
 import { WalkthroughButton } from '@/app/components/walkthrough/WalkthroughButton/WalkthroughButton';
+import { useWalkthroughStop } from '@/app/hooks/useWalkthrough';
+import { ProjectContext, useProjectStore } from '@/core/project/projectStore';
 import { renderInApp } from '@/test/renderInApp';
 import { WalkthroughGuide } from './WalkthroughGuide';
 
@@ -83,4 +86,45 @@ test('an address that asks for no walkthrough we have starts nothing', () => {
   window.history.replaceState(null, '', '/?walkthrough=everyone');
   setUp();
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('ends when the example couldn’t be loaded, so that the notice about it can be read', async () => {
+  window.history.replaceState(null, '', '/?walkthrough=student');
+  const Failing = () => {
+    const [pieceProblem, setProblem] = useState<string>();
+    const store = useProjectStore();
+    return (
+      <ProjectContext value={{ ...store, pieceProblem }}>
+        <WalkthroughGuide>
+          <button type="button" data-testid="fail" onClick={() => setProblem('ode-to-joy')} />
+        </WalkthroughGuide>
+      </ProjectContext>
+    );
+  };
+  const { user } = renderInApp(<Failing />);
+  await user.click(await screen.findByRole('button', { name: 'Start' }));
+  await screen.findByRole('dialog', { name: 'Playing along' });
+  act(() => screen.getByTestId('fail').click());
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('says where the walkthrough is to the pages', async () => {
+  const Where = () => <p data-testid="stop">{useWalkthroughStop() ?? 'none'}</p>;
+  const { user } = renderInApp(
+    <WalkthroughGuide>
+      <Where />
+      <WalkthroughButton />
+    </WalkthroughGuide>,
+  );
+  expect(screen.getByTestId('stop')).toHaveTextContent('none');
+  await user.click(screen.getByRole('button', { name: 'Walkthrough' }));
+  await user.click(screen.getByRole('button', { name: /For students/ }));
+  await user.click(screen.getByRole('button', { name: 'Start' }));
+  await screen.findByRole('dialog', { name: 'Playing along' });
+  await user.click(screen.getByRole('button', { name: 'Next' }));
+  await screen.findByRole('dialog', { name: 'Your music' });
+  expect(screen.getByTestId('stop')).toHaveTextContent('songs');
+  await user.keyboard('{Escape}');
+  await user.click(screen.queryByRole('button', { name: 'End the walkthrough' }) ?? document.body);
+  expect(screen.getByTestId('stop')).toHaveTextContent('none');
 });

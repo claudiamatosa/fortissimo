@@ -17,9 +17,11 @@ import {
   type Step,
   type Update,
 } from '@/core/engine/types';
+import { pieceOf } from '@/core/pieces/catalogue';
+import { loadPiece } from '@/core/pieces/loadPiece';
 import { isCopied, linkedFile, outdated, unlinked, withCopy } from '@/core/project/copy';
 import { moveEndings } from '@/core/project/endings';
-import { EXAMPLE_ID, exampleSong, isExample } from '@/core/project/example';
+import { EXAMPLE_ID, EXAMPLE_PIECE, exampleSong, isExample } from '@/core/project/example';
 import { WORTH_RETRYING } from '@/core/project/failures';
 import {
   applyHistory,
@@ -123,6 +125,12 @@ export function ProjectProvider({
   const [songs, setSongs] = useState<SavedSong[]>();
   // A file with several pieces, until the person has chosen what to add.
   const [adding, setAdding] = useState<{ file: MusicFile; savedAt: number; pieces: PieceToAdd[] }>();
+  const [choosing, setChoosing] = useState<string>();
+  const [pieceProblem, setPieceProblem] = useState<string>();
+  // Known at once, so that a second press doesn't make a second song.
+  const isChoosing = useRef(false);
+  // The piece is ready, but the page it was chosen on can still be pressed until Practice appears.
+  const isLeaving = useRef(false);
   const running = useRef<AbortController>(null);
   // The details typed for the song being made. A ref as well, for the work that is already running to read at its end.
   const typed = useRef<SongDetails>(undefined);
@@ -173,6 +181,7 @@ export function ProjectProvider({
   const isBlankPage = useRef(false);
   useLayoutEffect(() => {
     page.current = pathname;
+    if (isLeaving.current) isChoosing.current = isLeaving.current = false;
     isBlankPage.current = state === BLANK;
   }, [pathname, state]);
 
@@ -392,6 +401,32 @@ export function ProjectProvider({
     void navigate(songPath(song.id, 'compose'), { state: BLANK });
   };
 
+  const choosePiece = async (id: string) => {
+    const piece = pieceOf(id);
+    if (!piece || isChoosing.current) return;
+    isChoosing.current = true;
+    const from = page.current;
+    setPieceProblem(undefined);
+    try {
+      if (!(await mayReplaceSong())) return;
+      setChoosing(id);
+      const song = await loadPiece(piece);
+      // Someone who has gone elsewhere in the meantime isn't brought back.
+      if (page.current !== from) return;
+      setHardToRead(undefined);
+      setProblem(undefined);
+      setProject(song);
+      isLeaving.current = true;
+      void navigate(songPath(song.id, 'practice'));
+    } catch (error) {
+      console.error(error);
+      setPieceProblem(id);
+    } finally {
+      if (!isLeaving.current) isChoosing.current = false;
+      setChoosing(undefined);
+    }
+  };
+
   /** A file with several pieces is listed, for the person to choose from. It opens no song. */
   const listMusic = async (file: File) => {
     const music = await readMusicFile(file);
@@ -436,17 +471,26 @@ export function ProjectProvider({
 
   const openSong = useCallback(
     async (id: string) => {
-      if (id === EXAMPLE_ID) {
-        // Made here each time, so a walkthrough never depends on what is kept.
-        opening.current = undefined;
-        setHardToRead(undefined);
-        setProject(exampleSong());
-        setProblem(undefined);
-        return;
-      }
       if (opening.current === id) return;
       opening.current = id;
       setHardToRead(undefined);
+      if (id === EXAMPLE_ID) {
+        // Made each time, so a walkthrough never depends on what is kept.
+        setPieceProblem(undefined);
+        const example = await exampleSong().catch((error) => void console.error(error));
+        if (opening.current !== id) return;
+        opening.current = undefined;
+        // Someone who has left the walkthrough in the meantime keeps the song that is open now.
+        if (!page.current.includes(EXAMPLE_ID)) return;
+        if (example) {
+          setProject(example);
+          setProblem(undefined);
+        } else {
+          setPieceProblem(EXAMPLE_PIECE);
+          void navigate(PATHS.songs, { replace: true });
+        }
+        return;
+      }
       const song = await library.open(id).catch((error) => void console.error(error));
       // Another song may have been asked for while this one was being read.
       if (opening.current !== id) return;
@@ -583,6 +627,10 @@ export function ProjectProvider({
     leaveHardToRead: () => setHardToRead(undefined),
     // Any browser will do when the work is done elsewhere.
     speed: async () => (chosenServer() ? 'fast' : engine.speed()),
+    choosePiece,
+    choosing,
+    pieceProblem,
+    dismissPieceProblem: () => setPieceProblem(undefined),
     startSong,
     openFile,
     opened,

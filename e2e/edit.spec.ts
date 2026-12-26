@@ -148,6 +148,7 @@ test('saves changes in the file', async ({ page }) => {
   await score(page).press('ArrowRight');
   await score(page).press('Delete');
   const file = await download(page, SAVE_FILE);
+  await saved(page);
   await openApp(page);
   await page
     .getByLabel('Open saved music')

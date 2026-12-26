@@ -39,6 +39,15 @@ test('reopens a saved song with its music, audio, changes and place', async () =
   expect(original?.left[0]).toBeCloseTo(0.5, 3);
 });
 
+test('keeps the piece that a song was made from, in a file that earlier versions can open', async () => {
+  const { strFromU8, unzipSync } = await import('fflate');
+  const version = async (file: Blob) =>
+    JSON.parse(strFromU8(unzipSync(new Uint8Array(await file.arrayBuffer()))['project.json'])).version;
+  const file = savePracticeFile(sheetProject({}, { starter: 'ode-to-joy' }));
+  expect(await openPracticeFile(file)).toMatchObject({ starter: 'ode-to-joy' });
+  expect(await version(file)).toBe(await version(savePracticeFile(sheetProject())));
+});
+
 test('rejects a file that is not a practice file', async () => {
   await expect(openPracticeFile(new Blob(['hello']))).rejects.toMatchObject({ reason: 'not-practice' });
 });

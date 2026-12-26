@@ -1,9 +1,15 @@
-import { expect, test } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { EXAMPLE_ID, exampleSong, isExample } from './example';
 import { newSong } from './newSong';
 
-test('the example is a short song from sheet music, with a backing', () => {
-  const song = exampleSong();
+beforeEach(() => {
+  vi.stubGlobal('fetch', async () => new Response(readFileSync('src/core/pieces/music/ode-to-joy.mxl')));
+});
+afterEach(() => void vi.unstubAllGlobals());
+
+test('the example is a short song from sheet music, with a backing', async () => {
+  const song = await exampleSong();
   expect(song).toMatchObject({ id: EXAMPLE_ID, title: 'Ode to Joy', composer: 'L. van Beethoven' });
   expect(song.sheet).toMatchObject({ measures: 16, bpm: 100, key: { fifths: 2 } });
   expect(song.sheet!.notes).toHaveLength(62);
@@ -11,7 +17,7 @@ test('the example is a short song from sheet music, with a backing', () => {
   expect(song.settings.accompaniment).toBe('backing-metronome');
 });
 
-test('only the example is the example', () => {
-  expect(isExample(exampleSong())).toBe(true);
+test('only the example is the example', async () => {
+  expect(isExample(await exampleSong())).toBe(true);
   expect(isExample(newSong('Mine'))).toBe(false);
 });

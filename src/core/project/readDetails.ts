@@ -3,6 +3,7 @@ import { BRIGHTEST, VOLUMES, type Volumes, WARMEST } from '@/core/audio/sound';
 import type { VoicePiece } from '@/core/recording/pieces';
 import type { Take } from '@/core/recording/take';
 import { barFinder, totalLength } from '@/core/score/bars';
+import { INSTRUMENTS } from '@/core/score/instruments';
 import { endOf } from '@/core/score/items';
 import type { Offset, PencilColour, PencilMark, TimedPoint } from '@/core/score/marks';
 import { LONGEST_MOVEMENT_TITLE } from '@/core/score/movements';
@@ -36,7 +37,7 @@ import type { Idea, KeptMusic } from './kept';
 import { MOST_ENDINGS, MOST_IDEAS } from './limits';
 import { isLink } from './link';
 import { isShortEnough, RING } from './longest';
-import { isPianoShortEnough } from './piano';
+import { playable } from './piano';
 import type { Accompaniment, Project } from './types';
 
 export type Details = Omit<Project, 'id' | 'original' | 'backing'>;
@@ -137,6 +138,7 @@ export function readDetails(value: unknown): Details {
     fileName: text(song.fileName),
     ...(song.composer !== undefined && { composer: text(song.composer) }),
     ...(song.link !== undefined && { link: link(song.link) }),
+    ...(song.starter !== undefined && { starter: starter(song.starter) }),
     duration: number(song.duration, 0, sheet ? LONGEST_SHEET + RING : LONGEST_SAVED),
     melody,
     grid,
@@ -381,6 +383,12 @@ function readPieces(value: unknown, total: number): VoicePiece[] {
   });
 }
 
+/** The name of a piece in the catalogue. It may be one that only a later version has. */
+function starter(value: unknown): string {
+  check(typeof value === 'string' && /^[a-z0-9-]{1,60}$/.test(value), 'starter');
+  return value;
+}
+
 /** The notes of a piano part, which the backing is made from each time the song opens. */
 function readPiano(value: unknown, grid: BeatGrid): PlacedNote[] {
   const piano = list(value, MOST_NOTES, (item) => {
@@ -389,11 +397,13 @@ function readPiano(value: unknown, grid: BeatGrid): PlacedNote[] {
       start: whole(note.start, 0, MOST_TICKS),
       length: whole(note.length, 1, MOST_TICKS),
       midi: whole(note.midi, 21, 108),
+      ...(note.instrument !== undefined && { instrument: oneOf(INSTRUMENTS, note.instrument) }),
     };
   });
   // Making its sound takes as long as the notes sound, so a file can't ask for hours of it.
-  check(isPianoShortEnough(piano, grid), 'piano');
-  return piano;
+  const played = playable(piano, grid);
+  check(played !== undefined, 'piano');
+  return played;
 }
 
 /** Only said for the second one. */

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { mixStereo, renderMetronome, renderPiano, renderViolin } from './render';
+import { renderEnsemble } from './ensemble';
+import { mixStereo, renderMetronome, renderViolin } from './render';
 import { encodeWav } from './wav';
 
 const clicks = [0, 0.5, 1, 1.5, 2, 2.5].map((time, i) => ({ time, strong: i % 4 === 0 }));
@@ -37,27 +38,27 @@ test('writes a standard stereo WAV file', async () => {
   expect([44, 46, 48, 50].map((at) => wav.getInt16(at, true))).toEqual([0, -32767, 32767, 0]);
 });
 
-describe('renderPiano', () => {
+describe('the piano', () => {
   const RATE = 8000;
   const level = (samples: Float32Array, from: number, to: number) =>
     Math.max(...samples.slice(Math.round(from * RATE), Math.round(to * RATE)).map(Math.abs));
 
   test('is silent before the first note and sounds during each note', () => {
-    const out = renderPiano([{ start: 0.5, end: 1, midi: 60 }], 2, RATE);
+    const out = renderEnsemble([{ start: 0.5, end: 1, midi: 60 }], 2, RATE);
     expect(out).toHaveLength(2 * RATE);
     expect(level(out, 0, 0.49)).toBe(0);
     expect(level(out, 0.5, 0.6)).toBeGreaterThan(0.05);
   });
 
   test('fades after the attack, and stops soon after the note ends', () => {
-    const out = renderPiano([{ start: 0, end: 1.5, midi: 60 }], 3, RATE);
+    const out = renderEnsemble([{ start: 0, end: 1.5, midi: 60 }], 3, RATE);
     expect(level(out, 1.2, 1.4)).toBeLessThan(level(out, 0, 0.2));
     expect(level(out, 1.8, 3)).toBe(0);
   });
 
   test('never goes past full scale, even with many notes at once', () => {
     const chord = Array.from({ length: 10 }, (_, i) => ({ start: 0, end: 1, midi: 48 + i * 3 }));
-    expect(level(renderPiano(chord, 1, RATE), 0, 1)).toBeLessThanOrEqual(1);
+    expect(level(renderEnsemble(chord, 1, RATE), 0, 1)).toBeLessThanOrEqual(1);
   });
 });
 

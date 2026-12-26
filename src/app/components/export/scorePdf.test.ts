@@ -4,6 +4,9 @@ import { scorePdf } from './scorePdf';
 const pdf = vi.hoisted(() => ({
   addPage: vi.fn(),
   svg: vi.fn(),
+  text: vi.fn(),
+  setFontSize: vi.fn(),
+  splitTextToSize: vi.fn((text: string) => [text]),
   output: vi.fn(() => 'the pdf'),
 }));
 const sheet = vi.hoisted(() => ({ load: vi.fn() }));
@@ -56,4 +59,15 @@ test('cleans up after a failure', async () => {
   sheet.load.mockRejectedValue(new Error('bad score'));
   await expect(scorePdf('<xml/>')).rejects.toThrow('bad score');
   expect(document.body).toBeEmptyDOMElement();
+});
+
+test('writes the credit once, at the end of the last page', async () => {
+  await scorePdf('<xml/>', [], 'Music by L. van Beethoven.');
+  expect(pdf.text).toHaveBeenCalledExactlyOnceWith(['Music by L. van Beethoven.'], 105, expect.any(Number), {
+    align: 'center',
+  });
+  expect(pdf.text.mock.invocationCallOrder[0]).toBeGreaterThan(pdf.svg.mock.invocationCallOrder[1]);
+  vi.clearAllMocks();
+  await scorePdf('<xml/>');
+  expect(pdf.text).not.toHaveBeenCalled();
 });

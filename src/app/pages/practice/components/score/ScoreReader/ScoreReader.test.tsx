@@ -197,3 +197,11 @@ test('says nothing more when playback moves while stopped', () => {
   rerender({ position: NOTE * 8, playing: false, place: 'Bar 3 of 8 · Beat 1' });
   expect(announced()).toBe('');
 });
+
+test('credits a starter piece at the end of the music, and nothing else', () => {
+  const { unmount } = renderInApp(<ScoreReader position={0} />, { open: sampleOpen({ starter: 'ode-to-joy' }) });
+  expect(screen.getByTestId('piece-credit')).toHaveTextContent('Typeset for fortissimo from Beethovens Werke');
+  unmount();
+  renderInApp(<ScoreReader position={0} />, { open: sampleOpen() });
+  expect(screen.queryByTestId('piece-credit')).not.toBeInTheDocument();
+});

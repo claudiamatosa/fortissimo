@@ -8,7 +8,7 @@ const chrome = {
 
 /** What other browsers than Chrome run: opening, playing and editing saved songs. */
 const SAVED_SONGS =
-  /(compose|copies|edit\w*|endings|fullScreen|import|navigation|pencil|practice|exports|recording|songs|walkthrough)\.spec/;
+  /(compose|copies|edit\w*|endings|fullScreen|import|navigation|pencil|pieces|practice|exports|recording|songs|walkthrough)\.spec/;
 
 export default defineConfig({
   testDir: './e2e',

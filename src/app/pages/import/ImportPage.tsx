@@ -2,12 +2,16 @@ import { type ReactNode, useState } from 'react';
 import { AppShell } from '@/app/components/layout/AppShell/AppShell';
 import { MessageBar } from '@/app/components/layout/MessageBar/MessageBar';
 import { SidePage } from '@/app/components/layout/SidePage/SidePage';
+import { PieceProblem } from '@/app/components/pieces/PieceProblem/PieceProblem';
 import { StepsPanel } from '@/app/components/progress/StepsPanel/StepsPanel';
 import { useServerHost } from '@/app/hooks/useServer';
+import { useSongs } from '@/app/hooks/useSongs';
+import { PieceList } from '@/app/pages/import/components/pieces/PieceList/PieceList';
 import { ProblemSheet } from '@/app/pages/import/components/problems/ProblemSheet/ProblemSheet';
 import { DropZone } from '@/app/pages/import/components/upload/DropZone/DropZone';
 import { OutputOverview } from '@/app/pages/import/components/upload/OutputOverview/OutputOverview';
 import { isAudioFile } from '@/core/audio/formats';
+import { offeredPieces } from '@/core/pieces/catalogue';
 import { ACCEPTED_FILES as SAVED_FILES } from '@/core/project/practiceFile';
 import { useProjectStore } from '@/core/project/projectStore';
 import { fromFile, fromPictures, isPicturedMusic, ACCEPTED_FILES as MUSIC_FILES } from '@/core/project/sources';
@@ -32,7 +36,10 @@ export function ImportPage() {
     readAnyway,
     leaveHardToRead,
     startSong,
+    choosePiece,
+    choosing,
   } = useProjectStore();
+  const songs = useSongs();
   const isPhone = useMediaQuery(SMALL_SCREEN);
   const host = useServerHost();
   // A recording chosen in a browser without WebGPU, waiting for the person to decide.
@@ -96,6 +103,9 @@ export function ImportPage() {
   );
   const waiting = slowFile?.name ?? (refused ? undefined : hardToRead);
 
+  // Once the songs have been read, so that none shows that is already there.
+  const pieces = songs && !waiting ? offeredPieces(songs) : [];
+
   let panel: ReactNode = <OutputOverview onCompose={() => void startSong()} />;
   if (waiting)
     panel = (
@@ -110,6 +120,8 @@ export function ImportPage() {
       title={song?.title ?? t('import.title')}
       songTitle={Boolean(song)}
       panel={panel}
+      // The list is long on a phone, and the bar would cover a third of it.
+      barAtEnd={isPhone && pieces.length > 0}
       bar={
         song ? (
           <MessageBar title={t('import.notMade', { name: song.title })}>{t('import.others')}</MessageBar>
@@ -144,11 +156,16 @@ export function ImportPage() {
           {t(`failure.${problem.reason}.text`)}
         </ProblemSheet>
       ) : (
-        <DropZone
-          accept={ACCEPTED_FILES}
-          onFiles={(files) => void importFiles(files)}
-          onSaved={(file, link) => void openFile(file, link)}
-        />
+        <>
+          <DropZone
+            accept={ACCEPTED_FILES}
+            onFiles={(files) => void importFiles(files)}
+            onSaved={(file, link) => void openFile(file, link)}
+            compact={pieces.length > 0}
+          />
+          <PieceList pieces={pieces} choosing={choosing} onChoose={(id) => void choosePiece(id)} />
+          <PieceProblem />
+        </>
       )}
       {slowFile
         ? question(

@@ -367,6 +367,14 @@ test('keeps the composer and the place someone stopped at, and checks both', () 
     expect(() => readDetails(roundTrip({ ...sheetDetails, ...bad }))).toThrow();
 });
 
+test('keeps the piece that a song was made from, even one that this version doesn’t have', () => {
+  const song = (starter: unknown) => readDetails(roundTrip({ ...sheetDetails, starter }));
+  expect(song('ode-to-joy')).toMatchObject({ starter: 'ode-to-joy' });
+  expect(song('a-later-piece')).toMatchObject({ starter: 'a-later-piece' });
+  expect(readDetails(roundTrip(sheetDetails))).not.toHaveProperty('starter');
+  for (const bad of ['<b>', '', 'a'.repeat(200), 7]) expect(() => song(bad)).toThrow();
+});
+
 test('keeps the link to the original, only when it is a web page', () => {
   const link = 'https://imslp.org/wiki/Minuet_in_G';
   expect(readDetails(roundTrip({ ...sheetDetails, link }))).toMatchObject({ link });
@@ -489,13 +497,19 @@ test('checks the notes of a piano part', () => {
   const piano = [{ start: 0, length: 960, midi: 48 }];
   const song = (notes: unknown) => roundTrip({ ...sheetDetails, backing: undefined, piano: notes });
   expect(readDetails(song(piano)).piano).toEqual(piano);
+  const strings = [{ ...piano[0], instrument: 'strings' }];
+  expect(readDetails(song(strings)).piano).toEqual(strings);
   for (const wrong of [
     [{ start: -1, length: 960, midi: 48 }],
     [{ start: 0, length: 0, midi: 48 }],
     [{ start: 0, length: 960, midi: 200 }],
+    [{ start: 0, length: 960, midi: 48, instrument: 'kazoo' }],
     'notes',
   ])
     expect(() => readDetails(song(wrong))).toThrow();
+  // Strings can take too long where the piano doesn't, for example once the song is slower. The piano plays them then.
+  const long = Array.from({ length: 1000 }, () => ({ start: 0, length: 96_000, midi: 48, instrument: 'strings' }));
+  expect(readDetails(song(long)).piano).toEqual(long.map(({ instrument: _, ...rest }) => rest));
   // More sound than anyone could play would take hours to make.
   const busy = Array.from({ length: 10_000 }, (_, i) => ({ start: i * 10, length: 96_000, midi: 48 + (i % 30) }));
   expect(() => readDetails(song(busy))).toThrow();

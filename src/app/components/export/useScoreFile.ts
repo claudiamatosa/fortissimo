@@ -1,4 +1,6 @@
+import { useCreditText } from '@/app/components/credits/PieceCredit/useCreditText';
 import { partNames } from '@/app/helpers/partNames';
+import { pieceOf } from '@/core/pieces/catalogue';
 import { useOpenProject } from '@/core/project/projectStore';
 import { type Help, toMusicXml } from '@/core/score/musicxml';
 import type { Violin } from '@/core/score/types';
@@ -10,15 +12,21 @@ import { fileSlug } from '@/shared/text/format';
 export function useScoreFile() {
   const t = useT();
   const { project, score } = useOpenProject();
-  const { title, settings } = project;
+  const { title, composer, settings, starter } = project;
+  const creditOf = useCreditText();
+  const piece = pieceOf(starter);
+  const credit = piece && creditOf(piece);
+  const about = { composer, rights: credit };
   return {
     /** Without the ending. */
     name: `${fileSlug(title)}-${settings.difficulty.toLowerCase()}`,
+    /** Where the music comes from, when it is a piece of the app. */
+    credit,
     /** Both violins, or only one of them. */
     write: (help?: Help, violin?: Violin) => {
-      if (!violin) return toMusicXml(score, title, partNames(t, score), help);
+      if (!violin) return toMusicXml(score, title, partNames(t, score), help, about);
       const { other: _, ...alone } = withViolin(score, violin);
-      return toMusicXml(alone, title, t('violins.name', { violin }), help);
+      return toMusicXml(alone, title, t('violins.name', { violin }), help, about);
     },
   };
 }

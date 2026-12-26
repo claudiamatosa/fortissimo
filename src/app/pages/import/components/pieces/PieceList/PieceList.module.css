@@ -1,0 +1,103 @@
+.pieces {
+  flex: none;
+  padding: 0 var(--space-28) var(--space-20);
+}
+
+.pieces h2 {
+  font: var(--type-heading-panel);
+  font-size: 1.1875rem;
+  line-height: 26px;
+}
+
+.levels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-24);
+  margin-top: var(--space-12);
+}
+
+.levels h3 {
+  margin-bottom: 2px;
+  font: var(--type-body-compact);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+
+.levels ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.levels button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-4);
+  background: none;
+  color: var(--text-secondary);
+  text-align: left;
+}
+
+.levels button[aria-busy] {
+  cursor: progress;
+}
+
+.play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--action-play-edge);
+  border-radius: 50%;
+  background: var(--action-play);
+  color: var(--text-on-gold);
+}
+
+.play svg {
+  width: 14px;
+  height: 14px;
+}
+
+.words {
+  font: var(--type-body-compact);
+  font-size: 0.9375rem;
+  line-height: 21px;
+}
+
+.words strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--text-primary);
+}
+
+.levels button:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* On phones the levels follow each other, on a sheet of their own. */
+@media (max-width: 700px) {
+  .pieces {
+    padding: var(--space-20) var(--space-18);
+    border-top: 12px solid var(--background-app);
+  }
+
+  .levels {
+    grid-template-columns: 1fr;
+    gap: var(--space-18);
+    margin-top: var(--space-16);
+  }
+}

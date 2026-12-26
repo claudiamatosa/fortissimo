@@ -127,6 +127,13 @@ export interface ProjectStore {
   leaveHardToRead: () => void;
   /** How scores can be made here: on the graphics card, only on the processor, or not at all. */
   speed: () => Promise<Speed>;
+  /** Makes a song from a piece of the catalogue, by its id, and opens it in Practice. */
+  choosePiece: (id: string) => Promise<void>;
+  /** The piece whose music is being loaded. */
+  choosing?: string;
+  /** The piece whose music couldn't be loaded, until the notice about it is closed or another is chosen. */
+  pieceProblem?: string;
+  dismissPieceProblem: () => void;
   /** Opens an empty page to write a song in. */
   startSong: () => Promise<void>;
   /** `link` is the file itself, in browsers that can write to it again. A file with several pieces isn't linked. */

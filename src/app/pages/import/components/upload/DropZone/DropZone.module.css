@@ -206,3 +206,32 @@
     margin-top: 64px;
   }
 }
+
+/* As drawn with the pieces below. It still grows where the window is tall. */
+@media (min-width: 701px) {
+  .compact {
+    flex: 1 0 auto;
+    margin-bottom: var(--space-20);
+    padding: 2px var(--space-8) var(--space-16);
+  }
+
+  .compact .words {
+    margin-top: -8px;
+  }
+
+  .compact .kinds {
+    gap: var(--space-8);
+    max-width: 1000px;
+    margin-top: var(--space-12);
+  }
+
+  .compact .limits {
+    margin-top: var(--space-16);
+  }
+}
+
+@media (max-width: 700px) {
+  .compact {
+    flex: none;
+  }
+}

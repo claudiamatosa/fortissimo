@@ -16,7 +16,7 @@ import styles from './PrintDialog.module.css';
 /** Asks what to print with the notes, then makes a PDF. */
 export function PrintDialog({ onClose }: { onClose: () => void }) {
   const t = useT();
-  const { name, write } = useScoreFile();
+  const { name, write, credit } = useScoreFile();
   const [fingers, setFingers] = useState(true);
   const [which, setWhich] = useState<'all' | 'unusual'>('unusual');
   const { score, marks } = useOpenProject();
@@ -33,7 +33,7 @@ export function PrintDialog({ onClose }: { onClose: () => void }) {
       const music = write(shownHelp({ fingers: numbered }), violin);
       // Alone, either one is the first on the paper.
       const own = violin ? marks.filter(isOf(violin)).map((mark) => forViolin(mark, 1)) : marks;
-      const pdf = await scorePdf(music, pencil ? own : []);
+      const pdf = await scorePdf(music, pencil ? own : [], credit);
       download(`${name}${violin ? `-violin-${violin}` : ''}.pdf`, pdf);
       onClose();
     } catch {

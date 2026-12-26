@@ -1,8 +1,10 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
+import { PIECES } from '@/core/pieces/catalogue';
 import { fromFile } from '@/core/project/sources';
 import { makeScoresHere, makeScoresOn } from '@/core/server/setting';
 import { renderInApp } from '@/test/renderInApp';
+import { savedSong } from '@/test/songs';
 import { ImportPage } from './ImportPage';
 
 const file = new File(['x'], 'song.mp3');
@@ -182,4 +184,50 @@ test('shows that the music didn’t get to the server', () => {
   expect(screen.getByRole('complementary', { name: 'Making your violin score' })).toHaveTextContent(
     'Send the recording to your server Stopped here',
   );
+});
+
+const READY = 'Or start with a piece that’s ready to play';
+const ready = () => screen.queryByRole('region', { name: READY });
+
+test('offers only the pieces that aren’t among the songs', async () => {
+  const [here, ...others] = PIECES;
+  const { user, store } = renderInApp(<ImportPage />, { songs: [savedSong({ starter: here.id })] });
+  const buttons = within(ready()!).getAllByRole('button');
+  expect(buttons).toHaveLength(others.length);
+  expect(within(ready()!).queryByText(here.title)).not.toBeInTheDocument();
+  await user.click(within(ready()!).getByRole('button', { name: new RegExp(others[0].title) }));
+  expect(store.choosePiece).toHaveBeenCalledExactlyOnceWith(others[0].id);
+});
+
+test('gives the whole sheet to files when no piece is left, or before the songs have been read', () => {
+  const { unmount } = renderInApp(<ImportPage />, {
+    songs: PIECES.map(({ id }) => savedSong({ id, starter: id })),
+  });
+  const zone = () => screen.getByRole('group', { name: 'Add a recording or sheet music' });
+  expect(ready()).not.toBeInTheDocument();
+  expect(zone()).not.toHaveAttribute('data-compact');
+  unmount();
+  const reading = renderInApp(<ImportPage />, { songs: undefined });
+  expect(ready()).not.toBeInTheDocument();
+  reading.unmount();
+  renderInApp(<ImportPage />, { songs: [] });
+  expect(ready()).toBeInTheDocument();
+  expect(zone()).toHaveAttribute('data-compact');
+});
+
+test('leaves the pieces out while a file has a problem or waits for an answer', async () => {
+  const failed = renderInApp(<ImportPage />, { songs: [], problem: { reason: 'no-melody' } });
+  expect(ready()).not.toBeInTheDocument();
+  failed.unmount();
+  const { user } = renderInApp(<ImportPage />, { songs: [], ...slowly });
+  await user.upload(screen.getByLabelText('Choose a file'), file);
+  await screen.findByRole('dialog');
+  expect(screen.queryByRole('region', { name: READY, hidden: true })).not.toBeInTheDocument();
+});
+
+test('offers to try a piece again when it couldn’t be loaded', async () => {
+  const { user, store } = renderInApp(<ImportPage />, { songs: [], pieceProblem: 'frere-jacques' });
+  expect(screen.getByRole('alert')).toHaveTextContent('“Frère Jacques” didn’t load.');
+  await user.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(store.choosePiece).toHaveBeenCalledExactlyOnceWith('frere-jacques');
 });

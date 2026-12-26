@@ -1,19 +1,23 @@
 import { act, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
+import { PIECES } from '@/core/pieces/catalogue';
+import type { ProjectStore } from '@/core/project/projectStore';
 import { makeScoresHere, makeScoresOn } from '@/core/server/setting';
 import type { WalkthroughPlace } from '@/core/walkthrough/walkthroughs';
 import { renderInApp } from '@/test/renderInApp';
+import { savedSong } from '@/test/songs';
 import { WalkthroughStop } from './WalkthroughStop';
 
 afterEach(() => vi.unstubAllGlobals());
 
-const setUp = (place: WalkthroughPlace, part?: string) => {
+const setUp = (place: WalkthroughPlace, part?: string, state: Partial<ProjectStore> = {}) => {
   const onMove = vi.fn();
   const view = renderInApp(
     <>
       {part && <div data-walkthrough={part} />}
       <WalkthroughStop place={place} onMove={onMove} />
     </>,
+    state,
   );
   return { ...view, onMove };
 };
@@ -114,4 +118,15 @@ test('says where scores are made, on this device or on a server', async () => {
   setUp({ at: 0, name: 'teacher' }, 'add');
   expect(await screen.findByRole('dialog')).toHaveTextContent('made on your server, then kept in this app');
   makeScoresHere();
+});
+
+test('mentions the pieces that are ready to play while there are any left', async () => {
+  const sentence = 'There are also pieces below the box that are ready to play.';
+  const { unmount } = setUp({ at: 2, name: 'student' });
+  expect(await screen.findByRole('dialog', { name: 'Adding new music' })).toHaveTextContent(sentence);
+  unmount();
+  setUp({ at: 2, name: 'student' }, undefined, {
+    songs: PIECES.map(({ id }) => savedSong({ id, starter: id })),
+  });
+  expect(await screen.findByRole('dialog', { name: 'Adding new music' })).not.toHaveTextContent(sentence);
 });

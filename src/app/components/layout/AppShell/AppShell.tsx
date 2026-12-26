@@ -18,6 +18,8 @@ interface AppShellProps {
   panel: ReactNode;
   /** The bar below, in place of the playback bar. */
   bar: ReactNode;
+  /** The bar comes after everything else on the page, and scrolls with it, instead of always being in view. */
+  barAtEnd?: boolean;
   /** What is on the sheet of music. */
   children: ReactNode;
   /** Where the panel says as much, phones have room for only that. */
@@ -25,7 +27,7 @@ interface AppShellProps {
 }
 
 /** Around the pages for adding music, which have no open song yet. It has the same parts as the pages of a song. */
-export function AppShell({ title, songTitle, panel, bar, children, hidesSheetOnPhones }: AppShellProps) {
+export function AppShell({ title, songTitle, panel, bar, barAtEnd, children, hidesSheetOnPhones }: AppShellProps) {
   const t = useT();
   const host = useServerHost();
   useWindowTitle(title);
@@ -42,8 +44,9 @@ export function AppShell({ title, songTitle, panel, bar, children, hidesSheetOnP
       <main id="content" className={styles.main} tabIndex={-1}>
         <div className={cx(styles.sheet, hidesSheetOnPhones && styles.hidden)}>{children}</div>
         {panel}
+        {barAtEnd && <div className={styles.end}>{bar}</div>}
       </main>
-      {bar}
+      {!barAtEnd && bar}
       <footer className={styles.private} data-colours="dark">
         <p>{host ? t('app.server', { host }) : t('app.private')}</p>
         <WalkthroughButton />

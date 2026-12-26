@@ -101,7 +101,8 @@ test('plays slower at the same place, and remembers the speed', async ({ page })
   await expect(time).toHaveText(/of 0:2\d$/);
   const position = page.getByRole('slider', { name: 'Position' });
   await page.getByRole('button', { name: 'Play', exact: true }).click();
-  await expect.poll(async () => Number(await position.inputValue())).toBeGreaterThan(0.3);
+  // Four beats are counted in first, which takes more than three seconds at this speed.
+  await expect.poll(async () => Number(await position.inputValue()), { timeout: 15_000 }).toBeGreaterThan(0.3);
   const from = Number(await position.inputValue());
   const started = Date.now();
   await page.waitForTimeout(2000);
@@ -170,7 +171,7 @@ test('marks the beat while playing', async ({ page }) => {
   await expect(marker).toHaveCount(0);
   const beats = await recordText(page, '[data-testid=beat-marker]', 'data-beat');
   await page.getByRole('button', { name: 'Play', exact: true }).click();
-  await expect.poll(async () => (await beats()).join('')).toMatch(/^12341/);
+  await expect.poll(async () => (await beats()).join(''), { timeout: 15_000 }).toMatch(/^12341/);
   await page.getByRole('button', { name: 'Pause' }).click();
   await expect(marker).toHaveCount(0);
 });
@@ -190,11 +191,13 @@ test('spreads beats evenly through empty measures, even when they are joined', a
     await score.press('ArrowRight');
   }
   const bands = async (beats: number) => {
-    const found = [];
+    const found: { left: number; width: number }[] = [];
     for (let beat = 0; beat < beats; beat++) {
       await page.getByRole('slider', { name: 'Position' }).fill(String(6.1 + beat / 2));
       await expect(page.getByTestId('measure')).toContainText(
         `Bar ${4 + Math.floor(beat / 4)} of 6 · Beat ${(beat % 4) + 1}`,
+        // Longer than a beat, and short enough to measure again before the song ends.
+        { timeout: 1000 },
       );
       const box = await page
         .getByTestId('beat-marker')
@@ -203,17 +206,20 @@ test('spreads beats evenly through empty measures, even when they are joined', a
     }
     return found;
   };
-  const expectEven = (found: { left: number; width: number }[]) => {
-    for (const { width } of found) expect(Math.abs(width - found[0].width)).toBeLessThanOrEqual(2);
-    for (let i = 1; i < found.length; i++) expect(found[i].left).toBeGreaterThan(found[i - 1].left);
-  };
+  // The music goes on while the bands are measured, so a slow moment can catch one before it moves, or after.
+  const expectEven = (beats: number) =>
+    expect(async () => {
+      const found = await bands(beats);
+      for (const { width } of found) expect(Math.abs(width - found[0].width)).toBeLessThanOrEqual(2);
+      for (let i = 1; i < found.length; i++) expect(found[i].left).toBeGreaterThan(found[i - 1].left);
+    }).toPass({ timeout: 15_000 });
   await page.getByRole('button', { name: 'Play', exact: true }).click();
-  expectEven(await bands(4));
+  await expectEven(4);
   // Practice joins the two empty measures into one long rest.
   await toPractice(page);
   await page.locator('.vf-note').first().waitFor();
   await page.getByRole('button', { name: 'Play', exact: true }).click();
-  expectEven(await bands(8));
+  await expectEven(8);
 });
 
 test('changes the volume and the violin tone without stopping, and remembers them', async ({ page, isMobile }) => {
@@ -295,13 +301,19 @@ test('keeps the playback bar small up to an upright tablet, and the buttons in r
   const bar = page.getByRole('region', { name: 'Playback' });
   const play = page.getByRole('button', { name: 'Play', exact: true });
   const speed = page.getByRole('button', { name: /^Speed/ });
+  const position = page.getByRole('slider', { name: 'Position' });
+  const size = (await page.evaluate(() => matchMedia('(pointer: coarse)').matches)) ? 56 : 48;
   for (const [width, height] of [
     [390, 844],
     [834, 1112],
     [1024, 768],
   ]) {
     await page.setViewportSize({ width, height });
-    await expect.poll(async () => (await play.boundingBox())?.height, `${width}`).toBe(56);
+    await expect.poll(async () => (await play.boundingBox())?.height, `${width}`).toBe(size);
+    // The handle of the slider is 22 px high, and it starts right above the button.
+    const slider = (await position.boundingBox())!;
+    const handleEnds = slider.y + slider.height / 2 + 11;
+    expect((await play.boundingBox())!.y - handleEnds, `${width}`).toBeGreaterThanOrEqual(3);
     expect((await speed.boundingBox())?.height, `${width}`).toBe(52);
     expect((await bar.boundingBox())!.height, `${width}`).toBeLessThanOrEqual(170);
   }

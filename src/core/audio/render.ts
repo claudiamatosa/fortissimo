@@ -93,30 +93,31 @@ function pianoCycle(harmonics: number) {
 export const pianoSounds = ({ start, end }: TimedNote) =>
   Math.min(end - start, Math.log(1 / PIANO_QUIET) / 2.5) + PIANO_RELEASE;
 
-/** A simple struck string: a few harmonics that fade from the start, then stop after the note's end. */
-export function renderPiano(notes: TimedNote[], duration: number, rate: number) {
-  const out = new Float32Array(Math.ceil(duration * rate));
+/** Adds a simple struck string: a few harmonics that fade from the start, then stop after the note's end. */
+export function addPiano(out: Float32Array, note: TimedNote, rate: number) {
   const decay = Math.exp(-2.5 / rate);
-  for (const note of notes) {
-    const from = Math.max(0, Math.round(note.start * rate));
-    const heard = Math.round((pianoSounds(note) - PIANO_RELEASE) * rate);
-    const release = Math.min(Math.round(note.end * rate), from + heard);
-    const to = Math.min(out.length, release + Math.round(PIANO_RELEASE * rate));
-    const pitch = 440 * 2 ** ((note.midi - 69) / 12);
-    const cycle = pianoCycle(PIANO_HARMONICS.filter((_, h) => pitch * (h + 1) < rate * 0.45).length);
-    const step = (CYCLE * pitch) / rate;
-    let phase = 0;
-    let level = 0.2;
-    for (let i = from; i < to; i++) {
-      const at = Math.floor(phase);
-      const sample = cycle[at] + (phase - at) * (cycle[at + 1] - cycle[at]);
-      const attack = Math.min(1, ((i - from) / rate) * 400);
-      const fade = i < release ? 1 : 1 - (i - release) / (to - release);
-      out[i] += sample * level * attack * fade;
-      level *= decay;
-      phase = (phase + step) % CYCLE;
-    }
+  const from = Math.max(0, Math.round(note.start * rate));
+  const heard = Math.round((pianoSounds(note) - PIANO_RELEASE) * rate);
+  const release = Math.min(Math.round(note.end * rate), from + heard);
+  const to = Math.min(out.length, release + Math.round(PIANO_RELEASE * rate));
+  const pitch = 440 * 2 ** ((note.midi - 69) / 12);
+  const cycle = pianoCycle(PIANO_HARMONICS.filter((_, h) => pitch * (h + 1) < rate * 0.45).length);
+  const step = (CYCLE * pitch) / rate;
+  let phase = 0;
+  let level = 0.2;
+  for (let i = from; i < to; i++) {
+    const at = Math.floor(phase);
+    const sample = cycle[at] + (phase - at) * (cycle[at + 1] - cycle[at]);
+    const attack = Math.min(1, ((i - from) / rate) * 400);
+    const fade = i < release ? 1 : 1 - (i - release) / (to - release);
+    out[i] += sample * level * attack * fade;
+    level *= decay;
+    phase = (phase + step) % CYCLE;
   }
+}
+
+/** Lowers a whole backing where many notes at once would clip. */
+export function lowerPeak(out: Float32Array) {
   let peak = 0;
   for (const v of out) peak = Math.max(peak, Math.abs(v));
   if (peak > 0.9) for (let i = 0; i < out.length; i++) out[i] *= 0.9 / peak;

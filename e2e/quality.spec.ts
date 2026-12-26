@@ -222,6 +222,22 @@ const screens: Record<string, (page: Page) => Promise<unknown>> = {
     await page.goto('/?engine=ok');
     await page.getByRole('heading', { name: 'Shall we practise?' }).waitFor();
   },
+  'a piece that is ready to play': async (page) => {
+    await screens['no songs'](page);
+    await page.getByRole('button', { name: /Ode to Joy/ }).click();
+    await page.getByTestId('piece-credit').waitFor();
+    await page.locator('.vf-note').first().waitFor();
+  },
+  'adding music with a piece missing': async (page) => {
+    await screens['a piece that is ready to play'](page);
+    await openApp(page);
+    await page.getByRole('region', { name: 'Or start with a piece that’s ready to play' }).waitFor();
+  },
+  'your music in a walkthrough': async (page) => {
+    await screens['a stop of a walkthrough'](page);
+    await page.getByRole('dialog').getByRole('button', { name: 'Next', exact: true }).click();
+    await page.locator('[data-song]').first().waitFor({ state: 'attached' });
+  },
   'songs without a copy': async (page) => {
     await screens.songs(page);
     await page.clock.setSystemTime(Date.now() + 8 * 86_400_000);

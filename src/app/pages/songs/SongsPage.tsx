@@ -1,12 +1,15 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { TopBar } from '@/app/components/layout/TopBar/TopBar';
 import { Logo } from '@/app/components/navigation/Logo/Logo';
 import { ShortcutsBar } from '@/app/components/navigation/ShortcutsBar/ShortcutsBar';
+import { PieceProblem } from '@/app/components/pieces/PieceProblem/PieceProblem';
 import { useShortcuts } from '@/app/hooks/useShortcuts';
 import { useSongs } from '@/app/hooks/useSongs';
+import { useWalkthroughStop } from '@/app/hooks/useWalkthrough';
 import { useWindowTitle } from '@/app/hooks/useWindowTitle';
 import { PATHS } from '@/app/routing/paths';
+import { sampleSongs } from '@/core/pieces/samples';
 import { ACCEPTED_FILES } from '@/core/project/practiceFile';
 import { useProjectStore } from '@/core/project/projectStore';
 import { Button } from '@/design-system/components/actions/Button/Button';
@@ -33,7 +36,11 @@ import styles from './SongsPage.module.css';
 export function SongsPage() {
   const t = useT();
   const navigate = useNavigate();
-  const songs = useSongs();
+  const mine = useSongs();
+  // The walkthrough shows what this page is like with songs, to someone who has none yet.
+  const isSample = useWalkthroughStop() === 'songs' && mine?.length === 0;
+  const samples = useMemo(() => (isSample ? sampleSongs(Date.now()) : undefined), [isSample]);
+  const songs = samples ?? mine;
   const { problem, openFile, startSong } = useProjectStore();
   // Writing music needs room for the page and the tools.
   const canCompose = !useMediaQuery(SMALL_SCREEN);
@@ -132,8 +139,9 @@ export function SongsPage() {
           </>
         )}
       </main>
-      {songs && <CopiesReminder songs={songs} />}
-      {songs && <InstallSuggestion songs={songs} />}
+      {mine && <CopiesReminder songs={mine} />}
+      {mine && <InstallSuggestion songs={mine} />}
+      <PieceProblem />
       {songs && (
         <ShortcutsBar
           shortcuts={[

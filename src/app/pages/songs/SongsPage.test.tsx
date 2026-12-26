@@ -1,6 +1,9 @@
 import { screen, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
+import { WalkthroughContext } from '@/app/hooks/useWalkthrough';
 import type { InstallState } from '@/core/install/installState';
+import { PIECES } from '@/core/pieces/catalogue';
+import { SAMPLES } from '@/core/pieces/samples';
 import { renderInApp } from '@/test/renderInApp';
 import { savedSongs } from '@/test/songs';
 import { SongsPage } from './SongsPage';
@@ -149,4 +152,34 @@ test('suggests installing when there is nothing to remind about', () => {
   installState = 'prompt';
   renderInApp(<SongsPage />, { songs: songs.map((song) => ({ ...song, copy: { at: Date.now() } })) });
   expect(screen.getByText('fortissimo works as an app too')).toBeInTheDocument();
+});
+
+const inWalkthrough = (
+  <WalkthroughContext value={{ start: () => {}, stop: 'songs' }}>
+    <SongsPage />
+  </WalkthroughContext>
+);
+const samples = SAMPLES.flatMap((id) => PIECES.filter((piece) => piece.id === id)).map(({ title }) => title);
+
+test('shows sample songs while the walkthrough is here and there are none', () => {
+  const { unmount } = renderInApp(inWalkthrough, { songs: [] });
+  expect(rows()).toEqual(samples);
+  expect(screen.getByRole('region', { name: 'Recent songs' })).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Shall we practise?' })).not.toBeInTheDocument();
+  unmount();
+  renderInApp(<SongsPage />, { songs: [] });
+  expect(screen.getByRole('heading', { name: 'Shall we practise?' })).toBeInTheDocument();
+});
+
+test('shows only one’s own songs in the walkthrough when there are any', () => {
+  renderInApp(inWalkthrough, { songs: songs.slice(1, 2) });
+  expect(rows()).toEqual(['Northbound']);
+});
+
+test.each([{ songs: [] }, { songs }])('offers to try a piece again when it couldn’t be loaded', async (state) => {
+  const { user, store } = renderInApp(<SongsPage />, { ...state, pieceProblem: 'ode-to-joy' });
+  const notice = screen.getByRole('alert');
+  expect(notice).toHaveTextContent('“Ode to Joy” didn’t load.');
+  await user.click(within(notice).getByRole('button', { name: 'Try again' }));
+  expect(store.choosePiece).toHaveBeenCalledExactlyOnceWith('ode-to-joy');
 });

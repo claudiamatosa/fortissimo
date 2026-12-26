@@ -1,3 +1,4 @@
+import type { jsPDF } from 'jspdf';
 import { clearSpace, drawable } from '@/app/components/score/ScoreView/drawable';
 import type { PencilMark } from '@/core/score/marks';
 import { rowsOn, typeOn, writeOn } from './pencilOnPaper';
@@ -16,7 +17,17 @@ function quieten(page: SVGElement) {
   if (gray) for (const text of page.querySelectorAll('[class~="osmd-lyrics"] text')) text.setAttribute('fill', gray);
 }
 
-export async function scorePdf(musicXml: string, marks: PencilMark[] = []): Promise<Blob> {
+/** In points. */
+const CREDIT_SIZE = 7;
+/** Small, in the margin at the end of the page, in as many lines as it needs. */
+function writeCredit(pdf: jsPDF, credit: string) {
+  pdf.setFontSize(CREDIT_SIZE);
+  const lines: string[] = pdf.splitTextToSize(credit, A4.width - 30);
+  pdf.text(lines, A4.width / 2, A4.height - 4 - (lines.length - 1) * 3, { align: 'center' });
+}
+
+/** `credit` says where the music comes from, under the last line of it. */
+export async function scorePdf(musicXml: string, marks: PencilMark[] = [], credit?: string): Promise<Blob> {
   const [{ OpenSheetMusicDisplay }, { jsPDF }] = await Promise.all([
     import('opensheetmusicdisplay'),
     import('jspdf'),
@@ -50,6 +61,7 @@ export async function scorePdf(musicXml: string, marks: PencilMark[] = []): Prom
       await pdf.svg(page, { x: 0, y: 0, ...A4 });
       for (const typed of words) await typeOn(pdf, typed, A4.width / page.viewBox.baseVal.width);
     }
+    if (credit) writeCredit(pdf, credit);
     return pdf.output('blob');
   } finally {
     sheet.remove();

@@ -1,12 +1,14 @@
 import logo from '@/app/components/navigation/Logo/logo.svg?raw';
 import { useWalkthrough } from '@/app/hooks/useWalkthrough';
-import { PeekingSheets } from '@/app/pages/songs/components/welcome/PeekingSheets/PeekingSheets';
+import { PieceSheets } from '@/app/pages/songs/components/welcome/PieceSheets/PieceSheets';
 import { PATHS } from '@/app/routing/paths';
+import { PIECES } from '@/core/pieces/catalogue';
 import { ACCEPTED_FILES } from '@/core/project/practiceFile';
 import { useProjectStore } from '@/core/project/projectStore';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { ButtonLink } from '@/design-system/components/actions/ButtonLink/ButtonLink';
 import { FileButton } from '@/design-system/components/actions/FileButton/FileButton';
+import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
 import { cx } from '@/shared/text/cx';
@@ -17,7 +19,7 @@ import styles from './Welcome.module.css';
  * then "Open saved music" is the second button, in its place, and a sentence says where music can be written. */
 export function Welcome({ onCompose }: { onCompose?: () => void }) {
   const t = useT();
-  const { openFile } = useProjectStore();
+  const { openFile, choosePiece, choosing } = useProjectStore();
   const startWalkthrough = useWalkthrough();
   const drawn = { __html: logo };
   const open = (className: string | undefined, words: string) => (
@@ -36,6 +38,13 @@ export function Welcome({ onCompose }: { onCompose?: () => void }) {
       {t('songs.add')}
     </ButtonLink>
   );
+  const showMe = (
+    // A link to look at, but a button to press, as it starts the walkthrough on this page.
+    <button type="button" className={styles.showMe} onClick={() => startWalkthrough('student')}>
+      <Icon name="help" />
+      <span>{t('welcome.showMe')}</span>
+    </button>
+  );
   return (
     <div className={styles.welcome}>
       <div className={styles.main}>
@@ -43,13 +52,7 @@ export function Welcome({ onCompose }: { onCompose?: () => void }) {
         <span className={styles.logo} aria-hidden="true" dangerouslySetInnerHTML={drawn} />
         <div className={styles.words}>
           <h1 tabIndex={-1}>{t('welcome.title')}</h1>
-          <p>
-            {t('welcome.text')}{' '}
-            {/* A link to look at, but a button to press, as it starts the walkthrough on this page. */}
-            <button type="button" className={styles.showMe} onClick={() => startWalkthrough('student')}>
-              {t('welcome.showMe')}
-            </button>
-          </p>
+          <p>{t('welcome.text')}</p>
           {onCompose ? (
             <div className={cx(shared.actions, styles.actions)}>
               {add}
@@ -57,12 +60,14 @@ export function Welcome({ onCompose }: { onCompose?: () => void }) {
                 {t('welcome.compose')}
               </Button>
               {open(styles.action, t('file.open'))}
+              {showMe}
             </div>
           ) : (
             <>
               <div className={cx(shared.actions, styles.actions)}>
                 {add}
                 {open(styles.action, t('file.open'))}
+                {showMe}
               </div>
               <p className={styles.elsewhere}>{t('welcome.elsewhere')}</p>
             </>
@@ -70,8 +75,7 @@ export function Welcome({ onCompose }: { onCompose?: () => void }) {
         </div>
       </div>
       <div className={styles.end}>
-        <PeekingSheets />
-        <p className={styles.edge}>{t('songs.noneHint')}</p>
+        <PieceSheets pieces={PIECES} choosing={choosing} onChoose={(id) => void choosePiece(id)} />
       </div>
     </div>
   );

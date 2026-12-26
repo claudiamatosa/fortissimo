@@ -1,12 +1,21 @@
 import { createContext, use } from 'react';
-import type { WalkthroughName } from '@/core/walkthrough/walkthroughs';
+import type { Stop, WalkthroughName } from '@/core/walkthrough/walkthroughs';
 
 /** Starts a walkthrough, from the card before its first stop. */
 export type StartWalkthrough = (name: WalkthroughName) => void;
 
-export const WalkthroughContext = createContext<StartWalkthrough | undefined>(undefined);
+interface Walkthrough {
+  start: StartWalkthrough;
+  /** The stop that a walkthrough is at, while there is one. */
+  stop?: Stop;
+}
+
+export const WalkthroughContext = createContext<Walkthrough | undefined>(undefined);
 
 /** For what starts a walkthrough. Outside a WalkthroughGuide, as in a story, nothing starts. */
-export const useWalkthrough = (): StartWalkthrough => use(WalkthroughContext) ?? nothing;
+export const useWalkthrough = (): StartWalkthrough => use(WalkthroughContext)?.start ?? nothing;
+
+/** For a page that shows something else while a walkthrough is there. */
+export const useWalkthroughStop = (): Stop | undefined => use(WalkthroughContext)?.stop;
 
 const nothing = () => {};

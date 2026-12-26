@@ -100,3 +100,10 @@ test('prints both of two violins, or one with its own pencil marks', async () =>
   expect(vi.mocked(scorePdf).mock.lastCall![1]).toEqual([{ ...marks[0], id: 2 }]);
   expect(vi.mocked(download).mock.lastCall![0]).toBe('new-song-beginner-violin-2.pdf');
 });
+
+test('prints the credit of a starter piece', async () => {
+  vi.mocked(scorePdf).mockResolvedValue(new Blob());
+  const { user } = renderInApp(<PrintDialog onClose={() => {}} />, { open: sampleOpen({ starter: 'ode-to-joy' }) });
+  await user.click(save());
+  expect(vi.mocked(scorePdf).mock.lastCall![2]).toMatch(/^Music by L\. van Beethoven\./);
+});

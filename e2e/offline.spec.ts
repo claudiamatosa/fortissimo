@@ -16,10 +16,8 @@ async function openOnce(page: Page) {
   });
 }
 
-async function checkForUpdates(page: Page) {
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
-  await page.getByRole('button', { name: 'Check for updates' }).click();
-}
+const openSettings = (page: Page) => page.getByRole('button', { name: 'Settings', exact: true }).click();
+const update = (page: Page) => page.getByRole('button', { name: 'Update', exact: true });
 
 test('opens without a connection once it has been opened, and makes a score', async ({ page, context }) => {
   await openOnce(page);
@@ -39,13 +37,36 @@ test('opens a piece that is ready to play without a connection', async ({ page, 
   await expect(page.locator('.vf-note').first()).toBeVisible();
 });
 
-test('says this is the latest version, and when there is no connection to check with', async ({ page, context }) => {
+test('Settings shows right away that this is the latest version', async ({ page }) => {
   await openOnce(page);
-  await checkForUpdates(page);
+  await openSettings(page);
   await expect(page.getByRole('status').filter({ hasText: 'This is the latest version.' })).toBeVisible();
+  await expect(update(page)).toHaveCount(0);
+});
+
+test('Settings looks for updates once there is a connection', async ({ page, context }) => {
+  await openOnce(page);
   await context.setOffline(true);
-  await page.getByRole('button', { name: 'Check for updates' }).click();
+  await openSettings(page);
   await expect(page.getByRole('status').filter({ hasText: 'I can check once you’re online.' })).toBeVisible();
+  await context.setOffline(false);
+  await expect(page.getByRole('status').filter({ hasText: 'This is the latest version.' })).toBeVisible();
+});
+
+test('Settings has an Update button when a new version came while the app was open', async ({ page }) => {
+  await openOnce(page);
+  // Another address for the worker makes it a new one, as a new version of the app does.
+  await page.evaluate(async () => {
+    const changed = new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve));
+    await navigator.serviceWorker.register('./sw.js?new');
+    await changed;
+    document.body.dataset.version = 'old';
+  });
+  await openSettings(page);
+  await expect(page.getByRole('status').filter({ hasText: 'A new version is ready.' })).toBeVisible();
+  await update(page).click();
+  await expect(page.locator('body[data-version=old]')).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
 test.describe('pictures', () => {

@@ -1,37 +1,41 @@
-import { useState } from 'react';
-import { checkForUpdate, type UpdateCheck } from '@/core/offline/updates';
+import { useEffect, useState } from 'react';
+import { lookForUpdate, openUpdate, type UpdateCheck } from '@/core/offline/updates';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { useT } from '@/i18n/useT';
 
-/** What is said once checking has found something, or while it goes on. */
 const WORDS = {
   checking: 'updates.checking',
-  updating: 'updates.checking',
+  ready: 'updates.ready',
   latest: 'updates.latest',
   offline: 'updates.offline',
   failed: 'updates.failed',
 } as const;
 
 /**
- * Updates come by themselves, so this only looks for one now. When there is one, the page opens again in it, which
- * needs no words of its own.
+ * Shows whether there is a new version, which is looked for as soon as this is on the screen. New versions are used the
+ * next time the app opens, and Update opens the page again in one at once.
  */
 export function AppUpdates() {
   const t = useT();
-  const [found, setFound] = useState<UpdateCheck | 'checking'>();
+  const [found, setFound] = useState<UpdateCheck | 'checking'>('checking');
+  useEffect(() => {
+    let isGone = false;
+    const look = async () => {
+      const update = await lookForUpdate();
+      if (!isGone) setFound(update);
+    };
+    void look();
+    window.addEventListener('online', look);
+    return () => {
+      isGone = true;
+      window.removeEventListener('online', look);
+    };
+  }, []);
   return (
     <section>
       <h2>{t('updates.title')}</h2>
-      <Button
-        disabled={found === 'checking' || found === 'updating'}
-        onClick={() => {
-          setFound('checking');
-          void checkForUpdate().then(setFound);
-        }}
-      >
-        {t('updates.check')}
-      </Button>
-      <p role="status">{found && t(WORDS[found])}</p>
+      <p role="status">{t(WORDS[found])}</p>
+      {found === 'ready' && <Button onClick={openUpdate}>{t('updates.update')}</Button>}
     </section>
   );
 }

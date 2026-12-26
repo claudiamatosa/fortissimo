@@ -1,33 +1,39 @@
-import { screen } from '@testing-library/react';
-import { expect, test, vi } from 'vitest';
-import { checkForUpdate } from '@/core/offline/updates';
+import { act, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { lookForUpdate, openUpdate } from '@/core/offline/updates';
 import { renderInApp } from '@/test/renderInApp';
 import { AppUpdates } from './AppUpdates';
 
-vi.mock('@/core/offline/updates', () => ({ checkForUpdate: vi.fn() }));
+vi.mock('@/core/offline/updates', () => ({ lookForUpdate: vi.fn(), openUpdate: vi.fn() }));
+beforeEach(() => void vi.mocked(lookForUpdate).mockReset());
+afterEach(() => void vi.mocked(openUpdate).mockReset());
 
 test.each([
   ['latest', 'This is the latest version.'],
   ['offline', 'I can check once you’re online.'],
   ['failed', 'I couldn’t check this time.'],
-] as const)('says what checking found: %s', async (found, words) => {
-  vi.mocked(checkForUpdate).mockResolvedValue(found);
-  const { user } = renderInApp(<AppUpdates />);
-  expect(screen.getByRole('status')).toBeEmptyDOMElement();
-  await user.click(screen.getByRole('button', { name: 'Check for updates' }));
-  expect(await screen.findByRole('status')).toHaveTextContent(words);
-  expect(screen.getByRole('button', { name: 'Check for updates' })).toBeEnabled();
+] as const)('looks for an update right away, and has no button without one: %s', async (found, words) => {
+  vi.mocked(lookForUpdate).mockResolvedValue(found);
+  renderInApp(<AppUpdates />);
+  expect(screen.getByRole('status')).toHaveTextContent('Checking…');
+  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(words));
+  expect(screen.queryByRole('button')).not.toBeInTheDocument();
 });
 
-test('waits while checking, and while the new version opens', async () => {
-  let found: (value: 'updating') => void = () => {};
-  vi.mocked(checkForUpdate).mockReturnValue(new Promise((resolve) => (found = resolve)));
+test('has a button that opens the update when there is one', async () => {
+  vi.mocked(lookForUpdate).mockResolvedValue('ready');
   const { user } = renderInApp(<AppUpdates />);
-  const button = screen.getByRole('button', { name: 'Check for updates' });
+  const button = await screen.findByRole('button', { name: 'Update' });
+  expect(screen.getByRole('status')).toHaveTextContent('A new version is ready.');
+  expect(openUpdate).not.toHaveBeenCalled();
   await user.click(button);
-  expect(button).toBeDisabled();
-  expect(screen.getByRole('status')).toHaveTextContent('Checking…');
-  found('updating');
-  await vi.waitFor(() => expect(checkForUpdate).toHaveBeenCalled());
-  expect(button).toBeDisabled();
+  expect(openUpdate).toHaveBeenCalledOnce();
+});
+
+test('looks again when the connection comes back', async () => {
+  vi.mocked(lookForUpdate).mockResolvedValueOnce('offline').mockResolvedValueOnce('ready');
+  renderInApp(<AppUpdates />);
+  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('I can check once you’re online.'));
+  act(() => void window.dispatchEvent(new Event('online')));
+  expect(await screen.findByRole('button', { name: 'Update' })).toBeInTheDocument();
 });

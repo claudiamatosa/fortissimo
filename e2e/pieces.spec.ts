@@ -114,27 +114,41 @@ test('Add a piece offers the pieces that aren’t in Your music, and a deleted o
   await expect(twinkle).toBeVisible();
 });
 
-test('the words of the pieces are in the middle, and the play signs of a level under each other', async ({ page }) => {
+test('each piece is in the middle, under the level, with its play sign beside the title', async ({ page }) => {
   await openApp(page);
   await expect(list(page).getByRole('list')).toHaveCount(3);
   // Not found by role: measuring what was found that way crashes the Firefox of Playwright.
-  const levels = await page.locator('ul:has(strong)').evaluateAll((lists) =>
-    lists.map((level) => ({
-      signs: [...level.querySelectorAll('svg')].map((sign) => sign.getBoundingClientRect().x),
-      middles: [...level.querySelectorAll('strong')].map((title) => {
-        const range = document.createRange();
-        range.selectNodeContents(title);
-        const { x, width } = range.getBoundingClientRect();
-        return x + width / 2;
+  const levels = await page.locator('ul:has(strong)').evaluateAll((lists) => {
+    /** Where the letters and the sign are, rather than the box around them. */
+    const place = (element: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const { left, right } = range.getBoundingClientRect();
+      return { left, right, middle: (left + right) / 2 };
+    };
+    return lists.map((level) => ({
+      heading: place(level.previousElementSibling!).middle,
+      pieces: [...level.querySelectorAll('button')].map((piece) => {
+        const title = piece.querySelector('strong')!;
+        const sign = title.firstElementChild!.getBoundingClientRect();
+        const letters = document.createRange();
+        letters.selectNode(title.lastChild!);
+        return {
+          gap: letters.getClientRects()[0].left - sign.right,
+          title: place(title).middle,
+          composer: place(piece.lastElementChild!).middle,
+        };
       }),
-    })),
-  );
+    }));
+  });
   expect(levels).toHaveLength(3);
-  for (const { signs, middles } of levels) {
-    expect(signs.length).toBeGreaterThan(0);
-    expect(middles).toHaveLength(signs.length);
-    expect(Math.max(...signs) - Math.min(...signs)).toBeLessThan(1);
-    expect(Math.max(...middles) - Math.min(...middles)).toBeLessThan(1.5);
+  for (const { heading, pieces } of levels) {
+    expect(pieces.length).toBeGreaterThan(0);
+    for (const { gap, title, composer } of pieces) {
+      expect(Math.abs(gap - 8)).toBeLessThan(1.5);
+      expect(Math.abs(title - heading)).toBeLessThan(1.5);
+      expect(Math.abs(composer - heading)).toBeLessThan(1.5);
+    }
   }
 });
 

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { strFromU8, unzipSync } from 'fflate';
-import { describe, expect, it, test } from 'vitest';
+import { beforeAll, describe, expect, it, test } from 'vitest';
 import { isLink } from '@/core/project/link';
 import { sheetSong } from '@/core/project/sheetSong';
 import { barLength, barStart, measureAt, meterAt } from '@/core/score/bars';
@@ -14,7 +14,16 @@ const file = (id: string) => {
   const bytes = readFileSync(`src/core/pieces/music/${id}.mxl`);
   return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
 };
-const music = (id: string) => readMusicXml(file(id), `${id}.mxl`);
+const opened = new Map<string, ReturnType<typeof readMusicXml>>();
+/** Opened once and shared. No test may change it. */
+const music = (id: string) => {
+  if (!opened.has(id)) opened.set(id, readMusicXml(file(id), `${id}.mxl`));
+  return opened.get(id)!;
+};
+// The long pieces take a few seconds on a slow computer, which would use up the time of the first test.
+beforeAll(() => {
+  for (const { id } of PIECES) music(id);
+}, 60_000);
 
 test('has a name of its own for every piece', () => {
   for (const { id } of PIECES) expect(id).toMatch(/^[a-z0-9-]+$/);

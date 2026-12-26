@@ -134,6 +134,15 @@ const screens: Record<string, (page: Page) => Promise<unknown>> = {
     await page.getByRole('alert').waitFor();
   },
   practice: reachPractice,
+  'all of a long name': async (page) => {
+    await screens.songs(page);
+    await withSong(page, 'northbound', 'Edit details');
+    await page.getByLabel('Song name').fill('Twenty-Four Progressive Lessons for the Violin, Opus 35, first to last');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.getByRole('rowheader', { name: 'Twenty-Four' }).getByRole('link').press('Enter');
+    await page.getByRole('heading', { level: 1 }).getByRole('button').press('Enter');
+    await page.getByTestId('whole-text').waitFor();
+  },
   'full screen': async (page) => {
     await reachPractice(page);
     await page.getByRole('button', { name: 'Full screen', exact: true }).click();

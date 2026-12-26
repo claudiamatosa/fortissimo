@@ -66,7 +66,7 @@ export function SongShell({
         <div className={styles.name}>
           <BackToSongs />
           <h1 tabIndex={-1} aria-label={title} translate="no">
-            <WholeText text={project.title} lines={2} />
+            <WholeText text={project.title} />
           </h1>
         </div>
         <ModeTabs songId={project.id} />

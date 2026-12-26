@@ -1,22 +1,40 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { cx } from '@/shared/text/cx';
 import styles from './WholeText.module.css';
 
-/** Whether there is more of the words than the room shows. */
-const isCut = (text: HTMLElement | null) =>
-  Boolean(text && (text.scrollWidth > text.clientWidth || text.scrollHeight > text.clientHeight));
+/** How far the words below stay from the edge of the window, in pixels. */
+const EDGE = 16;
 
-/** Words cut short with an ellipsis where there is no room, after one line or more. When they are cut, all of them show
- * below on hover, and on a click or a tap, until the pointer leaves, a tap elsewhere or Escape. The words below are only
- * for the eyes: whatever holds them gives screen readers all of them, as with an `aria-label`. */
-export function WholeText({ text, lines = 1, className }: { text: string; lines?: 1 | 2; className?: string }) {
+/**
+ * Words on one line, cut short with an ellipsis where there is no room. Then they are a button with an arrow, and all of
+ * them show below: on hover, and on a click, a tap or Enter, until the pointer leaves, the next tap, a tap elsewhere or
+ * Escape. The words below are only for the eyes, as screen readers get all of them from the button.
+ */
+export function WholeText({ text, className }: { text: string; className?: string }) {
+  const [isCut, setCut] = useState(false);
   const [whole, setWhole] = useState(false);
   const holder = useRef<HTMLSpanElement>(null);
   const words = useRef<HTMLSpanElement>(null);
   const byMouse = useRef(false);
+  const shows = isCut && whole;
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: other words need more or less room.
+  useLayoutEffect(() => {
+    const measure = () => {
+      const { current } = words;
+      if (current) setCut(current.scrollWidth > current.clientWidth);
+    };
+    measure();
+    // The letters of the app are wider or narrower than those shown until they have loaded.
+    void document.fonts?.ready.then(measure);
+    const observer = new ResizeObserver(measure);
+    observer.observe(holder.current!);
+    return () => observer.disconnect();
+  }, [text]);
 
   useEffect(() => {
-    if (!whole) return;
+    if (!shows) return;
     const hide = (event: PointerEvent) => {
       if (!(event.target instanceof Node && holder.current?.contains(event.target))) setWhole(false);
     };
@@ -29,17 +47,26 @@ export function WholeText({ text, lines = 1, className }: { text: string; lines?
       document.removeEventListener('pointerdown', hide);
       document.removeEventListener('keydown', onEscape);
     };
-  }, [whole]);
+  }, [shows]);
 
+  // Beside the end of the words above, it could go over the edge of the window.
+  const keepInside = (box: HTMLSpanElement | null) => {
+    if (!box) return;
+    const over = box.getBoundingClientRect().right + EDGE - document.documentElement.clientWidth;
+    if (over > 0) box.style.translate = `${-over}px`;
+  };
+
+  const line = (
+    <span ref={words} className={styles.words}>
+      {text}
+    </span>
+  );
   return (
-    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: only shows the same words again, which screen readers already have
-    // biome-ignore lint/a11y/useKeyWithClickEvents: the same, and Escape hides them
-    // biome-ignore lint/a11y/noStaticElementInteractions: the same
     <span
       ref={holder}
       className={cx(styles.holder, className)}
       onPointerEnter={(event) => {
-        if (event.pointerType === 'mouse') setWhole(isCut(words.current));
+        if (event.pointerType === 'mouse') setWhole(true);
       }}
       onPointerLeave={(event) => {
         if (event.pointerType === 'mouse') setWhole(false);
@@ -47,14 +74,26 @@ export function WholeText({ text, lines = 1, className }: { text: string; lines?
       onPointerDown={(event) => {
         byMouse.current = event.pointerType === 'mouse';
       }}
-      // A click keeps them for a mouse, which shows them already, and a tap shows or hides them.
-      onClick={() => setWhole((shown) => (byMouse.current || !shown) && isCut(words.current))}
     >
-      <span ref={words} className={cx(styles.words, lines === 2 && styles.two)}>
-        {text}
-      </span>
-      {whole && (
-        <span className={styles.whole} aria-hidden="true" data-testid="whole-text">
+      {isCut ? (
+        <button
+          type="button"
+          className={styles.button}
+          aria-expanded={whole}
+          // A click keeps them for a mouse, which shows them already. A tap or a key shows or hides them.
+          onClick={(event) => {
+            const isMouse = byMouse.current && event.detail > 0;
+            setWhole((shown) => isMouse || !shown);
+          }}
+        >
+          {line}
+          <Icon name="down" className={styles.arrow} />
+        </button>
+      ) : (
+        line
+      )}
+      {shows && (
+        <span ref={keepInside} className={styles.whole} aria-hidden="true" data-testid="whole-text">
           {text}
         </span>
       )}

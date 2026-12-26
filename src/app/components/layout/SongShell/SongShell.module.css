@@ -15,7 +15,7 @@
   min-width: 0;
 }
 
-/* Long names take a second line, then are cut short, with all of the name on hover or a tap. */
+/* A long name is cut short, and a press or hover shows all of it. */
 .name h1 {
   min-width: 0;
   font: var(--type-heading-section);
@@ -63,6 +63,15 @@
 }
 
 @media (max-width: 700px) {
+  .name {
+    gap: 0;
+  }
+
+  /* There are no modes to keep in the middle, so the name has all the room that is left. */
+  .name ~ div {
+    flex: none;
+  }
+
   .name h1 {
     font: var(--type-heading-item);
   }

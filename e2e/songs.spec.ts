@@ -214,10 +214,43 @@ test('shows all of a long song name on a tap, and opens the song on the next', a
   await name.tap();
   const heading = page.getByRole('heading', { level: 1, name: `Practice ${LONG_NAME}` });
   await expect(heading).toBeVisible();
-  // The song page cuts it short too, after two lines, and shows all of it on a tap.
+  // The song page cuts it short too, and shows all of it on a tap.
   await heading.getByText(LONG_NAME).first().tap();
   await expect(page.getByTestId('whole-text')).toHaveText(LONG_NAME);
   await expect(page.getByTestId('whole-text')).toBeInViewport();
+});
+
+test('keeps a long song name on one line in every mode, with all of it a press away', async ({ page, isMobile }) => {
+  const link = await nameLong(page);
+  await link.press('Enter');
+  // The heading of the sheet too, where there is room for it.
+  const isOneLine = async () => {
+    for (const heading of await page.getByRole('heading', { name: LONG_NAME }).all()) {
+      const words = heading.getByText(LONG_NAME, { exact: true });
+      expect((await words.boundingBox())!.height).toBeLessThan(45);
+      await expect(heading.getByRole('button', { name: LONG_NAME })).toBeVisible();
+    }
+  };
+  const whole = page.getByTestId('whole-text');
+  for (const mode of isMobile ? ['Practice'] : ['Practice', 'Arrange', 'Compose']) {
+    if (mode !== 'Practice') await page.getByRole('link', { name: mode, exact: true }).click();
+    const heading = page.getByRole('heading', { level: 1, name: `${mode} ${LONG_NAME}` });
+    await expect(heading).toBeVisible();
+    await isOneLine();
+    await heading.getByRole('button').press('Enter');
+    await expect(whole).toHaveText(LONG_NAME);
+    await expect(whole).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Escape');
+    await expect(whole).toBeHidden();
+  }
+});
+
+test('shows all of a short song name on a narrow phone, with no button', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/#/songs/piece-ode-to-joy/practice');
+  const heading = page.getByRole('heading', { level: 1, name: 'Practice Ode to Joy' });
+  await expect(heading).toBeVisible();
+  await expect(heading.getByRole('button')).toHaveCount(0);
 });
 
 test('remembers the place in a practice', async ({ page }) => {

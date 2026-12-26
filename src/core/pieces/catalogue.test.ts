@@ -90,6 +90,11 @@ test('has a summary of every piece that matches its music', async () => {
 
 const piece = (id: string, level: Piece['level']) => ({ ...PIECES[0], id, level });
 
+test('has four pieces of each level', () => {
+  const count = (level: Piece['level']) => PIECES.filter((piece) => piece.level === level).length;
+  expect([count('beginner'), count('intermediate'), count('advanced')]).toEqual([4, 4, 4]);
+});
+
 test('keeps the pieces in order of level', () => {
   const order = ['beginner', 'intermediate', 'advanced'];
   const levels = PIECES.map(({ level }) => order.indexOf(level));
@@ -124,5 +129,5 @@ test('loses no piece where the levels have different sizes', () => {
 test('puts Ode to Joy in the middle of the row, between the pieces it is drawn with', () => {
   const row = alternating(PIECES).map(({ id }) => id);
   const at = row.indexOf('ode-to-joy');
-  expect(row.slice(at - 2, at + 1)).toEqual(['greensleeves', 'gigue', 'ode-to-joy']);
+  expect(row.slice(at - 2, at + 3)).toEqual(['greensleeves', 'gigue', 'ode-to-joy', 'spring', 'concerto-in-a-minor']);
 });

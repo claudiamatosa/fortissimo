@@ -106,6 +106,18 @@ const DETAILS: Omit<Piece, 'url'>[] = [
     },
   },
   {
+    id: 'spring',
+    title: 'Spring, from The Four Seasons',
+    composer: 'A. Vivaldi',
+    level: 'intermediate',
+    credit: {
+      source: 'RV 269, opening theme of the first movement. Le Cène, Amsterdam, 1725',
+      link: 'https://imslp.org/wiki/Violin_Concerto_in_E_major,_RV_269_(Vivaldi,_Antonio)',
+      licence: PUBLIC_DOMAIN,
+      made: 'typeset',
+    },
+  },
+  {
     id: 'concerto-in-b-minor',
     title: 'Concerto in B minor',
     composer: 'O. Rieding',

@@ -22,15 +22,19 @@ export function WholeText({ text, className }: { text: string; className?: strin
   // biome-ignore lint/correctness/useExhaustiveDependencies: other words need more or less room.
   useLayoutEffect(() => {
     const measure = () => {
-      const { current } = words;
-      if (current) setCut(current.scrollWidth > current.clientWidth);
+      // Against all the room there is, as the arrow takes some of it from words that would fit without it.
+      if (words.current && holder.current) setCut(words.current.scrollWidth > holder.current.clientWidth);
     };
     measure();
     // The letters of the app are wider or narrower than those shown until they have loaded.
     void document.fonts?.ready.then(measure);
     const observer = new ResizeObserver(measure);
     observer.observe(holder.current!);
-    return () => observer.disconnect();
+    document.fonts?.addEventListener('loadingdone', measure);
+    return () => {
+      observer.disconnect();
+      document.fonts?.removeEventListener('loadingdone', measure);
+    };
   }, [text]);
 
   useEffect(() => {

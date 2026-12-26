@@ -100,3 +100,29 @@ test('notices when the room for the words changes', () => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
+
+test('shows the words again without the arrow, once they fit in the room that it takes too', () => {
+  let resize!: () => void;
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(changed: () => void) {
+        resize = changed;
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+  // As with the letters of the app, which are narrower than those before them.
+  const needed = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(130);
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.closest('button') ? 84 : 108;
+  });
+  show();
+  expect(screen.getByRole('button', { name: NAME })).toBeInTheDocument();
+  needed.mockReturnValue(105);
+  act(() => resize());
+  expect(screen.queryByRole('button', { name: NAME })).not.toBeInTheDocument();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});

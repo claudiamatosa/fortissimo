@@ -196,6 +196,8 @@ test('spreads beats evenly through empty measures, even when they are joined', a
       await page.getByRole('slider', { name: 'Position' }).fill(String(6.1 + beat / 2));
       await expect(page.getByTestId('measure')).toContainText(
         `Bar ${4 + Math.floor(beat / 4)} of 6 · Beat ${(beat % 4) + 1}`,
+        // Longer than a beat, and short enough to measure again before the song ends.
+        { timeout: 1000 },
       );
       const box = await page
         .getByTestId('beat-marker')

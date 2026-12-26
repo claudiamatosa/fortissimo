@@ -1,4 +1,4 @@
-import { type Ref, useId, useState } from 'react';
+import { type Ref, useId, useLayoutEffect, useRef, useState } from 'react';
 import { readLink } from '@/core/project/link';
 import type { SongDetails as Details } from '@/core/project/types';
 import { TextField } from '@/design-system/components/forms/TextField/TextField';
@@ -16,6 +16,23 @@ interface SongDetailsProps {
 }
 
 /**
+ * Shows the words that the music fills in, in the same box: a new one would lose the focus, and what someone is typing
+ * with it. If all of the words were selected they still are, so that typing replaces them.
+ */
+function useFilledIn(words: string | undefined, times = 0) {
+  const box = useRef<HTMLInputElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when the music fills it in, not on each letter typed.
+  useLayoutEffect(() => {
+    const { current } = box;
+    if (!times || !current || current.value.trim() === (words ?? '')) return;
+    const isSelected = current.selectionStart === 0 && current.selectionEnd === current.value.length;
+    current.value = words ?? '';
+    if (isSelected && current === document.activeElement) current.select();
+  }, [times]);
+  return box;
+}
+
+/**
  * The name of the song being made, who it is by and a link to the original. Each change is kept at once, so whatever is
  * typed goes with the song when it is ready. A box nobody typed in shows the words the music fills in. A link that isn't a web page is left out, and says so.
  */
@@ -25,14 +42,15 @@ export function SongDetails({ details, onChange, filledIn = {}, className, ref }
   const [link, setLink] = useState(details.link ?? '');
   const [isLinkWrong, setLinkWrong] = useState(false);
   const change = (next: Partial<Details>) => onChange({ ...details, ...next });
+  const title = useFilledIn(details.title, filledIn.title);
+  const composer = useFilledIn(details.composer, filledIn.composer);
   const field = { maxLength: 200, autoComplete: 'off', spellCheck: false } as const;
   return (
     <form ref={ref} className={cx(styles.details, className)} onSubmit={(event) => event.preventDefault()}>
       <p className={styles.optional}>{t('details.optional')}</p>
       <TextField
         {...field}
-        // Drawn again only when the music fills it in, which it does only where nothing was typed.
-        key={`title-${filledIn.title ?? 0}`}
+        ref={title}
         label={t('details.title')}
         name="title"
         defaultValue={details.title}
@@ -40,7 +58,7 @@ export function SongDetails({ details, onChange, filledIn = {}, className, ref }
       />
       <TextField
         {...field}
-        key={`composer-${filledIn.composer ?? 0}`}
+        ref={composer}
         label={t('details.composer')}
         name="composer"
         defaultValue={details.composer}

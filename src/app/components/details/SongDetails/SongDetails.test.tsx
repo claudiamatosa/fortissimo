@@ -65,3 +65,29 @@ test('shows a name and composer filled in from the music, but keeps what was typ
   expect(screen.getByLabelText('Song name')).toHaveValue('scan of mine');
   expect(screen.getByLabelText('By')).toHaveValue('Anton Diabelli');
 });
+
+test('goes on in the same box when the music fills it in, so that typing right then isn’t lost', async () => {
+  let fillIn!: () => void;
+  const onChange = vi.fn();
+  function Filled() {
+    const [details, setDetails] = useState<Details>({ title: 'scan' });
+    const [filledIn, setFilledIn] = useState({});
+    fillIn = () => {
+      setDetails({ title: 'Sonatina in G' });
+      setFilledIn({ title: 1 });
+    };
+    return <SongDetails details={details} filledIn={filledIn} onChange={onChange} />;
+  }
+  const { user } = renderInApp(<Filled />);
+  const title = screen.getByLabelText<HTMLInputElement>('Song name');
+  // As the Tab key does: all of the words are selected, so that typing replaces them.
+  act(() => title.select());
+  act(() => title.focus());
+  act(() => fillIn());
+  expect(screen.getByLabelText('Song name')).toBe(title);
+  expect(title).toHaveFocus();
+  expect(title).toHaveValue('Sonatina in G');
+  await user.keyboard('My sonatina');
+  expect(title).toHaveValue('My sonatina');
+  expect(onChange).toHaveBeenLastCalledWith({ title: 'My sonatina' });
+});

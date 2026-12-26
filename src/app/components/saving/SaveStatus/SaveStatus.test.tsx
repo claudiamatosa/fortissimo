@@ -71,3 +71,11 @@ test('doesn’t announce an earlier save again when the page of the song changes
   renderInApp(<SaveStatus />, { open: sampleOpen(), fileSavedAt: 9_000 });
   expect(screen.getByTestId('file-announcement')).toBeEmptyDOMElement();
 });
+
+test('offers to add a ready-made piece that isn’t kept, in place of the file', async () => {
+  const { user, store } = renderInApp(<SaveStatus />, { open: sampleOpen({ unkept: 'declined' }) });
+  expect(inBrowser()).toHaveTextContent('Not in your music');
+  expect(screen.queryByRole('button', { name: 'Save file' })).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Add to your music' }));
+  expect(store.keepPiece).toHaveBeenCalledOnce();
+});

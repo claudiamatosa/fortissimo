@@ -134,6 +134,15 @@ const screens: Record<string, (page: Page) => Promise<unknown>> = {
     await page.getByRole('alert').waitFor();
   },
   practice: reachPractice,
+  'all of a long name': async (page) => {
+    await screens.songs(page);
+    await withSong(page, 'northbound', 'Edit details');
+    await page.getByLabel('Song name').fill('Twenty-Four Progressive Lessons for the Violin, Opus 35, first to last');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.getByRole('rowheader', { name: 'Twenty-Four' }).getByRole('link').press('Enter');
+    await page.getByRole('heading', { level: 1 }).getByRole('button').press('Enter');
+    await page.getByTestId('whole-text').waitFor();
+  },
   'full screen': async (page) => {
     await reachPractice(page);
     await page.getByRole('button', { name: 'Full screen', exact: true }).click();
@@ -228,8 +237,14 @@ const screens: Record<string, (page: Page) => Promise<unknown>> = {
     await page.getByTestId('piece-credit').waitFor();
     await page.locator('.vf-note').first().waitFor();
   },
+  'a piece that a change has added to the songs': async (page) => {
+    await screens['a piece that is ready to play'](page);
+    await page.keyboard.press('-');
+    await page.getByRole('button', { name: 'Got it' }).waitFor();
+  },
   'adding music with a piece missing': async (page) => {
     await screens['a piece that is ready to play'](page);
+    await page.getByRole('status').getByRole('button', { name: 'Add to your music' }).click();
     await openApp(page);
     await page.getByRole('region', { name: 'Or start with a piece that’s ready to play' }).waitFor();
   },
@@ -501,7 +516,8 @@ test('header fits at every width', async ({ page }) => {
         const header = document.querySelector('header')!;
         const name = header.querySelector('h1')!.getBoundingClientRect();
         const modes = header.querySelector('nav')!.getBoundingClientRect();
-        const buttons = [...header.querySelectorAll('button')].map((button) => button.getBoundingClientRect());
+        // A name with too little room is a button too, and isn't one of the actions.
+        const buttons = [...header.querySelectorAll('button:not(h1 button)')].map((b) => b.getBoundingClientRect());
         const actions = Math.min(...buttons.filter(({ width }) => width > 0).map(({ left }) => left));
         // Phones have the modes under More.
         const overlaps = modes.width > 0 ? name.right > modes.left || modes.right > actions : name.right > actions;

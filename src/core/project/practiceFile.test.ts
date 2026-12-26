@@ -278,11 +278,12 @@ describe('compressed recordings', () => {
 
 test('leaves what is only about this browser out of files', async () => {
   const { strFromU8, unzipSync } = await import('fflate');
-  const song = { ...project, copy: { at: 1 }, reminded: true };
+  const song = { ...project, copy: { at: 1 }, reminded: true, unkept: 'asking' as const };
   const files = unzipSync(new Uint8Array(await savePracticeFile(song).arrayBuffer()));
   const details = JSON.parse(strFromU8(files['project.json']));
   expect(details).not.toHaveProperty('copy');
   expect(details).not.toHaveProperty('reminded');
+  expect(details).not.toHaveProperty('unkept');
 });
 
 describe('voices in a song that is written here', () => {

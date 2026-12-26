@@ -17,6 +17,7 @@ import { useSecondViolin } from '@/app/components/editor/useSecondViolin';
 import { useVoice } from '@/app/components/editor/useVoice';
 import { ZoomChoice } from '@/app/components/editor/ZoomChoice/ZoomChoice';
 import { SongShell } from '@/app/components/layout/SongShell/SongShell';
+import { KeepPiece } from '@/app/components/pieces/KeepPiece/KeepPiece';
 import { MovementPanel } from '@/app/components/playback/MovementPanel/MovementPanel';
 import { PlaybackBar } from '@/app/components/playback/PlaybackBar/PlaybackBar';
 import { RepeatPanel } from '@/app/components/playback/RepeatPanel/RepeatPanel';
@@ -216,11 +217,14 @@ export function EditorWorkspace({ title, label, composing, start: menus }: Edito
         }
         writing={pencil.on}
         footer={
-          recording.problem || recording.written ? (
-            <RecordingMessage recording={recording} onUndo={editor.undo} />
-          ) : (
-            <EditorMessage editor={editor} />
-          )
+          <>
+            <KeepPiece below />
+            {recording.problem || recording.written ? (
+              <RecordingMessage recording={recording} onUndo={editor.undo} />
+            ) : (
+              <EditorMessage editor={editor} />
+            )}
+          </>
         }
       >
         <EditableScore

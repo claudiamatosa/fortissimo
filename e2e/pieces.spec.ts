@@ -22,20 +22,73 @@ const fromMiddle = async (page: Page) => {
   return Math.abs(box.x + box.width / 2 - page.viewportSize()!.width / 2);
 };
 
-test('a piece from the first page opens in Practice and is kept as a song', async ({ page }) => {
+const question = (page: Page) => page.getByRole('status').filter({ hasText: 'Would you like to keep this piece?' });
+const isAdded = (page: Page) => page.getByRole('status').filter({ hasText: 'You made a change' });
+const chooseOde = async (page: Page) => {
   await firstPage(page);
   await row(page)
     .getByRole('button', { name: /Ode to Joy/ })
     .click();
   await practises(page, 'Ode to Joy');
-  await expect(page.getByTestId('piece-credit')).toContainText('Typeset for fortissimo from Beethovens Werke');
+};
+
+test('a piece opens in Practice and isn’t added to the songs unless asked', async ({ page }) => {
+  await chooseOde(page);
+  // The end of the music can be read above the question.
+  const credit = page.getByTestId('piece-credit');
+  await expect(credit).toContainText('Typeset for fortissimo from Beethovens Werke');
+  await credit.getByRole('link').last().focus();
+  await expect
+    .poll(async () => {
+      const [end, notice] = [await credit.boundingBox(), await question(page).boundingBox()];
+      return notice!.y - (end!.y + end!.height);
+    })
+    .toBeGreaterThan(-1);
+  await question(page).getByRole('button', { name: 'Not now' }).click();
+  await expect(question(page)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Add to your music' })).toBeVisible();
+
+  // The address still leads to it.
+  await page.reload();
+  await practises(page, 'Ode to Joy');
+  await expect(question(page)).toBeVisible();
+  await page.getByRole('banner').getByRole('link', { name: 'Your music' }).click();
+  await expect(page.getByRole('heading', { name: 'Shall we practise?' })).toBeVisible();
+});
+
+test('a piece is added to the songs when asked, and stays there', async ({ page }) => {
+  await chooseOde(page);
+  await question(page).getByRole('button', { name: 'Add to your music' }).click();
+  await expect(question(page)).toHaveCount(0);
   await saved(page);
   await page.reload();
   await practises(page, 'Ode to Joy');
   await expect(page.getByTestId('piece-credit')).toContainText('Public domain');
+  await expect(question(page)).toHaveCount(0);
   await toSongs(page);
   await expect(songRows(page)).toHaveCount(1);
   await expect(songRows(page)).toContainText('Ode to Joy');
+});
+
+test('a piece is added to the songs by changing its speed, with a notice', async ({ page }) => {
+  await chooseOde(page);
+  await page.keyboard.press('-');
+  await expect(isAdded(page)).toContainText('Added to your music');
+  await expect(question(page)).toHaveCount(0);
+  await isAdded(page).getByRole('button', { name: 'Got it' }).click();
+  await expect(isAdded(page)).toHaveCount(0);
+  await saved(page);
+  await toSongs(page);
+  await expect(songRows(page)).toContainText('Ode to Joy');
+});
+
+test('playing a piece doesn’t add it to the songs', async ({ page }) => {
+  await chooseOde(page);
+  await page.keyboard.press(' ');
+  await expect(page.getByTestId('measure')).toContainText('Bar 2', { timeout: 15_000 });
+  await page.keyboard.press(' ');
+  await expect(question(page)).toBeVisible();
+  await expect(isAdded(page)).toHaveCount(0);
 });
 
 test('Add a piece offers the pieces that aren’t in Your music, and a deleted one again', async ({ page }) => {
@@ -44,6 +97,9 @@ test('Add a piece offers the pieces that aren’t in Your music, and a deleted o
   await expect(list(page).getByRole('list')).toHaveCount(3);
   await twinkle.click();
   await practises(page, 'Twinkle, Twinkle, Little Star');
+  await openApp(page);
+  await twinkle.click();
+  await question(page).getByRole('button', { name: 'Add to your music' }).click();
   await saved(page);
 
   await openApp(page);
@@ -56,6 +112,30 @@ test('Add a piece offers the pieces that aren’t in Your music, and a deleted o
   await expect(page.getByRole('heading', { name: 'Shall we practise?' })).toBeVisible();
   await openApp(page);
   await expect(twinkle).toBeVisible();
+});
+
+test('the words of the pieces are in the middle, and the play signs of a level under each other', async ({ page }) => {
+  await openApp(page);
+  await expect(list(page).getByRole('list')).toHaveCount(3);
+  // Not found by role: measuring what was found that way crashes the Firefox of Playwright.
+  const levels = await page.locator('ul:has(strong)').evaluateAll((lists) =>
+    lists.map((level) => ({
+      signs: [...level.querySelectorAll('svg')].map((sign) => sign.getBoundingClientRect().x),
+      middles: [...level.querySelectorAll('strong')].map((title) => {
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        const { x, width } = range.getBoundingClientRect();
+        return x + width / 2;
+      }),
+    })),
+  );
+  expect(levels).toHaveLength(3);
+  for (const { signs, middles } of levels) {
+    expect(signs.length).toBeGreaterThan(0);
+    expect(middles).toHaveLength(signs.length);
+    expect(Math.max(...signs) - Math.min(...signs)).toBeLessThan(1);
+    expect(Math.max(...middles) - Math.min(...middles)).toBeLessThan(1.5);
+  }
 });
 
 test.describe('without a connection', () => {

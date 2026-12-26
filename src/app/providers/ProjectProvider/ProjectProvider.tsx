@@ -1,4 +1,13 @@
-import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  type SetStateAction,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { AddMusicDialog } from '@/app/components/saving/AddMusicDialog/AddMusicDialog';
 import { LeaveDialog } from '@/app/components/saving/LeaveDialog/LeaveDialog';
@@ -17,8 +26,9 @@ import {
   type Step,
   type Update,
 } from '@/core/engine/types';
-import { pieceOf } from '@/core/pieces/catalogue';
+import { type Piece, pieceOf } from '@/core/pieces/catalogue';
 import { loadPiece } from '@/core/pieces/loadPiece';
+import { kept, keptOnceChanged, pieceOfSong, songIdOf } from '@/core/pieces/unkept';
 import { isCopied, linkedFile, outdated, unlinked, withCopy } from '@/core/project/copy';
 import { moveEndings } from '@/core/project/endings';
 import { EXAMPLE_ID, EXAMPLE_PIECE, exampleSong, isExample } from '@/core/project/example';
@@ -47,6 +57,7 @@ import { type MusicFile, markOf, nameBeside, readMusicFile, startMusicFile } fro
 import { isBlank, newSong, withOwnTime } from '@/core/project/newSong';
 import { FILE_ENDING, openPracticeFile, savePracticeFile } from '@/core/project/practiceFile';
 import {
+  type AddedPiece,
   type Job,
   type OpenProject,
   type PieceToAdd,
@@ -108,7 +119,13 @@ export function ProjectProvider({
   );
   // A song read from pictures that may be hard to read, until the person decides.
   const [hardToRead, setHardToRead] = useState<{ fileName: string; song: Project }>();
-  const [project, setProject] = useState<Project>();
+  const [project, setAnyProject] = useState<Project>();
+  // Any change adds a ready-made piece to the songs, wherever it was made.
+  const setProject = useCallback(
+    (next: SetStateAction<Project | undefined>) =>
+      setAnyProject((last) => keptOnceChanged(last, typeof next === 'function' ? next(last) : next)),
+    [],
+  );
   const [opened, setOpened] = useState<{ id: string; linked: boolean }>();
   const [fileSaving, setFileSaving] = useState<{ id: string; state: 'saving' | 'failed' }>();
   const [fileSavedAt, setFileSavedAt] = useState<number>();
@@ -149,13 +166,26 @@ export function ProjectProvider({
     retry,
   } = useAutosave(
     library,
-    // An empty page isn't kept, so that looking at one leaves nothing behind. Neither is the example of a walkthrough.
-    project && (isBlank(project) || isExample(project)) ? undefined : project,
+    // An empty page isn't kept, so that looking at one leaves nothing behind. Neither is the example of a walkthrough,
+    // nor a ready-made piece until the person wants it or changes it.
+    project && (isBlank(project) || isExample(project) || project.unkept) ? undefined : project,
     removeModels,
   );
   const isUnsaved = (saving === 'no-space' || saving === 'blocked') && !(project && isCopied(project));
   // Waits for an answer before another song takes the place of one that isn't saved.
   const [leaving, setLeaving] = useState<{ answer: (leave: boolean) => void }>();
+  // How a ready-made piece was added to the songs, until another song opens or the notice about it is closed.
+  const [addedPiece, setAddedPiece] = useState<AddedPiece>();
+  const isAsked = useRef(false);
+  const before = useRef(project);
+  useLayoutEffect(() => {
+    const last = before.current;
+    before.current = project;
+    if (last?.id !== project?.id) setAddedPiece(undefined);
+    else if (last?.unkept && project && !project.unkept)
+      setAddedPiece({ id: project.id, how: isAsked.current ? 'asked' : 'changed' });
+    isAsked.current = false;
+  }, [project]);
 
   // Sheet music waiting for its details is let go once its page is left, by any route. Not before, or the page would
   // send the person back to Add a piece on its way to Practice.
@@ -407,14 +437,23 @@ export function ProjectProvider({
     isChoosing.current = true;
     const from = page.current;
     setPieceProblem(undefined);
+    const songId = songIdOf(id);
     try {
+      // The same piece again goes back to it, with any changes.
+      if (project?.id === songId) {
+        isLeaving.current = true;
+        void navigate(songPath(songId, 'practice'));
+        return;
+      }
       if (!(await mayReplaceSong())) return;
       setChoosing(id);
-      const song = await loadPiece(piece);
+      const mine = await library.open(songId).catch((error) => void console.error(error));
+      const song = mine ?? (await openPiece(piece));
       // Someone who has gone elsewhere in the meantime isn't brought back.
       if (page.current !== from) return;
       setHardToRead(undefined);
       setProblem(undefined);
+      if (mine) alreadySaved(mine);
       setProject(song);
       isLeaving.current = true;
       void navigate(songPath(song.id, 'practice'));
@@ -474,26 +513,29 @@ export function ProjectProvider({
       if (opening.current === id) return;
       opening.current = id;
       setHardToRead(undefined);
-      if (id === EXAMPLE_ID) {
-        // Made each time, so a walkthrough never depends on what is kept.
+      /** Made from the music of the app rather than read from the songs. */
+      const make = async (piece: string, load: () => Promise<Project>) => {
         setPieceProblem(undefined);
-        const example = await exampleSong().catch((error) => void console.error(error));
+        const made = await load().catch((error) => void console.error(error));
         if (opening.current !== id) return;
         opening.current = undefined;
-        // Someone who has left the walkthrough in the meantime keeps the song that is open now.
-        if (!page.current.includes(EXAMPLE_ID)) return;
-        if (example) {
-          setProject(example);
+        // Someone who has gone elsewhere in the meantime keeps the song that is open now.
+        if (!page.current.includes(`/${id}/`)) return;
+        if (made) {
+          setProject(made);
           setProblem(undefined);
         } else {
-          setPieceProblem(EXAMPLE_PIECE);
+          setPieceProblem(piece);
           void navigate(PATHS.songs, { replace: true });
         }
-        return;
-      }
+      };
+      // Made each time, so a walkthrough never depends on what is kept.
+      if (id === EXAMPLE_ID) return make(EXAMPLE_PIECE, exampleSong);
       const song = await library.open(id).catch((error) => void console.error(error));
       // Another song may have been asked for while this one was being read.
       if (opening.current !== id) return;
+      const piece = song ? undefined : pieceOfSong(id);
+      if (piece) return make(piece.id, () => openPiece(piece));
       opening.current = undefined;
       if (song) {
         alreadySaved(song);
@@ -506,7 +548,7 @@ export function ProjectProvider({
         void navigate(PATHS.songs, { replace: true });
       }
     },
-    [library, navigate, alreadySaved, t],
+    [library, navigate, alreadySaved, setProject, t],
   );
 
   const readSongs = useCallback(async () => {
@@ -631,6 +673,13 @@ export function ProjectProvider({
     choosing,
     pieceProblem,
     dismissPieceProblem: () => setPieceProblem(undefined),
+    keepPiece: () => {
+      isAsked.current = true;
+      setProject((p) => p && kept(p));
+    },
+    skipPiece: () => setProject((p) => (p?.unkept ? { ...p, unkept: 'declined' } : p)),
+    addedPiece,
+    dismissAddedPiece: () => setAddedPiece(undefined),
     startSong,
     openFile,
     opened,
@@ -778,6 +827,13 @@ export function ProjectProvider({
     </ProjectContext>
   );
 }
+
+/** A piece of the catalogue as a song that isn't kept. */
+const openPiece = async (piece: Piece): Promise<Project> => ({
+  ...(await loadPiece(piece)),
+  id: songIdOf(piece.id),
+  unkept: 'asking',
+});
 
 const reasonFor = (error: unknown): FailureReason => (error instanceof EngineError ? error.reason : 'failed');
 

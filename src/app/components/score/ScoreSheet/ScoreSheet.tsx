@@ -1,5 +1,6 @@
 import type { KeyboardEventHandler, ReactNode } from 'react';
 import { OriginalLink } from '@/app/components/score/OriginalLink/OriginalLink';
+import { WholeText } from '@/design-system/components/feedback/WholeText/WholeText';
 import { cx } from '@/shared/text/cx';
 import styles from './ScoreSheet.module.css';
 
@@ -44,7 +45,7 @@ export function ScoreSheet({
         <header>
           <div>{start}</div>
           <h2 className={styles.title} translate="no">
-            {title}
+            <WholeText text={title} />
           </h2>
           <div>
             {link && <OriginalLink link={link} />}

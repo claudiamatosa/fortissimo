@@ -31,6 +31,7 @@
   gap: var(--space-8);
   font: var(--type-body-compact);
   color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .sheet > header > div:last-child {
@@ -39,6 +40,7 @@
 }
 
 .title {
+  min-width: 0;
   font: var(--type-heading-score);
   text-align: center;
 }

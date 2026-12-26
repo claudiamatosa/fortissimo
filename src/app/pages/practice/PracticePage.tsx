@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { SongShell } from '@/app/components/layout/SongShell/SongShell';
+import { KeepPiece } from '@/app/components/pieces/KeepPiece/KeepPiece';
 import { MovementPanel } from '@/app/components/playback/MovementPanel/MovementPanel';
 import { PlaybackBar } from '@/app/components/playback/PlaybackBar/PlaybackBar';
 import { RepeatPanel } from '@/app/components/playback/RepeatPanel/RepeatPanel';
@@ -116,6 +117,7 @@ export function PracticePage() {
         <CopyReminder />
         <FileAdded />
         <ScoreReader {...music} pencil={pencil} />
+        <KeepPiece />
       </div>
       {!isSmall && <PlayingHelp position={written} follow={follow} onFollow={setFollow} />}
     </SongShell>

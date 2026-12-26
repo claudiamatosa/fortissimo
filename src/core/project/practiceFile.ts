@@ -61,7 +61,17 @@ export function savePracticeFile(
   sounds: Recordings = project.compressed ?? {},
   voices: Record<string, ArrayBuffer> = project.voices ?? {},
 ): Blob {
-  const { id: _, original, backing, compressed: __, voices: _v, copy: _c, reminded: _r, ...details } = project;
+  const {
+    id: _,
+    original,
+    backing,
+    compressed: __,
+    voices: _v,
+    copy: _c,
+    reminded: _r,
+    unkept: _u,
+    ...details
+  } = project;
   const recording = (kind: keyof Recordings, sound?: Stereo) => {
     const kept = sounds[kind];
     if (kept && isCompressed(kept)) return { [`${kind}.opus`]: new Uint8Array(kept) };

@@ -1,6 +1,13 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { ScoreSheet } from './ScoreSheet';
+
+/** As in a window with too little room for the words. */
+const withoutRoom = () => {
+  vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(500);
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100);
+};
+afterEach(() => void vi.restoreAllMocks());
 
 test('heads the music with the song and what is beside it', () => {
   render(
@@ -26,4 +33,15 @@ test('lets the keyboard reach the part that scrolls, where it has a name', () =>
   expect(area).toHaveAttribute('tabindex', '0');
   fireEvent.keyDown(area, { key: 'ArrowRight' });
   expect(onKeyDown).toHaveBeenCalledOnce();
+});
+
+test('shows all of a name that is cut short, from the name itself', () => {
+  withoutRoom();
+  render(
+    <ScoreSheet label="Full score" title="Winter Song">
+      Notes
+    </ScoreSheet>,
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Winter Song' }));
+  expect(screen.getByTestId('whole-text')).toHaveTextContent('Winter Song');
 });

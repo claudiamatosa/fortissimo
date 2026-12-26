@@ -11,13 +11,39 @@
   white-space: nowrap;
 }
 
-/* Two lines, then the ellipsis. */
-.words.two {
-  display: -webkit-box;
-  overflow-wrap: anywhere;
-  white-space: normal;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+/* The words themselves, with an arrow to show that there is more. */
+.button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+}
+
+.button .words {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.arrow {
+  flex: none;
+}
+
+.button[aria-expanded='true'] .arrow {
+  rotate: 180deg;
+}
+
+@media (pointer: coarse) {
+  .button {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 /* Just below, over whatever is there. */

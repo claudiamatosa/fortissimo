@@ -49,6 +49,7 @@
 /* A phone has room for one of the two: the file, or the browser when that has a problem. */
 @media (max-width: 700px) {
   .dot,
+  .unkept,
   .wide,
   .browser,
   .withProblem .file {

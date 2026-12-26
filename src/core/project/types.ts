@@ -114,4 +114,9 @@ export interface Project {
   copy?: Copy;
   /** The person was reminded to save a copy, and chose not to. */
   reminded?: boolean;
+  /**
+   * A ready-made piece that is open without being among the songs. `declined` is after "Not now". Never
+   * written anywhere. See core/pieces/unkept.
+   */
+  unkept?: 'asking' | 'declined';
 }

@@ -516,7 +516,8 @@ test('header fits at every width', async ({ page }) => {
         const header = document.querySelector('header')!;
         const name = header.querySelector('h1')!.getBoundingClientRect();
         const modes = header.querySelector('nav')!.getBoundingClientRect();
-        const buttons = [...header.querySelectorAll('button')].map((button) => button.getBoundingClientRect());
+        // A name with too little room is a button too, and isn't one of the actions.
+        const buttons = [...header.querySelectorAll('button:not(h1 button)')].map((b) => b.getBoundingClientRect());
         const actions = Math.min(...buttons.filter(({ width }) => width > 0).map(({ left }) => left));
         // Phones have the modes under More.
         const overlaps = modes.width > 0 ? name.right > modes.left || modes.right > actions : name.right > actions;

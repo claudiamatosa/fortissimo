@@ -57,7 +57,7 @@
   }
 
   .bar .slider {
-    margin-bottom: calc(-1 * var(--space-6));
+    margin-bottom: var(--space-4);
   }
 
   .bar.small {
@@ -90,6 +90,17 @@
 
   .settings > * {
     max-width: none;
+  }
+}
+
+/* The slider is taller for fingers, so there is already room between the handle and the play button. */
+@media (max-width: 1024px) and (pointer: coarse) {
+  .bar .slider {
+    margin-bottom: calc(-1 * var(--space-6));
+  }
+
+  .small .slider {
+    margin-bottom: 0;
   }
 }
 

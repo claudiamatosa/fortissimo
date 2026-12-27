@@ -1,8 +1,11 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
 
 afterEach(cleanup);
+
+// GitHub runs the tests about ten times slower, where a page can take longer than the usual second to appear.
+configure({ asyncUtilTimeout: 4000 });
 
 // jsdom has no layout, so nothing ever changes size. Scores are only drawn once they have a width.
 globalThis.ResizeObserver ??= class {

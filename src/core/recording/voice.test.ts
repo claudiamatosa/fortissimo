@@ -1,6 +1,6 @@
+import { SAMPLE_RATE } from '@claudiamatosa/fortissimo-core/audio/types';
+import { TICKS_PER_QUARTER } from '@claudiamatosa/fortissimo-core/score/ticks';
 import { expect, test } from 'vitest';
-import { SAMPLE_RATE } from '@/core/audio/types';
-import { TICKS_PER_QUARTER } from '@/core/score/ticks';
 import { tones } from '@/test/fakeMicrophone';
 import type { VoicePiece } from './pieces';
 import type { Take } from './take';

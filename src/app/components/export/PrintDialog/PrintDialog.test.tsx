@@ -1,7 +1,7 @@
+import type { PencilMark } from '@claudiamatosa/fortissimo-core/score/marks';
 import { screen } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { scorePdf } from '@/app/components/export/scorePdf';
-import type { PencilMark } from '@/core/score/marks';
 import { download } from '@/shared/dom/download';
 import { duetOpen, sampleOpen } from '@/test/projects';
 import { renderInApp } from '@/test/renderInApp';

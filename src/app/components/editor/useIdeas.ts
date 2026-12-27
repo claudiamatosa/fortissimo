@@ -1,13 +1,13 @@
+import { measureAt } from '@claudiamatosa/fortissimo-core/score/bars';
+import { endOf } from '@claudiamatosa/fortissimo-core/score/items';
+import { TICKS_PER_QUARTER } from '@claudiamatosa/fortissimo-core/score/ticks';
+import type { WrittenNote } from '@claudiamatosa/fortissimo-core/score/types';
 import { useIdeaSound } from '@/app/components/editor/useIdeaSound';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
 import { deleteIdea, keepMeasures, putIdea, renameIdea } from '@/core/project/ideas';
 import { type Idea, type KeptChange, nextIdea } from '@/core/project/kept';
 import { MOST_IDEAS } from '@/core/project/limits';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
-import { measureAt } from '@/core/score/bars';
-import { endOf } from '@/core/score/items';
-import { TICKS_PER_QUARTER } from '@/core/score/ticks';
-import type { WrittenNote } from '@/core/score/types';
 import { useT } from '@/i18n/useT';
 
 /** One idea as it is shown in the list. */

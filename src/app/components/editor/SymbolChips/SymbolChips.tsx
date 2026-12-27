@@ -1,10 +1,10 @@
+import { measureOf } from '@claudiamatosa/fortissimo-core/score/edit';
+import { isNote } from '@claudiamatosa/fortissimo-core/score/items';
+import type { ScoreItem, Span } from '@claudiamatosa/fortissimo-core/score/types';
 import type { ReactNode } from 'react';
 import { isJump, JUMPS } from '@/app/components/editor/jumps';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
 import { useOpenProject } from '@/core/project/projectStore';
-import { measureOf } from '@/core/score/edit';
-import { isNote } from '@/core/score/items';
-import type { ScoreItem, Span } from '@/core/score/types';
 import { Chip } from '@/design-system/components/actions/Chip/Chip';
 import { useT } from '@/i18n/useT';
 import styles from './SymbolChips.module.css';

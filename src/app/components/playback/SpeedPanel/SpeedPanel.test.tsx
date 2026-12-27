@@ -1,7 +1,7 @@
+import { gridOf } from '@claudiamatosa/fortissimo-core/score/grid';
+import type { Score } from '@claudiamatosa/fortissimo-core/score/types';
 import { screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { gridOf } from '@/core/project/sheetSong';
-import type { Score } from '@/core/score/types';
 import { sampleOpen, sheetProject } from '@/test/projects';
 import { renderInApp } from '@/test/renderInApp';
 import { SpeedPanel } from './SpeedPanel';

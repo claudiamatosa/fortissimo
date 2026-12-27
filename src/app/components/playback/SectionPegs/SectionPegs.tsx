@@ -1,7 +1,7 @@
+import type { Section } from '@claudiamatosa/fortissimo-core/score/section';
 import type { PointerEvent } from 'react';
 import { measureAt } from '@/app/components/score/ScoreView/geometry';
 import type { DrawnMeasure } from '@/app/components/score/ScoreView/useDrawnScore';
-import type { Section } from '@/core/score/section';
 import styles from './SectionPegs.module.css';
 
 interface SectionPegsProps {

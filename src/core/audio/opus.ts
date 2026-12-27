@@ -1,8 +1,8 @@
+import { SAMPLE_RATE, type Stereo } from '@claudiamatosa/fortissimo-core/audio/types';
+import { decodeOwnWav } from '@claudiamatosa/fortissimo-core/audio/wav';
 import { EngineError } from '@/core/engine/types';
 import { LONGEST_SAVED } from './decode';
 import { OPUS_RATE, readOgg, writeOgg } from './ogg';
-import { SAMPLE_RATE, type Stereo } from './types';
-import { decodeOwnWav } from './wav';
 
 /** About a fifteenth of the size of WAV, and clear enough to practise with. */
 const CONFIG = { codec: 'opus', sampleRate: OPUS_RATE, numberOfChannels: 2, bitrate: 96_000 };

@@ -1,11 +1,11 @@
+import { barStart } from '@claudiamatosa/fortissimo-core/score/bars';
+import { setKey, setKeyFrom } from '@claudiamatosa/fortissimo-core/score/edit';
+import { keyWith, MOST_SIGNS, tonicOf } from '@claudiamatosa/fortissimo-core/score/keys';
+import { keyAt } from '@claudiamatosa/fortissimo-core/score/movements';
 import { useNoteNames } from '@/app/components/editor/useNoteNames';
 import { useMovements } from '@/app/hooks/useMovements';
 import { PageMenu } from '@/app/pages/compose/components/page/PageMenu/PageMenu';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
-import { barStart } from '@/core/score/bars';
-import { setKey, setKeyFrom } from '@/core/score/edit';
-import { keyWith, MOST_SIGNS, tonicOf } from '@/core/score/keys';
-import { keyAt } from '@/core/score/movements';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';
 import { useT } from '@/i18n/useT';
 import styles from './KeyMenu.module.css';

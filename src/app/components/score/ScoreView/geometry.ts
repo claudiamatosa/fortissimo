@@ -1,6 +1,6 @@
-import type { StaffRow } from '@/core/score/marks';
-import type { Violin } from '@/core/score/types';
-import { forViolin } from '@/core/score/violins';
+import type { StaffRow } from '@claudiamatosa/fortissimo-core/score/marks';
+import type { Violin } from '@claudiamatosa/fortissimo-core/score/types';
+import { forViolin } from '@claudiamatosa/fortissimo-core/score/violins';
 import type { DrawnAnchor } from './useAnchors';
 import type { DrawnMeasure, DrawnScore } from './useDrawnScore';
 

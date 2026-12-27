@@ -1,8 +1,8 @@
+import type { Stereo } from '@claudiamatosa/fortissimo-core/audio/types';
+import type { PlacedNote } from '@claudiamatosa/fortissimo-core/score/readMusicXml';
+import type { BeatGrid, Difficulty, Score, SungNote, Violin } from '@claudiamatosa/fortissimo-core/score/types';
 import type { Volumes } from '@/core/audio/sound';
-import type { Stereo } from '@/core/audio/types';
 import type { Take } from '@/core/recording/take';
-import type { PlacedNote } from '@/core/score/readMusicXml';
-import type { BeatGrid, Difficulty, Score, SungNote, Violin } from '@/core/score/types';
 import type { ScoreHistory } from './history';
 
 export type Accompaniment = 'none' | 'original' | 'original-metronome' | 'backing' | 'backing-metronome' | 'metronome';

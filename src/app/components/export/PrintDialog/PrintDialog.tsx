@@ -1,10 +1,10 @@
+import { forViolin, isOf } from '@claudiamatosa/fortissimo-core/score/violins';
 import { useState } from 'react';
 import { scorePdf } from '@/app/components/export/scorePdf';
 import { useScoreFile } from '@/app/components/export/useScoreFile';
 import { type Shown, ViolinChoice } from '@/app/components/score/ViolinChoice/ViolinChoice';
 import { shownHelp } from '@/app/helpers/shownHelp';
 import { useOpenProject } from '@/core/project/projectStore';
-import { forViolin, isOf } from '@/core/score/violins';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { Dialog } from '@/design-system/components/feedback/Dialog/Dialog';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';

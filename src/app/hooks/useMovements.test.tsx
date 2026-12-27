@@ -1,7 +1,7 @@
+import { barStart } from '@claudiamatosa/fortissimo-core/score/bars';
+import type { Movement } from '@claudiamatosa/fortissimo-core/score/types';
 import { screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { barStart } from '@/core/score/bars';
-import type { Movement } from '@/core/score/types';
 import { sampleOpen } from '@/test/projects';
 import { renderInApp } from '@/test/renderInApp';
 import { useMovements } from './useMovements';

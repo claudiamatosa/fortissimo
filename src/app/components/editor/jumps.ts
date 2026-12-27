@@ -1,4 +1,4 @@
-import type { Jump } from '@/core/score/types';
+import type { Jump } from '@claudiamatosa/fortissimo-core/score/types';
 
 /** Printed the same in every language. */
 export const JUMPS: Record<Jump, string> = {

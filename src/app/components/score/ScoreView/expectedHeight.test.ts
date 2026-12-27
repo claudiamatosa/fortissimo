@@ -1,5 +1,5 @@
+import type { Score } from '@claudiamatosa/fortissimo-core/score/types';
 import { expect, test } from 'vitest';
-import type { Score } from '@/core/score/types';
 import { expectedHeight } from './expectedHeight';
 
 /** Eight bars with the same number of notes in each. */

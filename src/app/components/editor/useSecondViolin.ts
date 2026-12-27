@@ -1,10 +1,10 @@
+import type { Violin } from '@claudiamatosa/fortissimo-core/score/types';
+import { addSecond } from '@claudiamatosa/fortissimo-core/score/violins';
+import { MIDDLE_LINE } from '@claudiamatosa/fortissimo-core/score/write';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
 import { useViolins } from '@/app/hooks/useViolins';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { removeSecondViolin } from '@/core/project/second';
-import type { Violin } from '@/core/score/types';
-import { addSecond } from '@/core/score/violins';
-import { MIDDLE_LINE } from '@/core/score/write';
 import { useT } from '@/i18n/useT';
 
 /** To write at once, after a button that isn't part of the music. */

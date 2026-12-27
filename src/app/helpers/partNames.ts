@@ -1,4 +1,4 @@
-import type { Score } from '@/core/score/types';
+import type { Score } from '@claudiamatosa/fortissimo-core/score/types';
 import type { useT } from '@/i18n/useT';
 
 /** What the violins are called in the music, in files and beside the staves. One alone has no number. */

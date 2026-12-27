@@ -1,4 +1,4 @@
-import type { Violin } from '@/core/score/types';
+import type { Violin } from '@claudiamatosa/fortissimo-core/score/types';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';
 import { useT } from '@/i18n/useT';
 

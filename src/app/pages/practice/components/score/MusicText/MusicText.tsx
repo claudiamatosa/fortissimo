@@ -1,3 +1,7 @@
+import { measureAt } from '@claudiamatosa/fortissimo-core/score/bars';
+import { endOf, isNote } from '@claudiamatosa/fortissimo-core/score/items';
+import { musicBars } from '@claudiamatosa/fortissimo-core/score/musicBars';
+import type { Violin } from '@claudiamatosa/fortissimo-core/score/types';
 import { Fragment, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useIntl } from 'react-intl';
 import { MovementHeading } from '@/app/components/score/MovementHeading/MovementHeading';
@@ -7,10 +11,6 @@ import { useShownViolins } from '@/app/hooks/useShownViolins';
 import { useViolins } from '@/app/hooks/useViolins';
 import { type BarWords, MusicBar } from '@/app/pages/practice/components/score/MusicBar/MusicBar';
 import { useOpenProject } from '@/core/project/projectStore';
-import { measureAt } from '@/core/score/bars';
-import { endOf, isNote } from '@/core/score/items';
-import { musicBars } from '@/core/score/musicBars';
-import type { Violin } from '@/core/score/types';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
 import styles from './MusicText.module.css';

@@ -1,3 +1,4 @@
+import { fingerings } from '@claudiamatosa/fortissimo-core/score/strings';
 import { useMemo } from 'react';
 import { MovementDetails } from '@/app/components/editor/MovementDetails/MovementDetails';
 import { NoteDetails } from '@/app/components/editor/NoteDetails/NoteDetails';
@@ -9,7 +10,6 @@ import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
 import { ShowSwitches } from '@/app/components/playback/ShowSwitches/ShowSwitches';
 import { useItemText } from '@/app/hooks/useItemText';
 import { useOpenProject } from '@/core/project/projectStore';
-import { fingerings } from '@/core/score/strings';
 import { SidePanel } from '@/design-system/components/navigation/SidePanel/SidePanel';
 import { useT } from '@/i18n/useT';
 import styles from './SelectedPanel.module.css';

@@ -1,9 +1,9 @@
+import { REST_MARKS } from '@claudiamatosa/fortissimo-core/score/edit';
+import { keyAtTick } from '@claudiamatosa/fortissimo-core/score/movements';
+import { spell } from '@claudiamatosa/fortissimo-core/score/spelling';
+import type { Alter, Loudness, Mark, Span } from '@claudiamatosa/fortissimo-core/score/types';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
 import { useOpenProject } from '@/core/project/projectStore';
-import { REST_MARKS } from '@/core/score/edit';
-import { keyAtTick } from '@/core/score/movements';
-import { spell } from '@/core/score/spelling';
-import type { Alter, Loudness, Mark, Span } from '@/core/score/types';
 import { EditorTool } from '@/design-system/components/editor/EditorTool/EditorTool';
 import { ToolGroup } from '@/design-system/components/editor/ToolGroup/ToolGroup';
 import { useT } from '@/i18n/useT';

@@ -1,7 +1,14 @@
-import { barFinder, barLength, barStart, measureAt, meterAt, totalLength } from '@/core/score/bars';
-import { TICKS_PER_QUARTER } from '@/core/score/ticks';
-import type { Score } from '@/core/score/types';
-import { isOf, type OfViolin } from '@/core/score/violins';
+import {
+  barFinder,
+  barLength,
+  barStart,
+  measureAt,
+  meterAt,
+  totalLength,
+} from '@claudiamatosa/fortissimo-core/score/bars';
+import { TICKS_PER_QUARTER } from '@claudiamatosa/fortissimo-core/score/ticks';
+import type { Score } from '@claudiamatosa/fortissimo-core/score/types';
+import { isOf, type OfViolin } from '@claudiamatosa/fortissimo-core/score/violins';
 import type { Take } from './take';
 
 /**

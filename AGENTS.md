@@ -50,13 +50,14 @@ When you do this:
 
 ## Songs and scores
 
-- Every change to a score goes through `src/core/score/edit.ts`, which keeps measures full. Nothing else edits notes.
-- `performance.ts` decides what is heard and when. Playback, clicks and audio exports all follow it.
+- The rules for notes, beats and sheet music are in [fortissimo-core](https://github.com/claudiamatosa/fortissimo-core), which fortissimo-api uses too. Change a rule there, with a test, then raise the commit here. Never copy one into the app. `docs/development.md` shows how.
+- Every change to a score goes through `score/edit` of fortissimo-core, which keeps measures full. Nothing else edits notes.
+- `score/performance` of fortissimo-core decides what is heard and when. Playback, clicks and audio exports all follow it.
 - Songs are saved in people's browsers, where those from any earlier version must keep opening, and in `.fortissimo` files. Files from before the app had this name (`.ffortissimo`, `.counterpoint` and `.counterpart`) aren't supported. New fields are optional. If an older app couldn't read a file, raise `VERSION` in `practiceFile.ts`, and test that earlier versions still open.
 
 ## Security
 
-- Never trust what comes from a file. When songs get a new field, `readDetails.ts` must check and copy it, or it is lost.
+- Never trust what comes from a file. When songs get a new field, `readDetails.ts` must check and copy it, or it is lost. For a field of a score, that is `score/readScore` of fortissimo-core.
 - The page may only contact itself. If something new is blocked, change how it works before loosening the policy in `vite.config.ts`.
 - Pin models by commit and fingerprint, GitHub actions by commit, and packages by exact version.
 

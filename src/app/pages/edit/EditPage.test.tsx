@@ -1,10 +1,10 @@
+import { itemAt, itemsOf } from '@claudiamatosa/fortissimo-core/score/items';
+import { SIXTEENTH as S } from '@claudiamatosa/fortissimo-core/score/ticks';
+import type { Score, ScoreItem, WrittenNote } from '@claudiamatosa/fortissimo-core/score/types';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { DrawnScore } from '@/app/components/score/ScoreView/useDrawnScore';
 import type { OpenProject, ProjectStore } from '@/core/project/projectStore';
-import { itemAt, itemsOf } from '@/core/score/items';
-import { SIXTEENTH as S } from '@/core/score/ticks';
-import type { Score, ScoreItem, WrittenNote } from '@/core/score/types';
 import { fakeAudio } from '@/test/fakeAudio';
 import { sampleOpen } from '@/test/projects';
 import { renderInApp } from '@/test/renderInApp';

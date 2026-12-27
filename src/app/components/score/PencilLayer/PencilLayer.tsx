@@ -1,3 +1,5 @@
+import { drawMark } from '@claudiamatosa/fortissimo-core/score/marks';
+import type { Violin } from '@claudiamatosa/fortissimo-core/score/types';
 import { useMemo } from 'react';
 import { PencilMarks } from '@/app/components/score/PencilMarks/PencilMarks';
 import { PencilSurface } from '@/app/components/score/PencilSurface/PencilSurface';
@@ -6,8 +8,6 @@ import type { DrawnAnchor } from '@/app/components/score/ScoreView/useAnchors';
 import type { DrawnMeasure } from '@/app/components/score/ScoreView/useDrawnScore';
 import type { Pencil } from '@/app/hooks/usePencil';
 import { useOpenProject } from '@/core/project/projectStore';
-import { drawMark } from '@/core/score/marks';
-import type { Violin } from '@/core/score/types';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
 

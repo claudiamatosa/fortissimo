@@ -1,7 +1,7 @@
+import type { PencilMark } from '@claudiamatosa/fortissimo-core/score/marks';
+import type { Score, Violin, WrittenNote } from '@claudiamatosa/fortissimo-core/score/types';
+import { addSecond, withViolin } from '@claudiamatosa/fortissimo-core/score/violins';
 import { describe, expect, test } from 'vitest';
-import type { PencilMark } from '@/core/score/marks';
-import type { Score, Violin, WrittenNote } from '@/core/score/types';
-import { addSecond, withViolin } from '@/core/score/violins';
 import { chooseEnding, deleteEnding, endingToIdea, keepEnding, tryAnother } from './endings';
 import { applyHistory, marksIn, recordMarks, recordPage, redo, type ScoreHistory, undo } from './history';
 import { keepMeasures, putIdea } from './ideas';

@@ -1,9 +1,9 @@
+import { barStart } from '@claudiamatosa/fortissimo-core/score/bars';
+import { scoreFrom, scoreUntil } from '@claudiamatosa/fortissimo-core/score/edit';
+import { moveMarks, type PencilMark } from '@claudiamatosa/fortissimo-core/score/marks';
+import type { Score, Violin } from '@claudiamatosa/fortissimo-core/score/types';
+import { forViolin, isOf, withViolin } from '@claudiamatosa/fortissimo-core/score/violins';
 import { piecesFrom, type VoicePiece, withinScore } from '@/core/recording/pieces';
-import { barStart } from '@/core/score/bars';
-import { scoreFrom, scoreUntil } from '@/core/score/edit';
-import { moveMarks, type PencilMark } from '@/core/score/marks';
-import type { Score, Violin } from '@/core/score/types';
-import { forViolin, isOf, withViolin } from '@/core/score/violins';
 import { marksIn, type ScoreHistory } from './history';
 
 /** Music that is kept beside the score, with everything that belongs to it. Places count from its own beginning. */

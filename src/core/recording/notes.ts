@@ -1,6 +1,6 @@
-import { cleanMelody } from '@/core/score/melody';
-import { findKey } from '@/core/score/score';
-import type { Key, SungNote } from '@/core/score/types';
+import { cleanMelody } from '@claudiamatosa/fortissimo-core/score/melody';
+import { findKey } from '@claudiamatosa/fortissimo-core/score/score';
+import type { Key, SungNote } from '@claudiamatosa/fortissimo-core/score/types';
 import { HEARD_PER_SECOND, type Heard } from './pitch';
 
 /** Wide enough to even out vibrato, in hundredths of a second to each side. */

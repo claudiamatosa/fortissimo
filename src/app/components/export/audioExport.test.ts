@@ -1,6 +1,7 @@
 // @vitest-environment node
+
+import { decodeOwnWav } from '@claudiamatosa/fortissimo-core/audio/wav';
 import { expect, test } from 'vitest';
-import { decodeOwnWav } from '@/core/audio/wav';
 import { sampleOpen } from '@/test/projects';
 import { type AudioExport, audioExport } from './audioExport';
 

@@ -1,4 +1,4 @@
-import type { Alter, Key, Meter, Score } from '@/core/score/types';
+import type { Alter, Key, Meter, Score } from '@claudiamatosa/fortissimo-core/score/types';
 import stored from './summaries.json';
 
 /** The start of a piece as it is kept in summaries.json: each note is its start, length, pitch and spelling. */

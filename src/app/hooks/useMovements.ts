@@ -1,6 +1,6 @@
+import { barStart, measureAt } from '@claudiamatosa/fortissimo-core/score/bars';
+import { movementRanges, nextPart, partStart, previousPart } from '@claudiamatosa/fortissimo-core/score/movements';
 import { useOpenProject } from '@/core/project/projectStore';
-import { barStart, measureAt } from '@/core/score/bars';
-import { movementRanges, nextPart, partStart, previousPart } from '@/core/score/movements';
 import { useT } from '@/i18n/useT';
 
 /** The movements of the open piece, and going from one to another. */

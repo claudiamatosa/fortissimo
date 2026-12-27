@@ -1,9 +1,9 @@
+import { describeChange, type ScoreChange } from '@claudiamatosa/fortissimo-core/score/describe';
+import type { PencilMark } from '@claudiamatosa/fortissimo-core/score/marks';
+import { bpmAt } from '@claudiamatosa/fortissimo-core/score/tempo';
+import type { Score, ViolinLine } from '@claudiamatosa/fortissimo-core/score/types';
+import { lineOf, withViolin } from '@claudiamatosa/fortissimo-core/score/violins';
 import { type VoicePiece, withinScore } from '@/core/recording/pieces';
-import { describeChange, type ScoreChange } from '@/core/score/describe';
-import type { PencilMark } from '@/core/score/marks';
-import { bpmAt } from '@/core/score/tempo';
-import type { Score, ViolinLine } from '@/core/score/types';
-import { lineOf, withViolin } from '@/core/score/violins';
 import type { Endings } from './endings';
 import type { Idea } from './kept';
 

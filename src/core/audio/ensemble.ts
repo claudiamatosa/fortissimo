@@ -1,5 +1,5 @@
-import type { Instrument } from '@/core/score/instruments';
-import type { TimedNote } from '@/core/score/performance';
+import type { Instrument } from '@claudiamatosa/fortissimo-core/score/instruments';
+import type { TimedNote } from '@claudiamatosa/fortissimo-core/score/performance';
 import { addPiano, lowerPeak, pianoSounds } from './render';
 
 /** A note of the backing. Without an instrument, the piano plays it. */

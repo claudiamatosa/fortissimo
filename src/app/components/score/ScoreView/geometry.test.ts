@@ -1,5 +1,5 @@
+import { staffPlace } from '@claudiamatosa/fortissimo-core/score/spelling';
 import { describe, expect, test } from 'vitest';
-import { staffPlace } from '@/core/score/spelling';
 import {
   anchorAt,
   anchorsOfBoth,

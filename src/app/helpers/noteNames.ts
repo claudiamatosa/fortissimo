@@ -1,5 +1,5 @@
-import { spell } from '@/core/score/spelling';
-import type { Alter } from '@/core/score/types';
+import { spell } from '@claudiamatosa/fortissimo-core/score/spelling';
+import type { Alter } from '@claudiamatosa/fortissimo-core/score/types';
 import type { MessageId } from '@/i18n/locales';
 import type { useT } from '@/i18n/useT';
 

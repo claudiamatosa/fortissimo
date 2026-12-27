@@ -1,7 +1,7 @@
+import type { Stereo } from '@claudiamatosa/fortissimo-core/audio/types';
+import { encodeWav } from '@claudiamatosa/fortissimo-core/audio/wav';
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
-import type { Stereo } from '@/core/audio/types';
-import { encodeWav } from '@/core/audio/wav';
 import { sampleProject, sheetProject } from '@/test/projects';
 import type { Library } from './library';
 import type { Project } from './types';

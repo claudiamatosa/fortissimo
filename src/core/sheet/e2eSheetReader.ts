@@ -1,9 +1,10 @@
+import { wordsOnPages } from '@claudiamatosa/fortissimo-core/sheet/recognise';
+import type { PageLayout, Strip } from '@claudiamatosa/fortissimo-core/sheet/types';
 import { EngineError, type FailureReason } from '@/core/engine/types';
 import movements from '../../../e2e/fixtures/movements.musicxml?raw';
 import odeToJoy from '../../../e2e/fixtures/ode-to-joy.musicxml?raw';
-import { wordsOnPages } from './recognise';
 import { readStripsInBrowser } from './textRecognition';
-import type { PageLayout, SheetReader, Strip } from './types';
+import type { SheetReader } from './types';
 
 const FAILURES: Record<string, FailureReason> = {
   'no-music': 'no-music',

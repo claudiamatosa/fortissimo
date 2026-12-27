@@ -1,7 +1,7 @@
+import { perform } from '@claudiamatosa/fortissimo-core/score/performance';
+import { sectionTimes } from '@claudiamatosa/fortissimo-core/score/section';
 import { expect, test } from 'vitest';
 import { sampleOpen } from '@/test/projects';
-import { perform } from './performance';
-import { sectionTimes } from './section';
 
 const { score, performance, project } = sampleOpen();
 

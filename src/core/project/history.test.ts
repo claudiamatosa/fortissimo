@@ -1,7 +1,7 @@
+import { remove, setLength, setPitch, setTempoFrom } from '@claudiamatosa/fortissimo-core/score/edit';
+import type { PencilMark } from '@claudiamatosa/fortissimo-core/score/marks';
+import { bpmAt } from '@claudiamatosa/fortissimo-core/score/tempo';
 import { expect, test } from 'vitest';
-import { remove, setLength, setPitch, setTempoFrom } from '@/core/score/edit';
-import type { PencilMark } from '@/core/score/marks';
-import { bpmAt } from '@/core/score/tempo';
 import { sampleOpen } from '@/test/projects';
 import {
   applyHistory,

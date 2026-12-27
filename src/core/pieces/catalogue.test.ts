@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
+import { barLength, barStart, measureAt, meterAt } from '@claudiamatosa/fortissimo-core/score/bars';
+import { playOrder } from '@claudiamatosa/fortissimo-core/score/playOrder';
+import { readMusicXml } from '@claudiamatosa/fortissimo-core/score/readMusicXml';
 import { strFromU8, unzipSync } from 'fflate';
 import { beforeAll, describe, expect, it, test } from 'vitest';
 import { isLink } from '@/core/project/link';
 import { sheetSong } from '@/core/project/sheetSong';
-import { barLength, barStart, measureAt, meterAt } from '@/core/score/bars';
-import { playOrder } from '@/core/score/playOrder';
-import { readMusicXml } from '@/core/score/readMusicXml';
 import { summarise } from '@/test/summarise';
 import { alternating, offeredPieces, PIECES, type Piece, pieceOf } from './catalogue';
 import { summaryOf } from './summaries';

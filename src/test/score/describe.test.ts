@@ -1,7 +1,5 @@
-import { describe, expect, test } from 'vitest';
-import { sampleOpen, withTriplet } from '@/test/projects';
-import { barStart } from './bars';
-import { describeChange } from './describe';
+import { barStart } from '@claudiamatosa/fortissimo-core/score/bars';
+import { describeChange } from '@claudiamatosa/fortissimo-core/score/describe';
 import {
   endSpanAt,
   moveSpanStart,
@@ -19,9 +17,11 @@ import {
   toggleSign,
   toggleSpan,
   toggleTie,
-} from './edit';
-import { itemAt } from './items';
-import type { Score, WrittenNote } from './types';
+} from '@claudiamatosa/fortissimo-core/score/edit';
+import { itemAt } from '@claudiamatosa/fortissimo-core/score/items';
+import type { Score, WrittenNote } from '@claudiamatosa/fortissimo-core/score/types';
+import { describe, expect, test } from 'vitest';
+import { sampleOpen, withTriplet } from '@/test/projects';
 
 /** Starts G4 A4 B4 C5, in crotchets of 960 ticks. */
 const { score } = sampleOpen();

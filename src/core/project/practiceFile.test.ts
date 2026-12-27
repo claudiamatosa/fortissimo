@@ -1,8 +1,8 @@
 // @vitest-environment node
 
+import { encodeWav } from '@claudiamatosa/fortissimo-core/audio/wav';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { opusHeader, writeOgg } from '@/core/audio/ogg';
-import { encodeWav } from '@/core/audio/wav';
 import { mixedMeters, sheetProject } from '@/test/projects';
 import { newSong } from './newSong';
 import { withPianoBacking } from './piano';

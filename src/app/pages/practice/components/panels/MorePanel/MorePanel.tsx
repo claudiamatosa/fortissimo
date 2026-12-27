@@ -1,3 +1,4 @@
+import { DIFFICULTIES } from '@claudiamatosa/fortissimo-core/score/score';
 import { useRef, useState } from 'react';
 import { MovementChoice } from '@/app/components/playback/MovementChoice/MovementChoice';
 import { ShowSwitches } from '@/app/components/playback/ShowSwitches/ShowSwitches';
@@ -9,7 +10,6 @@ import { MoreRow } from '@/app/pages/practice/components/panels/MoreRow/MoreRow'
 import { songPath } from '@/app/routing/paths';
 import { isLink } from '@/core/project/link';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
-import { DIFFICULTIES } from '@/core/score/score';
 import { BottomSheet } from '@/design-system/components/feedback/BottomSheet/BottomSheet';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';

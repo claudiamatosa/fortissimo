@@ -1,4 +1,4 @@
-import { halveSampleRate } from '@/core/engine/signal';
+import { halveSampleRate } from '@claudiamatosa/fortissimo-core/engine/signal';
 
 /** What is heard at one moment, every hundredth of a second. */
 export interface Heard {

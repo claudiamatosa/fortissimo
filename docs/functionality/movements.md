@@ -8,7 +8,7 @@ Pictures and scanned PDFs have no words to read, so homr-web cuts out the strips
 
 Text recognition downloads about 7 MB from this site the first time a picture or a scan has strips to read, and is kept for offline use. Typeset PDFs and MusicXML never download it.
 
-The test PDFs that fit in 10 minutes are checked in `src/core/sheet/readings.test.ts`, against what each prints, and so are pictures of three of them, drawn from the PDFs without their words.
+The test PDFs that fit in 10 minutes are checked in `src/sheet/readings.test.ts` of [fortissimo-core](https://github.com/claudiamatosa/fortissimo-core), against what each prints, and so are pictures of three of them, drawn from the PDFs without their words.
 
 ## Editing movements
 

@@ -1,6 +1,6 @@
+import type { MeasureSign } from '@claudiamatosa/fortissimo-core/score/types';
 import { useEffect, useId, useRef, useState } from 'react';
 import { JUMPS } from '@/app/components/editor/jumps';
-import type { MeasureSign } from '@/core/score/types';
 import { EditorTool } from '@/design-system/components/editor/EditorTool/EditorTool';
 import { useT } from '@/i18n/useT';
 import { cx } from '@/shared/text/cx';

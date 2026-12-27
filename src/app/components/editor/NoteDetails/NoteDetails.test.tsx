@@ -1,7 +1,7 @@
+import { fingerings } from '@claudiamatosa/fortissimo-core/score/strings';
+import type { Finger } from '@claudiamatosa/fortissimo-core/score/types';
 import { screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { fingerings } from '@/core/score/strings';
-import type { Finger } from '@/core/score/types';
 import { sampleOpen, withTriplet } from '@/test/projects';
 import { renderWithEditor } from '@/test/renderWithEditor';
 import { NoteDetails } from './NoteDetails';

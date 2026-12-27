@@ -1,11 +1,11 @@
+import { SAMPLE_RATE } from '@claudiamatosa/fortissimo-core/audio/types';
+import { rateOf } from '@claudiamatosa/fortissimo-core/audio/wav';
+import type { Score } from '@claudiamatosa/fortissimo-core/score/types';
+import { forViolin, openViolin } from '@claudiamatosa/fortissimo-core/score/violins';
 import { canCompress, compress, decodeSound, isCompressed } from '@/core/audio/opus';
 import { atRate } from '@/core/audio/recorder';
-import { SAMPLE_RATE } from '@/core/audio/types';
-import { rateOf } from '@/core/audio/wav';
 import { pieceOf, type VoicePiece, withinScore, withPiece } from '@/core/recording/pieces';
 import type { Take } from '@/core/recording/take';
-import type { Score } from '@/core/score/types';
-import { forViolin, openViolin } from '@/core/score/violins';
 import { outdated } from './copy';
 import { inOwnTime, recordPage, type ScoreHistory, takesIn } from './history';
 import type { KeptChange } from './kept';

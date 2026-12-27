@@ -1,5 +1,5 @@
+import type { Strip } from '@claudiamatosa/fortissimo-core/sheet/types';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import type { Strip } from './types';
 
 const tesseract = vi.hoisted(() => ({
   recognize: vi.fn(),

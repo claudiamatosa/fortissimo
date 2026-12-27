@@ -1,10 +1,10 @@
+import { keyAtTick } from '@claudiamatosa/fortissimo-core/score/movements';
+import { type Place, placesFor } from '@claudiamatosa/fortissimo-core/score/strings';
+import type { WrittenNote } from '@claudiamatosa/fortissimo-core/score/types';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
 import { Fingerboard } from '@/app/components/score/Fingerboard/Fingerboard';
 import { useItemText } from '@/app/hooks/useItemText';
 import { useOpenProject } from '@/core/project/projectStore';
-import { keyAtTick } from '@/core/score/movements';
-import { type Place, placesFor } from '@/core/score/strings';
-import type { WrittenNote } from '@/core/score/types';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';
 import { SwitchList } from '@/design-system/components/forms/SwitchList/SwitchList';
 import { useT } from '@/i18n/useT';

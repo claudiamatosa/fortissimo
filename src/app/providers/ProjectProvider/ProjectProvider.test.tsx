@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { remove } from '@claudiamatosa/fortissimo-core/score/edit';
+import type { Score } from '@claudiamatosa/fortissimo-core/score/types';
 import { act, screen as page, render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -10,8 +12,6 @@ import { openPracticeFile, savePracticeFile } from '@/core/project/practiceFile'
 import { type ProjectStore, useProjectStore } from '@/core/project/projectStore';
 import type { Source } from '@/core/project/sources';
 import type { Project } from '@/core/project/types';
-import { remove } from '@/core/score/edit';
-import type { Score } from '@/core/score/types';
 import { makeScoresHere, makeScoresOn, type Server } from '@/core/server/setting';
 import type { SheetReader, SheetReading, SheetUpdate } from '@/core/sheet/types';
 import english from '@/i18n/en.json';

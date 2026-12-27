@@ -1,5 +1,5 @@
 declare module 'demucs-web' {
-  import type { Stereo } from '@/core/audio/types';
+  import type { Stereo } from '@claudiamatosa/fortissimo-core/audio/types';
   export class DemucsProcessor {
     constructor(options: { ort: unknown; onProgress?: (p: { progress: number }) => void });
     session: { release(): Promise<void> } | null;

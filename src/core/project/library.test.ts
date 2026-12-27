@@ -1,10 +1,10 @@
 import 'fake-indexeddb/auto';
+import { decodeOwnWav } from '@claudiamatosa/fortissimo-core/audio/wav';
+import { remove } from '@claudiamatosa/fortissimo-core/score/edit';
+import { readMusicXml } from '@claudiamatosa/fortissimo-core/score/readMusicXml';
 import { IDBFactory } from 'fake-indexeddb';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { decodeSound } from '@/core/audio/opus';
-import { decodeOwnWav } from '@/core/audio/wav';
-import { remove } from '@/core/score/edit';
-import { readMusicXml } from '@/core/score/readMusicXml';
 import { odeToJoy } from '@/test/musicXml';
 import { duetSong, sampleOpen, sampleProject, sheetProject } from '@/test/projects';
 import { record } from './history';

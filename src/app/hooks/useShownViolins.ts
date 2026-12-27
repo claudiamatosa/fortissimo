@@ -1,9 +1,9 @@
+import { toMusicXml } from '@claudiamatosa/fortissimo-core/score/musicxml';
+import { openViolin } from '@claudiamatosa/fortissimo-core/score/violins';
 import { useMemo } from 'react';
 import type { Shown } from '@/app/components/score/ViolinChoice/ViolinChoice';
 import { shownHelp } from '@/app/helpers/shownHelp';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
-import { toMusicXml } from '@/core/score/musicxml';
-import { openViolin } from '@/core/score/violins';
 import { useT } from '@/i18n/useT';
 import { SMALL_SCREEN, useMediaQuery } from '@/shared/hooks/useMediaQuery';
 

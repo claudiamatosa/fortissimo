@@ -1,6 +1,6 @@
+import type { PencilMark } from '@claudiamatosa/fortissimo-core/score/marks';
 import type { jsPDF } from 'jspdf';
 import { clearSpace, drawable } from '@/app/components/score/ScoreView/drawable';
-import type { PencilMark } from '@/core/score/marks';
 import { rowsOn, typeOn, writeOn } from './pencilOnPaper';
 
 const A4 = { width: 210, height: 297 };

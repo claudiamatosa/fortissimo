@@ -1,5 +1,5 @@
-import { measureAt } from '@/core/score/bars';
-import type { Score } from '@/core/score/types';
+import { measureAt } from '@claudiamatosa/fortissimo-core/score/bars';
+import type { Score } from '@claudiamatosa/fortissimo-core/score/types';
 
 /** Scores are drawn a little smaller where there is little room. */
 export const sizeFor = (width: number) => (width < 420 ? 0.7 : 0.9);

@@ -1,6 +1,6 @@
+import type { Score } from '@claudiamatosa/fortissimo-core/score/types';
 import { describe, expect, test } from 'vitest';
 import { EMPTY_SCORE } from '@/core/project/newSong';
-import type { Score } from '@/core/score/types';
 import { writeTake } from './take';
 
 const Q = 960;

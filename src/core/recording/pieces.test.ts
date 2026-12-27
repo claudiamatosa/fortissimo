@@ -1,6 +1,6 @@
+import { addMeasure, removeMeasure } from '@claudiamatosa/fortissimo-core/score/edit';
 import { expect, test } from 'vitest';
 import { EMPTY_SCORE } from '@/core/project/newSong';
-import { addMeasure, removeMeasure } from '@/core/score/edit';
 import { movePieces, pieceOf, type VoicePiece, withinScore, withPiece } from './pieces';
 
 const BAR = 3840;

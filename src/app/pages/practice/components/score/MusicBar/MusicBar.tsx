@@ -1,5 +1,5 @@
+import type { Violin } from '@claudiamatosa/fortissimo-core/score/types';
 import { memo, useId } from 'react';
-import type { Violin } from '@/core/score/types';
 import styles from './MusicBar.module.css';
 
 /** One bar, already in words, so that a bar is only drawn again when its own words or place change. */

@@ -1,4 +1,4 @@
-import type { Alter } from '@/core/score/types';
+import type { Alter } from '@claudiamatosa/fortissimo-core/score/types';
 
 /** Lines of a 20-unit icon, so the accidentals match the toolbar. */
 const ACCIDENTALS: Record<Alter, string> = {

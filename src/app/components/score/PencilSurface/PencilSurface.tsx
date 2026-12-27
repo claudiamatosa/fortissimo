@@ -1,8 +1,4 @@
-import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react';
-import { PencilMarks } from '@/app/components/score/PencilMarks/PencilMarks';
-import type { Pencil } from '@/app/hooks/usePencil';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
-import { barStart, clickLength, measureAt, meterAt } from '@/core/score/bars';
+import { barStart, clickLength, measureAt, meterAt } from '@claudiamatosa/fortissimo-core/score/bars';
 import {
   belowNote,
   type DrawnMark,
@@ -15,8 +11,12 @@ import {
   touches,
   wordSize,
   wordsAt,
-} from '@/core/score/marks';
-import { isOf, openViolin } from '@/core/score/violins';
+} from '@claudiamatosa/fortissimo-core/score/marks';
+import { isOf, openViolin } from '@claudiamatosa/fortissimo-core/score/violins';
+import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react';
+import { PencilMarks } from '@/app/components/score/PencilMarks/PencilMarks';
+import type { Pencil } from '@/app/hooks/usePencil';
+import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
 import { cx } from '@/shared/text/cx';

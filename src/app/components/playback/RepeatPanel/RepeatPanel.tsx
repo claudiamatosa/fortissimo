@@ -1,7 +1,7 @@
+import type { Section } from '@claudiamatosa/fortissimo-core/score/section';
 import { Setting } from '@/app/components/playback/Setting/Setting';
 import type { Repeat } from '@/app/hooks/useScorePlayback';
 import { useOpenProject } from '@/core/project/projectStore';
-import type { Section } from '@/core/score/section';
 import { EditorStepper } from '@/design-system/components/editor/EditorStepper/EditorStepper';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';
 import { useT } from '@/i18n/useT';

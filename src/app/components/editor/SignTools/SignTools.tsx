@@ -1,8 +1,8 @@
+import { measureOf } from '@claudiamatosa/fortissimo-core/score/edit';
 import { JumpTool } from '@/app/components/editor/JumpTool/JumpTool';
 import { JUMPS } from '@/app/components/editor/jumps';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
 import { useOpenProject } from '@/core/project/projectStore';
-import { measureOf } from '@/core/score/edit';
 import { EditorTool } from '@/design-system/components/editor/EditorTool/EditorTool';
 import { ToolGroup } from '@/design-system/components/editor/ToolGroup/ToolGroup';
 import { useT } from '@/i18n/useT';

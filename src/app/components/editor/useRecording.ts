@@ -1,9 +1,24 @@
+import { encodeWav } from '@claudiamatosa/fortissimo-core/audio/wav';
+import {
+  barLength,
+  barStart,
+  clickLength,
+  measureAt,
+  meterAt,
+  totalLength,
+} from '@claudiamatosa/fortissimo-core/score/bars';
+import { addMeasure, scoreUntil } from '@claudiamatosa/fortissimo-core/score/edit';
+import { endOf } from '@claudiamatosa/fortissimo-core/score/items';
+import { toMusicXml } from '@claudiamatosa/fortissimo-core/score/musicxml';
+import { findKey } from '@claudiamatosa/fortissimo-core/score/score';
+import { TICKS_PER_QUARTER } from '@claudiamatosa/fortissimo-core/score/ticks';
+import type { Key, Score, SungNote } from '@claudiamatosa/fortissimo-core/score/types';
+import { openViolin } from '@claudiamatosa/fortissimo-core/score/violins';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { partNames } from '@/app/helpers/partNames';
 import { shownHelp } from '@/app/helpers/shownHelp';
 import { LEAD, MicrophoneError, type MicrophoneProblem, Recorder } from '@/core/audio/recorder';
 import { VOLUMES } from '@/core/audio/sound';
-import { encodeWav } from '@/core/audio/wav';
 import { addIdea, rewriteIdea } from '@/core/project/ideas';
 import { nextIdea } from '@/core/project/kept';
 import { isShortEnough } from '@/core/project/longest';
@@ -14,14 +29,6 @@ import { notesIn } from '@/core/recording/notes';
 import { pieceOf } from '@/core/recording/pieces';
 import { HEARD_PER_SECOND, PitchFinder } from '@/core/recording/pitch';
 import { hasOwnKey, type Take, type TakeStyle, writeTake } from '@/core/recording/take';
-import { barLength, barStart, clickLength, measureAt, meterAt, totalLength } from '@/core/score/bars';
-import { addMeasure, scoreUntil } from '@/core/score/edit';
-import { endOf } from '@/core/score/items';
-import { toMusicXml } from '@/core/score/musicxml';
-import { findKey } from '@/core/score/score';
-import { TICKS_PER_QUARTER } from '@/core/score/ticks';
-import type { Key, Score, SungNote } from '@/core/score/types';
-import { openViolin } from '@/core/score/violins';
 import { useT } from '@/i18n/useT';
 
 /** How often the page follows the recording, in milliseconds. */

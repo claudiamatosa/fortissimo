@@ -1,6 +1,6 @@
+import { fingerings } from '@claudiamatosa/fortissimo-core/score/strings';
 import { screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { fingerings } from '@/core/score/strings';
 import { sampleOpen } from '@/test/projects';
 import { renderWithEditor } from '@/test/renderWithEditor';
 import { StringChoice } from './StringChoice';

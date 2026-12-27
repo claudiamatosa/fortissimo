@@ -1,9 +1,9 @@
+import { barStart, meterAt } from '@claudiamatosa/fortissimo-core/score/bars';
+import { fitMeter, setKey, withScoreFrom } from '@claudiamatosa/fortissimo-core/score/edit';
+import { moveMarks } from '@claudiamatosa/fortissimo-core/score/marks';
+import { forViolin, isOf, openViolin } from '@claudiamatosa/fortissimo-core/score/violins';
 import { withPiecesFrom } from '@/core/recording/pieces';
 import { hasOwnKey } from '@/core/recording/take';
-import { barStart, meterAt } from '@/core/score/bars';
-import { fitMeter, setKey, withScoreFrom } from '@/core/score/edit';
-import { moveMarks } from '@/core/score/marks';
-import { forViolin, isOf, openViolin } from '@/core/score/violins';
 import { marksIn, recordPage } from './history';
 import { ideasIn, type KeptChange, type KeptMusic, keepFrom, tuneOf, withIdeas } from './kept';
 

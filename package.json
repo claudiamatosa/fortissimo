@@ -26,6 +26,7 @@
     "format": "biome check --write"
   },
   "dependencies": {
+    "@claudiamatosa/fortissimo-core": "github:claudiamatosa/fortissimo-core#16004ec1f80a11468b2dcaac12f947b8ebbadb62",
     "@claudiamatosa/homr-web": "github:claudiamatosa/homr-web#33021eb54d7524ad9c600aa06d856ea34cd0e696",
     "@fontsource-variable/besley": "5.3.1",
     "@fontsource-variable/cabin": "5.3.1",
@@ -69,6 +70,7 @@
     "vitest": "5.1.2"
   },
   "allowScripts": {
+    "github:claudiamatosa/fortissimo-core#16004ec1f80a11468b2dcaac12f947b8ebbadb62": true,
     "github:claudiamatosa/homr-web#33021eb54d7524ad9c600aa06d856ea34cd0e696": true
   }
 }

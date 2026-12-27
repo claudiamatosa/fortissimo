@@ -1,6 +1,6 @@
+import { toMusicXml } from '@claudiamatosa/fortissimo-core/score/musicxml';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ScoreSheet } from '@/app/components/score/ScoreSheet/ScoreSheet';
-import { toMusicXml } from '@/core/score/musicxml';
 import { ScoreView } from './ScoreView';
 
 export default { title: 'App/Score/ScoreView' } satisfies Meta;

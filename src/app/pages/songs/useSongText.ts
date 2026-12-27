@@ -1,6 +1,6 @@
+import { tempoName } from '@claudiamatosa/fortissimo-core/score/tempo';
 import { useIntl } from 'react-intl';
 import type { SavedSong } from '@/core/project/library';
-import { tempoName } from '@/core/score/tempo';
 import { keyName, useT } from '@/i18n/useT';
 import { daysAgo, formatTime } from '@/shared/text/format';
 import { sourceOf } from './arrangeSongs';

@@ -1,7 +1,7 @@
+import { encodeWav } from '@claudiamatosa/fortissimo-core/audio/wav';
 import { describe, expect, test } from 'vitest';
 import { renderEnsemble } from './ensemble';
 import { mixStereo, renderMetronome, renderViolin } from './render';
-import { encodeWav } from './wav';
 
 const clicks = [0, 0.5, 1, 1.5, 2, 2.5].map((time, i) => ({ time, strong: i % 4 === 0 }));
 const peak = (x: Float32Array, from: number, to: number, rate: number) =>

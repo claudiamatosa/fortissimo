@@ -1,11 +1,11 @@
-import { barLength, barStart, measureAt, meterAt, totalLength } from '@/core/score/bars';
-import { addMeasure, type Edit, place, setKey } from '@/core/score/edit';
-import { split } from '@/core/score/items';
-import { usualLateness, writeRhythm } from '@/core/score/rhythm';
-import { findKey, violinRange } from '@/core/score/score';
-import { LOWEST } from '@/core/score/spelling';
-import { SIXTEENTH } from '@/core/score/ticks';
-import type { Key, Score, SungNote } from '@/core/score/types';
+import { barLength, barStart, measureAt, meterAt, totalLength } from '@claudiamatosa/fortissimo-core/score/bars';
+import { addMeasure, type Edit, place, setKey } from '@claudiamatosa/fortissimo-core/score/edit';
+import { split } from '@claudiamatosa/fortissimo-core/score/items';
+import { usualLateness, writeRhythm } from '@claudiamatosa/fortissimo-core/score/rhythm';
+import { findKey, violinRange } from '@claudiamatosa/fortissimo-core/score/score';
+import { LOWEST } from '@claudiamatosa/fortissimo-core/score/spelling';
+import { SIXTEENTH } from '@claudiamatosa/fortissimo-core/score/ticks';
+import type { Key, Score, SungNote } from '@claudiamatosa/fortissimo-core/score/types';
 
 /** One recording in a song that is written here. The sound itself is kept apart, under the same name. */
 export interface Take {

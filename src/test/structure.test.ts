@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
 const files = Object.keys(import.meta.glob('/src/**/*.tsx')).filter((path) => path.includes('/components/'));
@@ -19,4 +20,14 @@ test('leaves only the entry points loose in the app folder, and nothing loose in
   const app = Object.keys(import.meta.glob(['/src/app/*.{ts,tsx,css}'])).filter((path) => !entries.includes(path));
   const shared = Object.keys(import.meta.glob(['/src/shared/*.{ts,tsx,css}']));
   expect([...app, ...shared]).toEqual([]);
+});
+
+test('keeps no copies of the rules that are in fortissimo-core', () => {
+  // These add what only the app has: the models and the server chosen here.
+  const extended = ['engine/models', 'engine/types', 'sheet/types'];
+  const copies = Object.keys(import.meta.glob(['/src/core/**/*.ts', '!/src/core/**/*.test.ts']))
+    .map((path) => path.replace('/src/core/', '').replace(/\.ts$/, ''))
+    .filter((name) => existsSync(`node_modules/@claudiamatosa/fortissimo-core/dist/${name}.js`))
+    .filter((name) => !extended.includes(name));
+  expect(copies).toEqual([]);
 });

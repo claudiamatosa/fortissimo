@@ -1,15 +1,15 @@
+import { barStart, measureAt } from '@claudiamatosa/fortissimo-core/score/bars';
+import { scoreFrom } from '@claudiamatosa/fortissimo-core/score/edit';
+import { endOf } from '@claudiamatosa/fortissimo-core/score/items';
+import { bpmAt } from '@claudiamatosa/fortissimo-core/score/tempo';
+import { TICKS_PER_QUARTER } from '@claudiamatosa/fortissimo-core/score/ticks';
+import type { Violin, WrittenNote } from '@claudiamatosa/fortissimo-core/score/types';
+import { openViolin, withViolin } from '@claudiamatosa/fortissimo-core/score/violins';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
 import { chooseEnding, deleteEnding, endingToIdea, keepEnding, renameEnding, tryAnother } from '@/core/project/endings';
 import type { KeptChange } from '@/core/project/kept';
 import { MOST_ENDINGS } from '@/core/project/limits';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
-import { barStart, measureAt } from '@/core/score/bars';
-import { scoreFrom } from '@/core/score/edit';
-import { endOf } from '@/core/score/items';
-import { bpmAt } from '@/core/score/tempo';
-import { TICKS_PER_QUARTER } from '@/core/score/ticks';
-import type { Violin, WrittenNote } from '@/core/score/types';
-import { openViolin, withViolin } from '@/core/score/violins';
 import { useT } from '@/i18n/useT';
 
 /** One ending as it is shown in the list. */

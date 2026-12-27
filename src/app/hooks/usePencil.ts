@@ -1,6 +1,6 @@
+import type { PencilColour } from '@claudiamatosa/fortissimo-core/score/marks';
 import { useState } from 'react';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
-import type { PencilColour } from '@/core/score/marks';
 
 export type PencilTool = 'draw' | 'words' | 'rub';
 

@@ -1,8 +1,8 @@
+import { staffPlace } from '@claudiamatosa/fortissimo-core/score/spelling';
 import { useMemo } from 'react';
 import { type Anchor, heightOf, measureOf, xOf } from '@/app/components/score/ScoreView/geometry';
 import type { DrawnMeasure } from '@/app/components/score/ScoreView/useDrawnScore';
 import type { VoicePoint } from '@/core/recording/voice';
-import { staffPlace } from '@/core/score/spelling';
 import styles from './VoiceLines.module.css';
 
 /** How wide the line is, in staff line gaps. */

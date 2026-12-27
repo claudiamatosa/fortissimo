@@ -1,7 +1,7 @@
+import { drawMark, type PencilMark, type Spot, type StaffRow } from '@claudiamatosa/fortissimo-core/score/marks';
 import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { Pencil } from '@/app/hooks/usePencil';
-import { drawMark, type PencilMark, type Spot, type StaffRow } from '@/core/score/marks';
 import { sampleOpen } from '@/test/projects';
 import { renderInApp } from '@/test/renderInApp';
 import { PencilSurface } from './PencilSurface';

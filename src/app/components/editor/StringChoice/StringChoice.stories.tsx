@@ -1,5 +1,5 @@
+import { placesFor } from '@claudiamatosa/fortissimo-core/score/strings';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { placesFor } from '@/core/score/strings';
 import { IN_SONG, InSong } from '@/stories/InSong';
 import { WithEditor } from '@/stories/WithEditor';
 import { StringChoice } from './StringChoice';

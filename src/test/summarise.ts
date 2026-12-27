@@ -1,7 +1,7 @@
+import { barStart, measureAt, meterAt } from '@claudiamatosa/fortissimo-core/score/bars';
+import { evenGrid, gridWithTempos } from '@claudiamatosa/fortissimo-core/score/grid';
+import type { SheetMusic } from '@claudiamatosa/fortissimo-core/score/readMusicXml';
 import type { StoredSummary } from '@/core/pieces/summaries';
-import { evenGrid, gridWithTempos } from '@/core/project/sheetSong';
-import { barStart, measureAt, meterAt } from '@/core/score/bars';
-import type { SheetMusic } from '@/core/score/readMusicXml';
 
 /** Two lines of a small picture hold at most eight bars, or about this many notes. */
 const MOST_BARS = 8;

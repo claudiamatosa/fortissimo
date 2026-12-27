@@ -1,7 +1,7 @@
-import { MAX_SECONDS } from '@/core/audio/decode';
-import { secondsLong } from '@/core/score/tempo';
-import { TICKS_PER_QUARTER } from '@/core/score/ticks';
-import type { Score } from '@/core/score/types';
+import { MAX_SECONDS } from '@claudiamatosa/fortissimo-core/audio/limits';
+import { secondsLong } from '@claudiamatosa/fortissimo-core/score/tempo';
+import { TICKS_PER_QUARTER } from '@claudiamatosa/fortissimo-core/score/ticks';
+import type { Score } from '@claudiamatosa/fortissimo-core/score/types';
 
 /** Time for the last notes to ring after the final bar line, in seconds. */
 export const RING = 2;

@@ -1,5 +1,5 @@
+import { placesFor } from '@claudiamatosa/fortissimo-core/score/strings';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { placesFor } from '@/core/score/strings';
 import { Fingerboard } from './Fingerboard';
 
 export default { title: 'App/Score/Fingerboard', parameters: { width: 260 } } satisfies Meta;

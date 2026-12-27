@@ -1,7 +1,7 @@
+import { lineContext, noteFacts } from '@claudiamatosa/fortissimo-core/score/noteFacts';
+import type { Score, ScoreItem, WrittenNote } from '@claudiamatosa/fortissimo-core/score/types';
 import { screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { lineContext, noteFacts } from '@/core/score/noteFacts';
-import type { Score, ScoreItem, WrittenNote } from '@/core/score/types';
 import { mixedMeters, sampleOpen } from '@/test/projects';
 import { renderInApp } from '@/test/renderInApp';
 import { useItemText } from './useItemText';

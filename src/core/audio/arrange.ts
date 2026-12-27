@@ -1,5 +1,5 @@
-import type { Cut } from '@/core/score/performance';
-import { SAMPLE_RATE, type Stereo } from './types';
+import { SAMPLE_RATE, type Stereo } from '@claudiamatosa/fortissimo-core/audio/types';
+import type { Cut } from '@claudiamatosa/fortissimo-core/score/performance';
 
 /** Long enough to hide the click where two stretches meet, in seconds. */
 const FADE = 0.01;

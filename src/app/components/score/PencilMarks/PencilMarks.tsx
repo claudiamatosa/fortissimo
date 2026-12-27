@@ -1,4 +1,4 @@
-import { type DrawnMark, type PencilMark, pathOf } from '@/core/score/marks';
+import { type DrawnMark, type PencilMark, pathOf } from '@claudiamatosa/fortissimo-core/score/marks';
 import { cx } from '@/shared/text/cx';
 import styles from './PencilMarks.module.css';
 

@@ -1,8 +1,8 @@
+import type { Stereo } from '@claudiamatosa/fortissimo-core/audio/types';
+import { encodeWav } from '@claudiamatosa/fortissimo-core/audio/wav';
 import { afterEach, expect, test, vi } from 'vitest';
 import { opusHeader, writeOgg } from './ogg';
 import { canCompress, decodeSound, matches } from './opus';
-import type { Stereo } from './types';
-import { encodeWav } from './wav';
 
 afterEach(() => vi.unstubAllGlobals());
 

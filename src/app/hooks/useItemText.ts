@@ -1,15 +1,15 @@
+import { barStart, clickLength, measureAt, meterAt } from '@claudiamatosa/fortissimo-core/score/bars';
+import { tupletAt } from '@claudiamatosa/fortissimo-core/score/edit';
+import { isNote, VALUES } from '@claudiamatosa/fortissimo-core/score/items';
+import { tonicOf } from '@claudiamatosa/fortissimo-core/score/keys';
+import type { NoteFacts } from '@claudiamatosa/fortissimo-core/score/noteFacts';
+import { TICKS_PER_QUARTER } from '@claudiamatosa/fortissimo-core/score/ticks';
+import type { Jump, Key, MeasureSign, Meter, ScoreItem } from '@claudiamatosa/fortissimo-core/score/types';
 import { useIntl } from 'react-intl';
 import { isJump } from '@/app/components/editor/jumps';
 import { useNoteNames } from '@/app/components/editor/useNoteNames';
 import { usePitchText } from '@/app/hooks/usePitchText';
 import { useOpenProject } from '@/core/project/projectStore';
-import { barStart, clickLength, measureAt, meterAt } from '@/core/score/bars';
-import { tupletAt } from '@/core/score/edit';
-import { isNote, VALUES } from '@/core/score/items';
-import { tonicOf } from '@/core/score/keys';
-import type { NoteFacts } from '@/core/score/noteFacts';
-import { TICKS_PER_QUARTER } from '@/core/score/ticks';
-import type { Jump, Key, MeasureSign, Meter, ScoreItem } from '@/core/score/types';
 import type { MessageId } from '@/i18n/locales';
 import { useT } from '@/i18n/useT';
 

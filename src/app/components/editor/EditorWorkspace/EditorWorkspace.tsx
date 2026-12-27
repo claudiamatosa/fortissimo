@@ -1,3 +1,4 @@
+import { barStart, measureAt } from '@claudiamatosa/fortissimo-core/score/bars';
 import { type ReactNode, useEffect, useState } from 'react';
 import { AddPanel } from '@/app/components/editor/AddPanel/AddPanel';
 import { ChangesPanel } from '@/app/components/editor/ChangesPanel/ChangesPanel';
@@ -31,7 +32,6 @@ import { usePencil } from '@/app/hooks/usePencil';
 import { useScorePlayback } from '@/app/hooks/useScorePlayback';
 import { useShortcuts } from '@/app/hooks/useShortcuts';
 import { useOpenProject } from '@/core/project/projectStore';
-import { barStart, measureAt } from '@/core/score/bars';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { RecordButton } from '@/design-system/components/actions/RecordButton/RecordButton';
 import { useT } from '@/i18n/useT';

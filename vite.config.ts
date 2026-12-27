@@ -123,14 +123,17 @@ export default defineConfig({
   resolve: { alias: { '@': new URL('./src', import.meta.url).pathname } },
   worker: { format: 'es' },
   optimizeDeps: {
-    exclude: ['onnxruntime-web'],
+    // The rules in fortissimo-core are many small modules, loaded as they are.
+    exclude: ['onnxruntime-web', '@claudiamatosa/fortissimo-core'],
     // Loaded later by the worker or on demand. Finding them late makes the dev server reload and lose the song.
-    include: ['@spotify/basic-pitch', 'demucs-web', 'opensheetmusicdisplay', 'jspdf', 'svg2pdf.js'],
+    include: ['@spotify/basic-pitch', 'demucs-web', 'opensheetmusicdisplay', 'jspdf', 'svg2pdf.js', 'fflate'],
   },
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
     include: ['src/**/*.test.{ts,tsx}'],
+    // So that tests can replace a module of fortissimo-core, such as the beat model.
+    server: { deps: { inline: ['@claudiamatosa/fortissimo-core'] } },
     coverage: {
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/*.{test,stories}.*', 'src/**/*.d.ts', 'src/test/**'],

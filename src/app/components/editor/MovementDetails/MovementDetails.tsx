@@ -1,6 +1,6 @@
+import { LONGEST_MOVEMENT_TITLE } from '@claudiamatosa/fortissimo-core/score/movements';
 import { useEffect, useRef, useState } from 'react';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
-import { LONGEST_MOVEMENT_TITLE } from '@/core/score/movements';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { TextField } from '@/design-system/components/forms/TextField/TextField';
 import { useT } from '@/i18n/useT';

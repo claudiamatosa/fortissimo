@@ -1,8 +1,8 @@
+import type { ScoreChange, SymbolName } from '@claudiamatosa/fortissimo-core/score/describe';
+import { isNote } from '@claudiamatosa/fortissimo-core/score/items';
+import type { ScoreItem, ViolinString } from '@claudiamatosa/fortissimo-core/score/types';
 import { isJump, JUMPS } from '@/app/components/editor/jumps';
 import { useItemText } from '@/app/hooks/useItemText';
-import type { ScoreChange, SymbolName } from '@/core/score/describe';
-import { isNote } from '@/core/score/items';
-import type { ScoreItem, ViolinString } from '@/core/score/types';
 import { useT } from '@/i18n/useT';
 
 const isString = (name: SymbolName): name is `string-${ViolinString}` => name.startsWith('string-');

@@ -1,9 +1,9 @@
+import { SAMPLE_RATE, type Stereo } from '@claudiamatosa/fortissimo-core/audio/types';
+import { encodeWav } from '@claudiamatosa/fortissimo-core/audio/wav';
+import { findKey, makeScore } from '@claudiamatosa/fortissimo-core/score/score';
+import type { Key, Score } from '@claudiamatosa/fortissimo-core/score/types';
 import { decodeSound } from '@/core/audio/opus';
-import { SAMPLE_RATE, type Stereo } from '@/core/audio/types';
-import { encodeWav } from '@/core/audio/wav';
 import { keepSongs } from '@/core/install/persist';
-import { findKey, makeScore } from '@/core/score/score';
-import type { Key, Score } from '@/core/score/types';
 import { withOwnAccompaniment } from './accompaniment';
 import { outdated, withCopy } from './copy';
 import { applyHistory, changeCount } from './history';

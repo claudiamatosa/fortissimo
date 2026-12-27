@@ -1,3 +1,5 @@
+import type { Section } from '@claudiamatosa/fortissimo-core/score/section';
+import type { Violin } from '@claudiamatosa/fortissimo-core/score/types';
 import { type MouseEvent, useEffect, useEffectEvent, useMemo, useRef } from 'react';
 import { BeatMarker } from '@/app/components/playback/BeatMarker/BeatMarker';
 import { SectionMarks } from '@/app/components/playback/SectionMarks/SectionMarks';
@@ -8,8 +10,6 @@ import scoreStyles from '@/app/components/score/score.module.css';
 import { ViolinNames } from '@/app/components/score/ViolinNames/ViolinNames';
 import type { Pencil } from '@/app/hooks/usePencil';
 import type { Violins } from '@/app/hooks/useViolins';
-import type { Section } from '@/core/score/section';
-import type { Violin } from '@/core/score/types';
 import { cx } from '@/shared/text/cx';
 import { anchorAt, anchorsOfBoth, isOnOther, measureAt, measureOf } from './geometry';
 import { highlight, keepInView } from './highlight';

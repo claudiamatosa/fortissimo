@@ -1,7 +1,7 @@
+import { setTempoFrom } from '@claudiamatosa/fortissimo-core/score/edit';
+import { speedFor, TEMPOS, tempoName, tempoRange } from '@claudiamatosa/fortissimo-core/score/tempo';
 import { ownSpeed, practiceSpeed } from '@/core/project/practicePace';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
-import { setTempoFrom } from '@/core/score/edit';
-import { speedFor, TEMPOS, tempoName, tempoRange } from '@/core/score/tempo';
 import { useT } from '@/i18n/useT';
 import type { Movements } from './useMovements';
 

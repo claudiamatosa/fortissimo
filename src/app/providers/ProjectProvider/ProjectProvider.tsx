@@ -1,3 +1,10 @@
+import { SAMPLE_RATE, type Stereo } from '@claudiamatosa/fortissimo-core/audio/types';
+import { moveMarks } from '@claudiamatosa/fortissimo-core/score/marks';
+import { toMusicXml } from '@claudiamatosa/fortissimo-core/score/musicxml';
+import { type Cut, leavesRecording, perform } from '@claudiamatosa/fortissimo-core/score/performance';
+import { isSheetMusic, readMusicXml } from '@claudiamatosa/fortissimo-core/score/readMusicXml';
+import { makeScore } from '@claudiamatosa/fortissimo-core/score/score';
+import { withViolin } from '@claudiamatosa/fortissimo-core/score/violins';
 import {
   type ReactNode,
   type SetStateAction,
@@ -16,7 +23,6 @@ import { shownHelp } from '@/app/helpers/shownHelp';
 import { PATHS, songPath } from '@/app/routing/paths';
 import { arrangeAudio } from '@/core/audio/arrange';
 import { decodeSong } from '@/core/audio/decode';
-import { SAMPLE_RATE, type Stereo } from '@/core/audio/types';
 import { removeModels } from '@/core/engine/models';
 import {
   type Engine,
@@ -74,12 +80,6 @@ import { forgetUnfinished, noteUnfinished, wasClosedMidway } from '@/core/projec
 import { useAutosave } from '@/core/project/useAutosave';
 import { useShrinking } from '@/core/project/useShrinking';
 import { movePieces, type VoicePiece } from '@/core/recording/pieces';
-import { moveMarks } from '@/core/score/marks';
-import { toMusicXml } from '@/core/score/musicxml';
-import { type Cut, leavesRecording, perform } from '@/core/score/performance';
-import { isSheetMusic, readMusicXml } from '@/core/score/readMusicXml';
-import { makeScore } from '@/core/score/score';
-import { withViolin } from '@/core/score/violins';
 import { hostOf } from '@/core/server/address';
 import { chosenServer } from '@/core/server/setting';
 import type { SheetReader, SheetUpdate } from '@/core/sheet/types';

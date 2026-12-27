@@ -1,5 +1,5 @@
-import type { Score, Violin, ViolinLine } from '@/core/score/types';
-import { isOf, removeSecond } from '@/core/score/violins';
+import type { Score, Violin, ViolinLine } from '@claudiamatosa/fortissimo-core/score/types';
+import { isOf, removeSecond } from '@claudiamatosa/fortissimo-core/score/violins';
 import { marksIn, recordPage, type ScoreHistory } from './history';
 import { type KeptChange, tuneOf } from './kept';
 

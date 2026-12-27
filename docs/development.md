@@ -22,6 +22,16 @@ The first end-to-end run needs `npx playwright install chromium-headless-shell f
 
 Committing runs Biome on the staged files. If it stops a commit, `npm run format` fixes most problems.
 
+## Changing a rule
+
+The rules for notes, beats and sheet music are in [fortissimo-core](https://github.com/claudiamatosa/fortissimo-core), installed at one exact commit. To change one:
+
+1. Change it in fortissimo-core, with a test, and push.
+2. Put the new commit in `package.json`, both in `dependencies` and in `allowScripts`, and run `npm install`. The second one lets npm build the package.
+3. Run the checks here, and do the same in fortissimo-api.
+
+To try a change before pushing it, run `npm run build` in fortissimo-core and `npm install --no-save --install-links ../fortissimo-core` here. Run `npm install` to go back to the pinned commit.
+
 ## Languages
 
 All text is in `src/i18n/en.json`, in the standard ICU format. To add a language, translate that file, save it as, say, `pt.json`, and list it in `src/i18n/locales.ts`. In development, `?lang=en-XA` shows a pretend language that makes untranslated text stand out; the end-to-end tests use it too.

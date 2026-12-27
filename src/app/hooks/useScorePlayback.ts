@@ -1,17 +1,17 @@
+import { SAMPLE_RATE, type Stereo } from '@claudiamatosa/fortissimo-core/audio/types';
+import { barLength, barStart, clickLength, measureAt, meterAt } from '@claudiamatosa/fortissimo-core/score/bars';
+import type { TimedNote } from '@claudiamatosa/fortissimo-core/score/performance';
+import { type Section, sectionTimes } from '@claudiamatosa/fortissimo-core/score/section';
+import type { Violin } from '@claudiamatosa/fortissimo-core/score/types';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { VoiceTracks } from '@/app/components/editor/useVoice';
 import { type Pace, speedAt, timeAt as timeInPace } from '@/core/audio/pace';
 import { lazyTrack, type Playable } from '@/core/audio/player';
 import { renderMetronome, renderViolin } from '@/core/audio/render';
 import { toneStrength, VOLUMES } from '@/core/audio/sound';
-import { SAMPLE_RATE, type Stereo } from '@/core/audio/types';
 import { type CountBefore, usePlayback } from '@/core/audio/usePlayback';
 import { practicePace } from '@/core/project/practicePace';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
-import { barLength, barStart, clickLength, measureAt, meterAt } from '@/core/score/bars';
-import type { TimedNote } from '@/core/score/performance';
-import { type Section, sectionTimes } from '@/core/score/section';
-import type { Violin } from '@/core/score/types';
 import { useT } from '@/i18n/useT';
 import { useSettled } from './useSettled';
 

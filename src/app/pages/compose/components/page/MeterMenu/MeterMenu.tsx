@@ -1,6 +1,6 @@
+import { canSetMeter, setMeter } from '@claudiamatosa/fortissimo-core/score/edit';
 import { PageMenu } from '@/app/pages/compose/components/page/PageMenu/PageMenu';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
-import { canSetMeter, setMeter } from '@/core/score/edit';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';
 import { useT } from '@/i18n/useT';
 

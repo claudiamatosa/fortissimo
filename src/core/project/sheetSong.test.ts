@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
+import { SAMPLE_RATE } from '@claudiamatosa/fortissimo-core/audio/types';
+import { totalLength } from '@claudiamatosa/fortissimo-core/score/bars';
+import { evenGrid, gridWithTempos } from '@claudiamatosa/fortissimo-core/score/grid';
+import { readMusicXml } from '@claudiamatosa/fortissimo-core/score/readMusicXml';
 import { expect, test } from 'vitest';
-import { SAMPLE_RATE } from '@/core/audio/types';
-import { totalLength } from '@/core/score/bars';
-import { readMusicXml } from '@/core/score/readMusicXml';
 import { odeToJoy } from '@/test/musicXml';
 import { mixedMeters } from '@/test/projects';
-import { evenGrid, sheetSong } from './sheetSong';
+import { sheetSong } from './sheetSong';
 
 const source = { title: 'ode-to-joy', fileName: 'ode-to-joy.musicxml' };
 
@@ -101,8 +102,7 @@ test('puts a beat on every crotchet across bars of any length', () => {
 });
 
 test('keeps a change of speed along the way in the beats of the song', async () => {
-  const { gridWithTempos } = await import('./sheetSong');
-  const { readMusicXml } = await import('@/core/score/readMusicXml');
+  const { readMusicXml } = await import('@claudiamatosa/fortissimo-core/score/readMusicXml');
   const { bytes, musicXml, note } = await import('@/test/musicXml');
   const tempo = (bpm: number) =>
     `<direction><direction-type><words>x</words></direction-type><sound tempo="${bpm}"/></direction>`;

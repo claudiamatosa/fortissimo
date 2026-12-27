@@ -1,7 +1,7 @@
+import type { PencilMark } from '@claudiamatosa/fortissimo-core/score/marks';
 import { screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
 import type { Pencil } from '@/app/hooks/usePencil';
-import type { PencilMark } from '@/core/score/marks';
 import { sampleOpen, sampleProject } from '@/test/projects';
 import { renderInApp } from '@/test/renderInApp';
 import { PencilLayer } from './PencilLayer';

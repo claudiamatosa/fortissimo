@@ -1,5 +1,5 @@
+import type { Score, WrittenNote } from '@claudiamatosa/fortissimo-core/score/types';
 import { expect, test } from 'vitest';
-import type { Score, WrittenNote } from '@/core/score/types';
 import {
   chooseEnding,
   deleteEnding,

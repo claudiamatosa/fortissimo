@@ -1,7 +1,7 @@
+import { WHOLE } from '@claudiamatosa/fortissimo-core/score/ticks';
+import type { Violin } from '@claudiamatosa/fortissimo-core/score/types';
 import type { GraphicalNote, OpenSheetMusicDisplay } from 'opensheetmusicdisplay';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { WHOLE } from '@/core/score/ticks';
-import type { Violin } from '@/core/score/types';
 import { clearSpace, drawableUnder, firstRow, titlesIn } from './drawable';
 import { measureHeading, spaceFor } from './headingSpace';
 

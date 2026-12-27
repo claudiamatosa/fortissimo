@@ -1,5 +1,5 @@
-import { SAMPLE_RATE, type Stereo } from '@/core/audio/types';
-import { decodeOwnWav, encodeWav, rateOf } from '@/core/audio/wav';
+import { SAMPLE_RATE, type Stereo } from '@claudiamatosa/fortissimo-core/audio/types';
+import { decodeOwnWav, encodeWav, rateOf } from '@claudiamatosa/fortissimo-core/audio/wav';
 import { type Analysis, type Engine, EngineError, type LogEntry, STEPS, type Step } from '@/core/engine/types';
 import { readDetails } from '@/core/project/readDetails';
 import type { SheetReader } from '@/core/sheet/types';

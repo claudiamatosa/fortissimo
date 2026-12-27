@@ -1,13 +1,13 @@
+import type { Stereo } from '@claudiamatosa/fortissimo-core/audio/types';
+import type { PencilMark } from '@claudiamatosa/fortissimo-core/score/marks';
+import type { Performance } from '@claudiamatosa/fortissimo-core/score/performance';
+import type { Score } from '@claudiamatosa/fortissimo-core/score/types';
 import { createContext, use } from 'react';
 import { useOutletContext } from 'react-router';
-import type { Stereo } from '@/core/audio/types';
 import type { Speed } from '@/core/engine/hardware';
 import type { FailureReason, LogEntry, Progress, Step } from '@/core/engine/types';
 import type { VoicePiece } from '@/core/recording/pieces';
 import type { Take } from '@/core/recording/take';
-import type { PencilMark } from '@/core/score/marks';
-import type { Performance } from '@/core/score/performance';
-import type { Score } from '@/core/score/types';
 import type { Endings } from './endings';
 import type { ChangeList } from './history';
 import type { Idea, KeptChange } from './kept';

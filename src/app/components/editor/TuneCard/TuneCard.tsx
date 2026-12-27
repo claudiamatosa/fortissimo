@@ -1,6 +1,6 @@
+import type { WrittenNote } from '@claudiamatosa/fortissimo-core/score/types';
 import type { ReactNode } from 'react';
 import { TuneShape } from '@/app/components/editor/TuneShape/TuneShape';
-import type { WrittenNote } from '@/core/score/types';
 import { useT } from '@/i18n/useT';
 import { cx } from '@/shared/text/cx';
 import { formatTime } from '@/shared/text/format';

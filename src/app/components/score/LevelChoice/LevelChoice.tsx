@@ -1,5 +1,5 @@
+import { DIFFICULTIES } from '@claudiamatosa/fortissimo-core/score/score';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
-import { DIFFICULTIES } from '@/core/score/score';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { Opener } from '@/design-system/components/navigation/Opener/Opener';

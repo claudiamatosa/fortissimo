@@ -22,4 +22,4 @@ Each note is a button, named as on the score but with only the beat, as the head
 
 With both violins shown, each bar has a list for Violin 1 and one for Violin 2. Pressing a note of the other violin opens it. With one violin shown, there is one list.
 
-The words are in `useItemText`, from the facts that `src/core/score/noteFacts.ts` and `musicBars.ts` collect. `MusicText` and `MusicBar` show them. The words of every note are worked out once for each version of the score, and only the bar with the sounding note is drawn again while playing, and bars out of view are left until they are scrolled to, so long pieces stay quick.
+The words are in `useItemText`, from the facts that `score/noteFacts` and `score/musicBars` of [fortissimo-core](https://github.com/claudiamatosa/fortissimo-core) collect. `MusicText` and `MusicBar` show them. The words of every note are worked out once for each version of the score, and only the bar with the sounding note is drawn again while playing, and bars out of view are left until they are scrolled to, so long pieces stay quick.

@@ -1,6 +1,6 @@
+import type { Score } from '@claudiamatosa/fortissimo-core/score/types';
 import { useMemo } from 'react';
 import { ExcerptLine } from '@/app/components/score/ExcerptLine/ExcerptLine';
-import type { Score } from '@/core/score/types';
 import { layOut } from './layOut';
 import styles from './ScoreExcerpt.module.css';
 import { LINE, WIDTH } from './staff';

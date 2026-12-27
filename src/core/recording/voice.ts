@@ -1,8 +1,8 @@
+import { SAMPLE_RATE } from '@claudiamatosa/fortissimo-core/audio/types';
+import { secondsAt } from '@claudiamatosa/fortissimo-core/score/rhythm';
+import { TICKS_PER_QUARTER } from '@claudiamatosa/fortissimo-core/score/ticks';
+import type { BeatGrid } from '@claudiamatosa/fortissimo-core/score/types';
 import { stretcher } from '@/core/audio/stretch';
-import { SAMPLE_RATE } from '@/core/audio/types';
-import { secondsAt } from '@/core/score/rhythm';
-import { TICKS_PER_QUARTER } from '@/core/score/ticks';
-import type { BeatGrid } from '@/core/score/types';
 import type { VoicePiece } from './pieces';
 import { HEARD_PER_SECOND, PitchFinder } from './pitch';
 import { delayOf, type Take, toViolin } from './take';

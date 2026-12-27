@@ -1,3 +1,6 @@
+import { keyAtTick } from '@claudiamatosa/fortissimo-core/score/movements';
+import { SIXTEENTH } from '@claudiamatosa/fortissimo-core/score/ticks';
+import { MIDDLE_LINE } from '@claudiamatosa/fortissimo-core/score/write';
 import { DraftNote } from '@/app/components/editor/DraftNote/DraftNote';
 import { DraftRest } from '@/app/components/editor/DraftRest/DraftRest';
 import { type Draft, draftPitch } from '@/app/components/editor/useScoreEditor';
@@ -6,9 +9,6 @@ import type { DrawnMeasure } from '@/app/components/score/ScoreView/useDrawnScor
 import scoreStyles from '@/app/components/score/score.module.css';
 import { useItemText } from '@/app/hooks/useItemText';
 import { useOpenProject } from '@/core/project/projectStore';
-import { keyAtTick } from '@/core/score/movements';
-import { SIXTEENTH } from '@/core/score/ticks';
-import { MIDDLE_LINE } from '@/core/score/write';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
 import styles from './ScoreDraft.module.css';

@@ -1,8 +1,8 @@
+import { barStart, measureAt, totalLength } from '@claudiamatosa/fortissimo-core/score/bars';
+import { withScoreFrom } from '@claudiamatosa/fortissimo-core/score/edit';
+import { moveMarks } from '@claudiamatosa/fortissimo-core/score/marks';
+import type { Score, Violin } from '@claudiamatosa/fortissimo-core/score/types';
 import { withPiecesFrom } from '@/core/recording/pieces';
-import { barStart, measureAt, totalLength } from '@/core/score/bars';
-import { withScoreFrom } from '@/core/score/edit';
-import { moveMarks } from '@/core/score/marks';
-import type { Score, Violin } from '@/core/score/types';
 import { applyHistory, marksIn, recordPage, type ScoreHistory } from './history';
 import { type KeptChange, type KeptMusic, keepFrom, tunesOf, withIdeas } from './kept';
 

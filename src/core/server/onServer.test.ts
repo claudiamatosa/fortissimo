@@ -1,6 +1,6 @@
+import { SAMPLE_RATE } from '@claudiamatosa/fortissimo-core/audio/types';
+import { encodeWav } from '@claudiamatosa/fortissimo-core/audio/wav';
 import { expect, test, vi } from 'vitest';
-import { SAMPLE_RATE } from '@/core/audio/types';
-import { encodeWav } from '@/core/audio/wav';
 import type { Engine, Update } from '@/core/engine/types';
 import type { SheetReader, SheetUpdate } from '@/core/sheet/types';
 import type { ServerUpdate } from './client';

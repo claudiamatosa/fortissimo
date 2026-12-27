@@ -1,5 +1,5 @@
+import { totalLength } from '@claudiamatosa/fortissimo-core/score/bars';
 import { expect, test } from 'vitest';
-import { totalLength } from '@/core/score/bars';
 import { sampleProject, sheetProject } from '@/test/projects';
 import { EMPTY_SCORE, newSong } from './newSong';
 import { readDetails } from './readDetails';

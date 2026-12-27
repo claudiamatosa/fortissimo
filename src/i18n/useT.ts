@@ -1,6 +1,6 @@
+import type { Key } from '@claudiamatosa/fortissimo-core/score/types';
 import { useCallback } from 'react';
 import { useIntl } from 'react-intl';
-import type { Key } from '@/core/score/types';
 import type { MessageId } from './locales';
 
 export type Translate = (id: MessageId, values?: Record<string, string | number>) => string;

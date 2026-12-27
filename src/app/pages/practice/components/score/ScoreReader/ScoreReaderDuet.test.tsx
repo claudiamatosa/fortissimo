@@ -1,6 +1,6 @@
+import type { Violin } from '@claudiamatosa/fortissimo-core/score/types';
 import { screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import type { Violin } from '@/core/score/types';
 import { duetOpen } from '@/test/projects';
 import { renderInApp } from '@/test/renderInApp';
 import { ScoreReader } from './ScoreReader';

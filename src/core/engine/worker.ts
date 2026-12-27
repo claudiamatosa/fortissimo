@@ -1,16 +1,16 @@
 import './workerSetup';
+import type { Stereo } from '@claudiamatosa/fortissimo-core/audio/types';
+import { backingOf } from '@claudiamatosa/fortissimo-core/engine/backing';
+import type { BeatSession } from '@claudiamatosa/fortissimo-core/engine/beatModel';
+import { beatGrid } from '@claudiamatosa/fortissimo-core/engine/beats';
+import { melodyFromPitch } from '@claudiamatosa/fortissimo-core/engine/melody';
+import { halveSampleRate, toMono } from '@claudiamatosa/fortissimo-core/engine/signal';
+import type { BeatGrid, SungNote } from '@claudiamatosa/fortissimo-core/score/types';
 import { addPitchBendsToNoteEvents, BasicPitch, noteFramesToTime, outputToNotesPoly } from '@spotify/basic-pitch';
 import { DemucsProcessor } from 'demucs-web';
 import * as ort from 'onnxruntime-web/webgpu';
-import type { Stereo } from '@/core/audio/types';
-import { SAMPLE_RATE } from '@/core/audio/types';
-import { buildBeatGrid } from '@/core/score/beats';
-import { cleanMelody, singleLine } from '@/core/score/melody';
-import type { BeatGrid, SungNote } from '@/core/score/types';
-import { detectBeats } from './beatModel';
 import { beatProviders, hasWebGpu } from './hardware';
 import { MODELS, prepareModel, removeOldModels } from './models';
-import { halveSampleRate, toMono } from './signal';
 import { type Analysis, EngineError, type FailureReason, type LogEntry, type Step, type Update } from './types';
 
 export interface Request {
@@ -64,7 +64,6 @@ async function analyse({ audio, pitchModelUrl, allowSlow }: Request): Promise<An
 
   report('notes', 0);
   const { melody, tidied } = await findMelody(vocals, pitchModelUrl);
-  if (melody.length < 8) throw new EngineError('no-melody');
   report('notes', 1, { id: 'log.notes', values: { found: melody.length, tidied } });
 
   report('score', 0);
@@ -79,11 +78,7 @@ async function separate({ left, right }: Stereo, readModel: () => Promise<ArrayB
   await demucs.loadModel(await readModel());
   const { vocals } = await demucs.separate(left, right);
   await demucs.session?.release();
-  const backing = {
-    left: left.map((v, i) => v - vocals.left[i]),
-    right: right.map((v, i) => v - vocals.right[i]),
-  };
-  return { vocals: toMono(vocals.left, vocals.right), backing };
+  return { vocals: toMono(vocals.left, vocals.right), backing: backingOf({ left, right }, vocals) };
 }
 
 async function findMelody(vocals: Float32Array, modelUrl: string): Promise<{ melody: SungNote[]; tidied: number }> {
@@ -102,33 +97,23 @@ async function findMelody(vocals: Float32Array, modelUrl: string): Promise<{ mel
     },
     (fraction) => report('notes', fraction),
   );
-  const events = outputToNotesPoly(frames, onsets, 0.5, 0.35, 8, true, 1100, 80);
-  const detected = noteFramesToTime(addPitchBendsToNoteEvents(contours, events)).map((n) => ({
-    start: n.startTimeSeconds,
-    end: n.startTimeSeconds + n.durationSeconds,
-    midi: n.pitchMidi,
-    amplitude: n.amplitude,
-  }));
-  const line = singleLine(detected);
-  const melody = cleanMelody(line, ({ start, end }) => {
-    const part = vocals.subarray(Math.floor(start * SAMPLE_RATE), Math.ceil(end * SAMPLE_RATE));
-    return Math.sqrt(part.reduce((sum, v) => sum + v * v, 0) / (part.length || 1));
+  return melodyFromPitch(frames, onsets, contours, vocals, {
+    outputToNotesPoly,
+    addPitchBendsToNoteEvents,
+    noteFramesToTime,
   });
-  return { melody, tidied: line.length - melody.length };
 }
 
 async function findBeats(
-  { left, right }: Stereo,
+  audio: Stereo,
   readModel: () => Promise<ArrayBuffer>,
   executionProviders: ('webgpu' | 'wasm')[],
 ): Promise<BeatGrid> {
   const session = await ort.InferenceSession.create(await readModel(), { executionProviders });
-  const tensor = (data: Float32Array, dims: number[]) => new ort.Tensor('float32', data, dims);
-  const { beats, downbeats } = await detectBeats(halveSampleRate(toMono(left, right)), session, tensor);
-  await session.release();
+  const beatSession: BeatSession = { run: (feeds) => session.run(feeds as Record<string, ort.Tensor>) };
   try {
-    return buildBeatGrid(beats, downbeats, left.length / SAMPLE_RATE);
-  } catch (error) {
-    throw new EngineError('no-beat', String(error));
+    return await beatGrid(audio, beatSession, (data, dims) => new ort.Tensor('float32', data, dims));
+  } finally {
+    await session.release();
   }
 }

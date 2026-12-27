@@ -1,6 +1,6 @@
+import { placesFor } from '@claudiamatosa/fortissimo-core/score/strings';
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { placesFor } from '@/core/score/strings';
 import { Fingerboard } from './Fingerboard';
 
 const along = (finger: Element) => Number((finger as HTMLElement).style.getPropertyValue('--along'));

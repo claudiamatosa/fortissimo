@@ -1,5 +1,5 @@
-import type { Click, TimedNote } from '@/core/score/performance';
-import type { Stereo } from './types';
+import type { Stereo } from '@claudiamatosa/fortissimo-core/audio/types';
+import type { Click, TimedNote } from '@claudiamatosa/fortissimo-core/score/performance';
 
 const CYCLE = 4096;
 const cycles: Float32Array[] = [];

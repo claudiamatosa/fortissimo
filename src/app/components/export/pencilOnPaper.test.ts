@@ -1,5 +1,5 @@
+import type { PencilMark } from '@claudiamatosa/fortissimo-core/score/marks';
 import { expect, test, vi } from 'vitest';
-import type { PencilMark } from '@/core/score/marks';
 import { rowsOn, typeOn, writeOn } from './pencilOnPaper';
 
 const box = (x: number, y: number, width = 0) => ({ AbsolutePosition: { x, y }, Size: { width } });

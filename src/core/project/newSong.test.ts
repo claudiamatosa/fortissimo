@@ -1,5 +1,5 @@
+import { addMeasure, setTempo } from '@claudiamatosa/fortissimo-core/score/edit';
 import { expect, test } from 'vitest';
-import { addMeasure, setTempo } from '@/core/score/edit';
 import { NO_HISTORY, recordPage } from './history';
 import { isShortEnough } from './longest';
 import { EMPTY_SCORE, isBlank, newSong, withOwnTime } from './newSong';

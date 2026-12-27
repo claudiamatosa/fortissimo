@@ -1,6 +1,6 @@
+import { SIXTEENTH as S } from '@claudiamatosa/fortissimo-core/score/ticks';
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { SIXTEENTH as S } from '@/core/score/ticks';
 import { BeatMarker } from './BeatMarker';
 
 const measures = [

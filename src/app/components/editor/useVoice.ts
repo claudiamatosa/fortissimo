@@ -1,15 +1,15 @@
+import { SAMPLE_RATE } from '@claudiamatosa/fortissimo-core/audio/types';
+import { barStart } from '@claudiamatosa/fortissimo-core/score/bars';
+import { temposOf } from '@claudiamatosa/fortissimo-core/score/tempo';
+import type { Violin } from '@claudiamatosa/fortissimo-core/score/types';
+import { isOf } from '@claudiamatosa/fortissimo-core/score/violins';
 import { useEffect, useMemo, useState } from 'react';
 import { arrangeSide } from '@/core/audio/arrange';
 import { lazyTrack, type Track } from '@/core/audio/player';
-import { SAMPLE_RATE } from '@/core/audio/types';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { readVoice } from '@/core/project/takes';
 import type { VoicePiece } from '@/core/recording/pieces';
 import { linesOf, mixVoice, tracePitch, type VoicePoint } from '@/core/recording/voice';
-import { barStart } from '@/core/score/bars';
-import { temposOf } from '@/core/score/tempo';
-import type { Violin } from '@/core/score/types';
-import { isOf } from '@/core/score/violins';
 
 const NONE: VoicePiece[] = [];
 

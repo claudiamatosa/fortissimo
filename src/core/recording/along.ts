@@ -1,8 +1,8 @@
+import { barLength, barStart, meterAt } from '@claudiamatosa/fortissimo-core/score/bars';
+import { endOf, soundingNotes } from '@claudiamatosa/fortissimo-core/score/items';
+import { TICKS_PER_QUARTER } from '@claudiamatosa/fortissimo-core/score/ticks';
+import type { Score, WrittenNote } from '@claudiamatosa/fortissimo-core/score/types';
 import { renderViolin } from '@/core/audio/render';
-import { barLength, barStart, meterAt } from '@/core/score/bars';
-import { endOf, soundingNotes } from '@/core/score/items';
-import { TICKS_PER_QUARTER } from '@/core/score/ticks';
-import type { Score, WrittenNote } from '@/core/score/types';
 
 /** The violin that is being recorded stops this long before the first beat, so that the microphone doesn't hear it. */
 const QUIET_BEFORE = 0.12;

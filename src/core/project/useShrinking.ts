@@ -1,7 +1,7 @@
+import { SAMPLE_RATE, type Stereo } from '@claudiamatosa/fortissimo-core/audio/types';
+import { encodeWav } from '@claudiamatosa/fortissimo-core/audio/wav';
 import { useEffect, useRef } from 'react';
 import { canCompress, compress, isCompressed } from '@/core/audio/opus';
-import { SAMPLE_RATE, type Stereo } from '@/core/audio/types';
-import { encodeWav } from '@/core/audio/wav';
 import type { Library } from './library';
 import type { Project, Recordings } from './types';
 

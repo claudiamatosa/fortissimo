@@ -1,6 +1,6 @@
+import type { Score } from '@claudiamatosa/fortissimo-core/score/types';
 import { expect, test } from 'vitest';
 import type { Take } from '@/core/recording/take';
-import type { Score } from '@/core/score/types';
 import { redo, undo } from './history';
 import { EMPTY_SCORE, newSong } from './newSong';
 import { withOwnTakes, withoutVoice, withPieces, withTake } from './takes';

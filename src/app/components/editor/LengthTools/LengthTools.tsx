@@ -1,8 +1,8 @@
+import { canStartTriplet, canTie, dotted, tupletAt } from '@claudiamatosa/fortissimo-core/score/edit';
+import { VALUES } from '@claudiamatosa/fortissimo-core/score/items';
 import { LENGTHS } from '@/app/components/editor/lengths';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
 import { useOpenProject } from '@/core/project/projectStore';
-import { canStartTriplet, canTie, dotted, tupletAt } from '@/core/score/edit';
-import { VALUES } from '@/core/score/items';
 import { EditorTool } from '@/design-system/components/editor/EditorTool/EditorTool';
 import { ToolGroup } from '@/design-system/components/editor/ToolGroup/ToolGroup';
 import { useT } from '@/i18n/useT';

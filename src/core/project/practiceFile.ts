@@ -1,8 +1,8 @@
+import { SAMPLE_RATE, type Stereo } from '@claudiamatosa/fortissimo-core/audio/types';
+import { decodeOwnWav, encodeWav } from '@claudiamatosa/fortissimo-core/audio/wav';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { LONGEST_SAVED } from '@/core/audio/decode';
 import { decodeSound, isCompressed } from '@/core/audio/opus';
-import { SAMPLE_RATE, type Stereo } from '@/core/audio/types';
-import { decodeOwnWav, encodeWav } from '@/core/audio/wav';
 import { EngineError } from '@/core/engine/types';
 import { withOwnAccompaniment } from './accompaniment';
 import { withOwnTime } from './newSong';

@@ -1,6 +1,6 @@
+import { ACCEPTED_SHEET_MUSIC, isSheetMusic } from '@claudiamatosa/fortissimo-core/score/readMusicXml';
 import { ACCEPTED_AUDIO, isAudioFile, withoutExtension } from '@/core/audio/formats';
 import { EngineError } from '@/core/engine/types';
-import { ACCEPTED_SHEET_MUSIC, isSheetMusic } from '@/core/score/readMusicXml';
 
 /** More than ten minutes at studio quality. Anything larger could use up the computer's memory before its length is known. */
 const LARGEST_FILE = 500_000_000;

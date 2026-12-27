@@ -1,4 +1,4 @@
-import { SIXTEENTH } from '@/core/score/ticks';
+import { SIXTEENTH } from '@claudiamatosa/fortissimo-core/score/ticks';
 
 /**
  * Songs saved before scores counted in ticks counted in sixteenths. This copies a song with its sheet and every

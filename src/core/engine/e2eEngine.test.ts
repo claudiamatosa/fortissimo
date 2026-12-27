@@ -1,5 +1,5 @@
+import { makeScore } from '@claudiamatosa/fortissimo-core/score/score';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { makeScore } from '@/core/score/score';
 import { e2eEngine } from './e2eEngine';
 import { STEPS, type Update } from './types';
 

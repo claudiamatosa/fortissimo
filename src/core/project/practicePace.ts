@@ -1,10 +1,10 @@
+import { barStart } from '@claudiamatosa/fortissimo-core/score/bars';
+import { movementRanges } from '@claudiamatosa/fortissimo-core/score/movements';
+import type { Performance } from '@claudiamatosa/fortissimo-core/score/performance';
+import { secondsAt } from '@claudiamatosa/fortissimo-core/score/rhythm';
+import { bpmAt, tempoIn } from '@claudiamatosa/fortissimo-core/score/tempo';
+import type { Score } from '@claudiamatosa/fortissimo-core/score/types';
 import { evenPace, type Pace } from '@/core/audio/pace';
-import { barStart } from '@/core/score/bars';
-import { movementRanges } from '@/core/score/movements';
-import type { Performance } from '@/core/score/performance';
-import { secondsAt } from '@/core/score/rhythm';
-import { bpmAt, tempoIn } from '@/core/score/tempo';
-import type { Score } from '@/core/score/types';
 import type { PracticeSettings, Project } from './types';
 
 type Speeds = Pick<PracticeSettings, 'speed' | 'speeds'>;

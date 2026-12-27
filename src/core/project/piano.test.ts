@@ -1,5 +1,5 @@
+import { SAMPLE_RATE } from '@claudiamatosa/fortissimo-core/audio/types';
 import { expect, test } from 'vitest';
-import { SAMPLE_RATE } from '@/core/audio/types';
 import { pianoBacking, playable } from './piano';
 
 const grid = { beats: Array.from({ length: 61 }, (_, i) => i), beatsPerBar: 4, bpm: 60 };

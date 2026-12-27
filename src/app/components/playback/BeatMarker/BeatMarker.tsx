@@ -1,6 +1,6 @@
+import { TICKS_PER_QUARTER } from '@claudiamatosa/fortissimo-core/score/ticks';
 import { type Anchor, bottomOf, xOf } from '@/app/components/score/ScoreView/geometry';
 import type { DrawnMeasure } from '@/app/components/score/ScoreView/useDrawnScore';
-import { TICKS_PER_QUARTER } from '@/core/score/ticks';
 import styles from './BeatMarker.module.css';
 
 /** How far the band reaches past the middle of the first note, in staff line gaps. */

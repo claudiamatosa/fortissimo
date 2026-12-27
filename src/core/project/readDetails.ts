@@ -1,36 +1,25 @@
-import { LONGEST_SAVED, LONGEST_SHEET, MAX_SECONDS } from '@/core/audio/decode';
+import { LONGEST_SHEET, MAX_SECONDS } from '@claudiamatosa/fortissimo-core/audio/limits';
+import { totalLength } from '@claudiamatosa/fortissimo-core/score/bars';
+import { check, list, number, oneOf, record, text, whole } from '@claudiamatosa/fortissimo-core/score/check';
+import { INSTRUMENTS } from '@claudiamatosa/fortissimo-core/score/instruments';
+import type { Offset, PencilColour, PencilMark, TimedPoint } from '@claudiamatosa/fortissimo-core/score/marks';
+import type { PlacedNote } from '@claudiamatosa/fortissimo-core/score/readMusicXml';
+import {
+  readKey,
+  readLine,
+  readMeters,
+  readMovements,
+  readSheet,
+  readSigns,
+} from '@claudiamatosa/fortissimo-core/score/readScore';
+import { DIFFICULTIES, makeScore } from '@claudiamatosa/fortissimo-core/score/score';
+import { FASTEST, SLOWEST } from '@claudiamatosa/fortissimo-core/score/tempo';
+import type { BeatGrid, Score, SungNote, Violin } from '@claudiamatosa/fortissimo-core/score/types';
+import type { OfViolin } from '@claudiamatosa/fortissimo-core/score/violins';
+import { LONGEST_SAVED } from '@/core/audio/decode';
 import { BRIGHTEST, VOLUMES, type Volumes, WARMEST } from '@/core/audio/sound';
 import type { VoicePiece } from '@/core/recording/pieces';
 import type { Take } from '@/core/recording/take';
-import { barFinder, totalLength } from '@/core/score/bars';
-import { INSTRUMENTS } from '@/core/score/instruments';
-import { endOf } from '@/core/score/items';
-import type { Offset, PencilColour, PencilMark, TimedPoint } from '@/core/score/marks';
-import { LONGEST_MOVEMENT_TITLE } from '@/core/score/movements';
-import type { PlacedNote } from '@/core/score/readMusicXml';
-import { DIFFICULTIES, makeScore } from '@/core/score/score';
-import { FASTEST, SLOWEST } from '@/core/score/tempo';
-import type {
-  Alter,
-  BeatGrid,
-  Finger,
-  Grace,
-  Key,
-  Loudness,
-  Mark,
-  MeasureSign,
-  Meter,
-  Score,
-  Span,
-  SungNote,
-  Tuplet,
-  Violin,
-  ViolinLine,
-  ViolinString,
-  WrittenNote,
-  WrittenRest,
-} from '@/core/score/types';
-import type { OfViolin } from '@/core/score/violins';
 import type { Endings } from './endings';
 import type { PencilHistory, ScoreHistory, Step } from './history';
 import type { Idea, KeptMusic } from './kept';
@@ -56,35 +45,10 @@ const MOST_POINTS = 2000;
 const FURTHEST = 1000;
 const COLOURS: PencilColour[] = ['red', 'blue'];
 const STEPS: Step[] = ['score', 'pencil', 'both'];
-/** Grace notes before one note. */
-const MOST_GRACES = 8;
-const LONGEST_NAME = 500;
 /** The shortest time between beats, in seconds. The work a score takes depends on how many fit in the song. */
 const SHORTEST_BEAT = 0.01;
 
-const MARKS: Mark[] = [
-  'hold',
-  'breath',
-  'break',
-  'staccato',
-  'tenuto',
-  'accent',
-  'down-bow',
-  'up-bow',
-  'trill',
-  'short-trill',
-  'mordent',
-  'turn',
-  'tremolo',
-  'pizz',
-  'arco',
-];
-const LOUDNESSES: Loudness[] = ['pp', 'p', 'mp', 'mf', 'f', 'ff'];
-const SPANS: Span[] = ['slur', 'crescendo', 'diminuendo'];
-const FINGERS: Finger[] = [0, 1, 2, 3, 4];
 const VIOLINS: Violin[] = [1, 2];
-const STRINGS: ViolinString[] = ['G', 'D', 'A', 'E'];
-const ALTERS: Alter[] = [-1, 0, 1];
 const ACCOMPANIMENTS: Accompaniment[] = [
   'none',
   'original',
@@ -93,25 +57,6 @@ const ACCOMPANIMENTS: Accompaniment[] = [
   'backing-metronome',
   'metronome',
 ];
-const SIGNS: MeasureSign[] = [
-  'repeat-start',
-  'repeat-end',
-  'ending-1',
-  'ending-2',
-  'double-bar',
-  'final-bar',
-  'segno',
-  'coda',
-  'to-coda',
-  'fine',
-  'dc',
-  'ds',
-  'dc-al-fine',
-  'dc-al-coda',
-  'ds-al-fine',
-  'ds-al-coda',
-];
-
 /**
  * Copies a song out of a file that anyone could have made. Throws unless every part is something the app could have
  * written, because a bad value would be saved with the song and break it on every visit.
@@ -195,121 +140,6 @@ function readVolumes(value: unknown): Partial<Volumes> {
   const volumes = record(value);
   const known = (Object.keys(VOLUMES) as (keyof Volumes)[]).filter((sound) => volumes[sound] !== undefined);
   return Object.fromEntries(known.map((sound) => [sound, whole(volumes[sound], 0, 100)]));
-}
-
-/** The violin part of a song from sheet music, which the app read from a file and will draw and play. */
-export function readSheet(value: unknown): Score {
-  const sheet = record(value);
-  const measures = whole(sheet.measures, 1, MOST_MEASURES);
-  const meters = readMeters(sheet.meters, measures);
-  const bars = { meters, measures };
-  return {
-    ...readLine(sheet, bars),
-    ...(sheet.signs !== undefined && { signs: readSigns(sheet.signs) }),
-    key: readKey(sheet.key),
-    meters,
-    bpm: number(sheet.bpm, 1, 6000),
-    measures,
-    // The first one is always open in what is kept.
-    ...(sheet.other !== undefined && { other: { violin: 2 as const, ...readLine(sheet.other, bars) } }),
-    ...readMovements(sheet.movements, measures),
-  };
-}
-
-/** The movements of a piece. A list that doesn't make sense is left out, as the music is fine without it. */
-function readMovements(value: unknown, measures: number): Pick<Score, 'movements'> {
-  if (value === undefined) return {};
-  try {
-    const movements = list(value, measures, (item) => {
-      const movement = record(item);
-      const title =
-        movement.title === undefined ? undefined : text(movement.title).trim().slice(0, LONGEST_MOVEMENT_TITLE);
-      return {
-        measure: whole(movement.measure, 0, measures - 1),
-        ...(title && { title }),
-        ...(movement.key !== undefined && { key: readKey(movement.key) }),
-        ...(movement.bpm !== undefined && { bpm: number(movement.bpm, 20, 400) }),
-      };
-    });
-    check(
-      movements.every((m, i) => i === 0 || m.measure > movements[i - 1].measure),
-      'movement order',
-    );
-    return movements.length ? { movements } : {};
-  } catch {
-    return {};
-  }
-}
-
-/** The notes of one violin, which have to fit the measures. */
-function readLine(value: unknown, bars: Pick<Score, 'meters' | 'measures'>): ViolinLine {
-  const line = record(value);
-  const length = totalLength(bars);
-  const notes = list(line.notes, MOST_NOTES, (note) => readNote(note, length));
-  const rests = line.rests === undefined ? undefined : list(line.rests, MOST_NOTES, (rest) => readPlace(rest, length));
-  checkSpacing([...notes, ...(rests ?? [])]);
-  return {
-    notes,
-    ...(rests && { rests }),
-    ...(line.tuplets !== undefined && { tuplets: readTuplets(line.tuplets, bars) }),
-  };
-}
-
-const BEAT_TYPES = [1, 2, 4, 8, 16, 32] as const;
-
-/** Time signatures, sorted, the first at the first measure. */
-function readMeters(value: unknown, measures: number): Meter[] {
-  const meters = list(value, MOST_MEASURES, (item) => {
-    const meter = record(item);
-    return {
-      measure: whole(meter.measure, 0, measures - 1),
-      beats: whole(meter.beats, 1, 32),
-      beatType: oneOf(BEAT_TYPES, meter.beatType),
-    };
-  });
-  check(meters[0]?.measure === 0, 'first meter');
-  check(
-    meters.every((m, i) => i === 0 || m.measure > meters[i - 1].measure),
-    'meter order',
-  );
-  return meters;
-}
-
-/** Tuplets in order, each inside one bar, with a sensible ratio. */
-function readTuplets(value: unknown, bars: Pick<Score, 'meters' | 'measures'>): Tuplet[] {
-  const length = totalLength(bars);
-  const measureAt = barFinder(bars);
-  const tuplets = list(value, MOST_NOTES, (item) => {
-    const tuplet = record(item);
-    const start = whole(tuplet.start, 0, length - 1);
-    const end = whole(tuplet.end, start + 1, length);
-    check(measureAt(start) === measureAt(end - 1), 'tuplet across a bar line');
-    return { start, end, actual: whole(tuplet.actual, 2, 16), normal: whole(tuplet.normal, 1, 16) };
-  });
-  check(
-    tuplets.every((t, i) => i === 0 || t.start >= tuplets[i - 1].end),
-    'tuplet order',
-  );
-  return tuplets;
-}
-
-function readKey(value: unknown): Key {
-  const key = record(value);
-  return {
-    tonic: whole(key.tonic, 0, 11),
-    minor: oneOf([true, false], key.minor),
-    fifths: whole(key.fifths, -7, 7),
-    scale: list(key.scale, 12, (pitch) => whole(pitch, 0, 11)),
-  };
-}
-
-/** Notes and rests may touch but never overlap. */
-function checkSpacing(places: { start: number; length: number }[]) {
-  const items = [...places].sort((a, b) => a.start - b.start);
-  check(
-    items.every((item, i) => i === 0 || item.start >= endOf(items[i - 1])),
-    'overlap',
-  );
 }
 
 function readSungNote(value: unknown): SungNote {
@@ -566,88 +396,7 @@ function readMark(value: unknown, length: number, firstId = 1): PencilMark {
   }
 }
 
-function readPlace(value: unknown, length: number): WrittenRest {
-  const item = record(value);
-  const place = { start: whole(item.start, 0, length), length: whole(item.length, 1, length) };
-  check(endOf(place) <= length, 'place');
-  return {
-    ...place,
-    ...(item.marks !== undefined && { marks: list(item.marks, MARKS.length, (mark) => oneOf(MARKS, mark)) }),
-  };
-}
-
-function readNote(value: unknown, length: number): WrittenNote {
-  const { midi, alter, tied, finger, string, loudness, spans, graces } = record(value);
-  return {
-    ...readPlace(value, length),
-    midi: whole(midi, 0, 127),
-    ...(graces !== undefined && { graces: list(graces, MOST_GRACES, readGrace) }),
-    ...(alter !== undefined && { alter: oneOf(ALTERS, alter) }),
-    ...(tied !== undefined && { tied: tied === true }),
-    ...(finger !== undefined && { finger: oneOf(FINGERS, finger) }),
-    ...(string !== undefined && { string: oneOf(STRINGS, string) }),
-    ...(loudness !== undefined && { loudness: oneOf(LOUDNESSES, loudness) }),
-    ...(spans !== undefined && {
-      spans: Object.fromEntries(
-        Object.entries(record(spans)).map(([span, end]) => [oneOf(SPANS, span), whole(end, 0, length)]),
-      ),
-    }),
-  };
-}
-
-function readGrace(value: unknown): Grace {
-  const { midi, alter, slash, slur } = record(value);
-  return {
-    midi: whole(midi, 0, 127),
-    ...(alter !== undefined && { alter: oneOf(ALTERS, alter) }),
-    ...(slash !== undefined && { slash: slash === true }),
-    ...(slur !== undefined && { slur: slur === true }),
-  };
-}
-
-const readSigns = (value: unknown) =>
-  Object.fromEntries(
-    Object.entries(record(value)).map(([measure, signs]) => [
-      whole(Number(measure), 0, MOST_MEASURES),
-      list(signs, SIGNS.length, (sign) => oneOf(SIGNS, sign)),
-    ]),
-  );
-
-function check(isRight: boolean, what: string): asserts isRight {
-  if (!isRight) throw new Error(`Unexpected ${what}`);
-}
-
-function record(value: unknown) {
-  check(typeof value === 'object' && value !== null && !Array.isArray(value), 'value in place of an object');
-  return value as Record<string, unknown>;
-}
-
-function list<T>(value: unknown, most: number, read: (item: unknown) => T): T[] {
-  check(Array.isArray(value) && value.length <= most, 'list');
-  return value.map(read);
-}
-
-function number(value: unknown, least: number, most: number) {
-  check(typeof value === 'number' && value >= least && value <= most, 'number');
-  return value;
-}
-
-function whole(value: unknown, least: number, most: number) {
-  check(Number.isInteger(value), 'number');
-  return number(value, least, most);
-}
-
 function link(value: unknown) {
   check(isLink(value), 'link');
   return value;
-}
-
-function text(value: unknown) {
-  check(typeof value === 'string', 'text');
-  return value.slice(0, LONGEST_NAME);
-}
-
-function oneOf<T>(choices: readonly T[], value: unknown) {
-  check(choices.includes(value as T), 'choice');
-  return value as T;
 }

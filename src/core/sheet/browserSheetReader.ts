@@ -1,28 +1,10 @@
-import { createReader, MODELS, type Model, ReadError, type ReadErrorKind } from '@claudiamatosa/homr-web';
-import { MAX_SECONDS } from '@/core/audio/decode';
-import { EngineError, type FailureReason } from '@/core/engine/types';
-import { DEFAULT_BPM } from '@/core/score/movementSpeeds';
+import { failureOfReadError, MOST_QUARTERS, SHEET_LIMITS } from '@claudiamatosa/fortissimo-core/sheet/limits';
+import { type ReadStrips, wordsOnPages } from '@claudiamatosa/fortissimo-core/sheet/recognise';
+import { createReader, MODELS, type Model, ReadError } from '@claudiamatosa/homr-web';
+import { EngineError } from '@/core/engine/types';
 import { loadSheetModel } from './models';
-import { type ReadStrips, wordsOnPages } from './recognise';
 import { readStripsInBrowser } from './textRecognition';
 import type { SheetReader } from './types';
-
-const REASONS: Record<ReadErrorKind, FailureReason> = {
-  'no-music': 'no-music',
-  unreadable: 'unreadable',
-  'too-large': 'too-large',
-  model: 'reading-download',
-  memory: 'failed',
-};
-
-/** The limits of homr-web, checked here as well so that nobody waits for the models first. */
-const LARGEST_FILE = 200 * 1024 ** 2;
-const MOST_FILES = 200;
-/**
- * Music longer than this can't become a song, so reading stops as soon as the pages read so far add up to more. Music
- * read from pages has no tempo, so the check at the end uses 96 a minute too.
- */
-const MOST_QUARTERS = (MAX_SECONDS * DEFAULT_BPM) / 60;
 
 interface Parts {
   createReader: typeof createReader;
@@ -39,7 +21,7 @@ export function makeSheetReader({ createReader, loadModel, models, isHandheld, r
   const total = models.reduce((sum, m) => sum + m.bytes, 0);
   return {
     async read(files, onUpdate, signal) {
-      if (files.length > MOST_FILES || files.some((file) => file.size > LARGEST_FILE))
+      if (files.length > SHEET_LIMITS.files || files.some((file) => file.size > SHEET_LIMITS.fileBytes))
         throw new EngineError('too-large');
       let finished = 0;
       // Stops the read for a stop from outside, or once the music is too long.
@@ -71,7 +53,7 @@ export function makeSheetReader({ createReader, loadModel, models, isHandheld, r
         providers: isHandheld() ? 'wasm' : 'auto',
       }).catch((error) => {
         signal.removeEventListener('abort', stop);
-        throw error instanceof ReadError ? new EngineError(REASONS[error.kind], error.message) : error;
+        throw error instanceof ReadError ? new EngineError(failureOfReadError(error.kind), error.message) : error;
       });
       let read: Awaited<ReturnType<typeof reader.read>>;
       try {
@@ -81,7 +63,7 @@ export function makeSheetReader({ createReader, loadModel, models, isHandheld, r
         read = await reader.read(files, { signal: reading.signal });
       } catch (error) {
         if (reading.signal.reason instanceof EngineError) throw reading.signal.reason;
-        if (error instanceof ReadError) throw new EngineError(REASONS[error.kind], error.message);
+        if (error instanceof ReadError) throw new EngineError(failureOfReadError(error.kind), error.message);
         throw error;
       } finally {
         signal.removeEventListener('abort', stop);

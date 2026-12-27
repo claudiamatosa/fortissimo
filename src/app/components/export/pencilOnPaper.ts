@@ -1,5 +1,3 @@
-import type { jsPDF } from 'jspdf';
-import type { GraphicalMusicPage } from 'opensheetmusicdisplay';
 import {
   type DrawnMark,
   drawMark,
@@ -7,9 +5,11 @@ import {
   type PencilMark,
   pathOf,
   type StaffRow,
-} from '@/core/score/marks';
-import { WHOLE } from '@/core/score/ticks';
-import { forViolin } from '@/core/score/violins';
+} from '@claudiamatosa/fortissimo-core/score/marks';
+import { WHOLE } from '@claudiamatosa/fortissimo-core/score/ticks';
+import { forViolin } from '@claudiamatosa/fortissimo-core/score/violins';
+import type { jsPDF } from 'jspdf';
+import type { GraphicalMusicPage } from 'opensheetmusicdisplay';
 
 /** What a staff line gap of the library is in its drawing. */
 const GAP = 10;

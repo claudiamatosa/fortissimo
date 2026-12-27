@@ -1,5 +1,5 @@
+import { SAMPLE_RATE } from '@claudiamatosa/fortissimo-core/audio/types';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { SAMPLE_RATE } from '@/core/audio/types';
 import { EngineError } from './types';
 import type { Reply } from './worker';
 
@@ -50,7 +50,7 @@ vi.mock('./models', async (original) => ({
   prepareModel: models.load,
   removeOldModels: async () => {},
 }));
-vi.mock('./beatModel', () => ({ detectBeats: models.beats }));
+vi.mock('@claudiamatosa/fortissimo-core/engine/beatModel', () => ({ detectBeats: models.beats }));
 
 let replies: Reply[];
 beforeEach(async () => {

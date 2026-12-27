@@ -1,8 +1,4 @@
-import { useState } from 'react';
-import { useNoteSound } from '@/app/hooks/useNoteSound';
-import { isShortEnough } from '@/core/project/longest';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
-import { barStart, measureAt, totalLength } from '@/core/score/bars';
+import { barStart, measureAt, totalLength } from '@claudiamatosa/fortissimo-core/score/bars';
 import {
   addMeasure,
   atPitch,
@@ -33,13 +29,13 @@ import {
   toggleSpan,
   toggleTie,
   tupletAt,
-} from '@/core/score/edit';
-import { endOf, isNote, itemAt, itemsOf } from '@/core/score/items';
-import { keyAtTick } from '@/core/score/movements';
-import { leavesRecording } from '@/core/score/performance';
-import { isPlayable, pitchAt, shiftPitch, spell, staffPlace } from '@/core/score/spelling';
-import { canPlayOn, isOpenNote } from '@/core/score/strings';
-import { SIXTEENTH } from '@/core/score/ticks';
+} from '@claudiamatosa/fortissimo-core/score/edit';
+import { endOf, isNote, itemAt, itemsOf } from '@claudiamatosa/fortissimo-core/score/items';
+import { keyAtTick } from '@claudiamatosa/fortissimo-core/score/movements';
+import { leavesRecording } from '@claudiamatosa/fortissimo-core/score/performance';
+import { isPlayable, pitchAt, shiftPitch, spell, staffPlace } from '@claudiamatosa/fortissimo-core/score/spelling';
+import { canPlayOn, isOpenNote } from '@claudiamatosa/fortissimo-core/score/strings';
+import { SIXTEENTH } from '@claudiamatosa/fortissimo-core/score/ticks';
 import type {
   Alter,
   Finger,
@@ -52,9 +48,13 @@ import type {
   Violin,
   ViolinString,
   WrittenNote,
-} from '@/core/score/types';
-import { openViolin } from '@/core/score/violins';
-import { MIDDLE_LINE, placeNear } from '@/core/score/write';
+} from '@claudiamatosa/fortissimo-core/score/types';
+import { openViolin } from '@claudiamatosa/fortissimo-core/score/violins';
+import { MIDDLE_LINE, placeNear } from '@claudiamatosa/fortissimo-core/score/write';
+import { useState } from 'react';
+import { useNoteSound } from '@/app/hooks/useNoteSound';
+import { isShortEnough } from '@/core/project/longest';
+import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { useT } from '@/i18n/useT';
 
 /** A note or rest that is being placed but is not in the score yet. */

@@ -1,6 +1,6 @@
+import { type Place, STRINGS, semitonesAbove } from '@claudiamatosa/fortissimo-core/score/strings';
+import type { ViolinString } from '@claudiamatosa/fortissimo-core/score/types';
 import type { CSSProperties } from 'react';
-import { type Place, STRINGS, semitonesAbove } from '@/core/score/strings';
-import type { ViolinString } from '@/core/score/types';
 import { cx } from '@/shared/text/cx';
 import styles from './Fingerboard.module.css';
 

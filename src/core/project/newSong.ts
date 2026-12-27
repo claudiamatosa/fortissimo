@@ -1,7 +1,7 @@
-import type { Score } from '@/core/score/types';
+import { evenGrid, gridOf } from '@claudiamatosa/fortissimo-core/score/grid';
+import type { Score } from '@claudiamatosa/fortissimo-core/score/types';
 import { applyHistory } from './history';
 import { RING } from './longest';
-import { evenGrid, gridOf } from './sheetSong';
 import type { Project } from './types';
 
 /** Four empty measures. */

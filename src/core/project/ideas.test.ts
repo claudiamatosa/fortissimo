@@ -1,5 +1,5 @@
+import type { Score, WrittenNote } from '@claudiamatosa/fortissimo-core/score/types';
 import { expect, test } from 'vitest';
-import type { Score, WrittenNote } from '@/core/score/types';
 import { applyHistory, marksIn, recordMarks, recordPage, type ScoreHistory, takesIn, undo } from './history';
 import { addIdea, deleteIdea, keepMeasures, putIdea, renameIdea, rewriteIdea } from './ideas';
 import { type KeptChange, type KeptMusic, nextIdea } from './kept';

@@ -1,7 +1,7 @@
-import { barStart } from '@/core/score/bars';
-import { pitchAt, spell, staffPlace } from '@/core/score/spelling';
-import { TICKS_PER_QUARTER, WHOLE } from '@/core/score/ticks';
-import type { Score, WrittenNote } from '@/core/score/types';
+import { barStart } from '@claudiamatosa/fortissimo-core/score/bars';
+import { pitchAt, spell, staffPlace } from '@claudiamatosa/fortissimo-core/score/spelling';
+import { TICKS_PER_QUARTER, WHOLE } from '@claudiamatosa/fortissimo-core/score/ticks';
+import type { Score, WrittenNote } from '@claudiamatosa/fortissimo-core/score/types';
 import { type Beam, beamsOf, beatOf, type Timing } from './beams';
 import { startOf, WIDTH } from './staff';
 

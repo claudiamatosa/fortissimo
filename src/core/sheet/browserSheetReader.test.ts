@@ -1,7 +1,7 @@
+import type { ReadStrips } from '@claudiamatosa/fortissimo-core/sheet/recognise';
 import { ReadError } from '@claudiamatosa/homr-web';
 import { expect, test, vi } from 'vitest';
 import { makeSheetReader } from './browserSheetReader';
-import type { ReadStrips } from './recognise';
 import type { SheetUpdate } from './types';
 
 const files = [new File(['%PDF-'], 'tune.pdf')];

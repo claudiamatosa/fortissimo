@@ -10,11 +10,13 @@
 - `pages/edit` changes the notes and adds rests and symbols, on tablets and computers. `pages/compose` writes a song from an empty page. Both are made of `components/editor`.
 - `pages/practice` plays the written part and follows it, at any speed, from any note, or on repeat.
 
-`src/core` holds the logic, and never imports from `app`:
+The rules that turn notes, beats and pages into notation are in a package, [fortissimo-core](https://github.com/claudiamatosa/fortissimo-core), so that the app and [fortissimo-api](https://github.com/claudiamatosa/fortissimo-api) give the same score. The package makes, edits, checks and plays through scores, and reads and writes MusicXML. Import each file by name, as in `@claudiamatosa/fortissimo-core/score/edit`.
 
-- `engine` separates the voice (HTDemucs), finds its notes (Basic Pitch) and the beats (Beat This!), in a worker.
+`src/core` holds the logic that needs a browser or a song, and never imports from `app`:
+
+- `engine` separates the voice (HTDemucs), finds its notes (Basic Pitch) and the beats (Beat This!), in a worker. `types.ts` adds the steps and failures of a server to those of the package.
+- `sheet` reads PDFs and pictures with homr-web, and the words in them.
 - `server` makes scores on a fortissimo-api server instead, when one is chosen in Settings. `client.ts` speaks to it from a worker, and `onServer.ts` checks what comes back.
-- `score` turns notes into melody, rhythm and notation. `edit.ts` has every change the editor can make, and keeps measures full.
 - `audio` decodes, plays and renders sound.
 - `pieces` holds the ready-made pieces: what each one is and where it comes from (`catalogue.ts`), the music as compressed MusicXML, and the opening bars and length of each (`summaries.json`, written from the music by `npx vitest run src/core/pieces -u`). The music is loaded only when a piece is chosen, and `samples.ts` picks those the walkthrough shows. The sources are in [Pieces to choose from](pieces.md).
 - `project` describes the open song and its undo history, saves songs in IndexedDB (`library.ts`), and reads and writes `.fortissimo` files.
@@ -56,7 +58,7 @@ Recording in Compose uses the microphone through an audio worklet (`recorder.ts`
 ## Security
 
 - The page can only load and contact files from the same site. `vite.config.ts` adds that policy when building.
-- Saved files can come from anyone, so `readDetails.ts` checks every value before using it.
+- Saved files can come from anyone, so `readDetails.ts` checks every value before using it. Scores are checked by `score/readScore` of fortissimo-core.
 - The models are fixed to exact versions, and checked against their fingerprints after downloading. Workers download them, and only from a fixed list.
 
 ### Contacting a server

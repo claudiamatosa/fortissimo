@@ -1,5 +1,5 @@
+import type { ReadStrips, Word } from '@claudiamatosa/fortissimo-core/sheet/recognise';
 import { createWorker, OEM, type RecognizeResult } from 'tesseract.js';
-import type { ReadStrips, Word } from './recognise';
 
 /** The words of one strip, with their boxes in its pixels. */
 const wordsOf = ({ data }: RecognizeResult): Word[] =>

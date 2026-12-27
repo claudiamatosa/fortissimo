@@ -1,7 +1,7 @@
+import { itemsOf } from '@claudiamatosa/fortissimo-core/score/items';
+import type { Score } from '@claudiamatosa/fortissimo-core/score/types';
 import { screen, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { itemsOf } from '@/core/score/items';
-import type { Score } from '@/core/score/types';
 import { duetOpen, sampleOpen } from '@/test/projects';
 import { renderInApp } from '@/test/renderInApp';
 import { MusicText } from './MusicText';

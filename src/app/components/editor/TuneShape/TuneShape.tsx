@@ -1,5 +1,5 @@
-import { endOf } from '@/core/score/items';
-import type { WrittenNote } from '@/core/score/types';
+import { endOf } from '@claudiamatosa/fortissimo-core/score/items';
+import type { WrittenNote } from '@claudiamatosa/fortissimo-core/score/types';
 import styles from './TuneShape.module.css';
 
 const WIDTH = 180;

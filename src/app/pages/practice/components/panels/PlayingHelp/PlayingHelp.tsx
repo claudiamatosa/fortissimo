@@ -1,3 +1,4 @@
+import { fingerings } from '@claudiamatosa/fortissimo-core/score/strings';
 import { useId, useMemo } from 'react';
 import { ShowSwitches } from '@/app/components/playback/ShowSwitches/ShowSwitches';
 import { Fingerboard } from '@/app/components/score/Fingerboard/Fingerboard';
@@ -5,7 +6,6 @@ import { ViolinChoice } from '@/app/components/score/ViolinChoice/ViolinChoice';
 import { usePitchText } from '@/app/hooks/usePitchText';
 import { useShownViolins } from '@/app/hooks/useShownViolins';
 import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
-import { fingerings } from '@/core/score/strings';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { SidePanel } from '@/design-system/components/navigation/SidePanel/SidePanel';
 import { useT } from '@/i18n/useT';

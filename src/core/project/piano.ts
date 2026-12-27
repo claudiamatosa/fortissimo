@@ -1,8 +1,8 @@
+import { SAMPLE_RATE, type Stereo } from '@claudiamatosa/fortissimo-core/audio/types';
+import type { PlacedNote } from '@claudiamatosa/fortissimo-core/score/readMusicXml';
+import { secondsAt } from '@claudiamatosa/fortissimo-core/score/rhythm';
+import type { BeatGrid } from '@claudiamatosa/fortissimo-core/score/types';
 import { type EnsembleNote, ensembleSounds, renderEnsemble } from '@/core/audio/ensemble';
-import { SAMPLE_RATE, type Stereo } from '@/core/audio/types';
-import type { PlacedNote } from '@/core/score/readMusicXml';
-import { secondsAt } from '@/core/score/rhythm';
-import type { BeatGrid } from '@/core/score/types';
 
 /** The most piano sound a song may have, adding up every note, in seconds: ten notes at once for fifteen minutes. */
 const MOST_PIANO = 9000;

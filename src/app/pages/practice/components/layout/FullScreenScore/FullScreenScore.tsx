@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { useWindowTitle } from '@/app/hooks/useWindowTitle';
 import { FullScreenBar } from '@/app/pages/practice/components/layout/FullScreenBar/FullScreenBar';
-import { useOpenProject } from '@/core/project/projectStore';
 import { useT } from '@/i18n/useT';
+import { useOpenProject } from '@/logic/project/projectStore';
 import { useWakeLock } from '@/shared/hooks/useWakeLock';
 import styles from './FullScreenScore.module.css';
 

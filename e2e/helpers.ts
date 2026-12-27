@@ -3,7 +3,7 @@ import { expect, type Page } from '@playwright/test';
 
 export const fixture = (name: string) => `e2e/fixtures/${name}`;
 
-/** How the stand-in for the audio models should behave. See src/core/engine/e2eEngine.ts. */
+/** How the stand-in for the audio models should behave. See src/logic/engine/e2eEngine.ts. */
 export type Scenario = 'ok' | 'slow' | 'unsupported' | 'download' | 'no-melody' | 'no-beat' | 'failed';
 
 /** Loads the app afresh, then goes to where music is added. Only a new address after # would not load it again. */
@@ -15,7 +15,7 @@ export const openApp = (page: Page, scenario: Scenario = 'ok') => openAt(page, `
 /** Opens the app as a browser without WebGPU would see it. */
 export const openWithoutGpu = (page: Page, scenario: Scenario = 'ok') => openAt(page, `?engine=${scenario}&gpu=none`);
 
-/** How the stand-in for homr-web should behave. See src/core/sheet/e2eSheetReader.ts. */
+/** How the stand-in for homr-web should behave. See src/logic/sheet/e2eSheetReader.ts. */
 export type SheetScenario =
   | 'ok'
   | 'slow'

@@ -1,8 +1,8 @@
 import { useId } from 'react';
-import { LEVELS, type Piece } from '@/core/pieces/catalogue';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
+import { LEVELS, type Piece } from '@/logic/pieces/catalogue';
 import styles from './PieceList.module.css';
 
 interface PieceListProps {

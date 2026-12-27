@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import type { MusicToAdd, ProjectStore } from '@/core/project/projectStore';
+import type { MusicToAdd, ProjectStore } from '@/logic/project/projectStore';
 import { renderInApp } from '@/test/renderInApp';
 import { AddMusicDialog } from './AddMusicDialog';
 

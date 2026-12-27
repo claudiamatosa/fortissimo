@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ProjectContext, type ProjectStore } from '@/core/project/projectStore';
+import { ProjectContext, type ProjectStore } from '@/logic/project/projectStore';
 import { savedSongs } from '@/test/songs';
 import { CopiesReminder } from './CopiesReminder';
 

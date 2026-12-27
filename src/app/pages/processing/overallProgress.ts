@@ -1,4 +1,4 @@
-import { type Progress, SHEET_STEPS, STEPS, type Step } from '@/core/engine/types';
+import { type Progress, SHEET_STEPS, STEPS, type Step } from '@/logic/engine/types';
 
 /** Roughly how much of the wait each step takes once the tools are stored. */
 const SHARE: Record<Step, number> = {

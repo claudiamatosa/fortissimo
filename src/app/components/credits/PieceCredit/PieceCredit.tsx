@@ -1,4 +1,4 @@
-import { pieceOf } from '@/core/pieces/catalogue';
+import { pieceOf } from '@/logic/pieces/catalogue';
 import styles from './PieceCredit.module.css';
 import { useCreditParts } from './useCreditText';
 

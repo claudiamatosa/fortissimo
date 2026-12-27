@@ -2,8 +2,11 @@ import { WalkthroughList } from '@/app/components/walkthrough/WalkthroughList/Wa
 import { FOR } from '@/app/components/walkthrough/walkthroughText';
 import { useServerHost } from '@/app/hooks/useServer';
 import { useWalkthroughTarget } from '@/app/hooks/useWalkthroughTarget';
-import { offeredPieces } from '@/core/pieces/catalogue';
-import { useProjectStore } from '@/core/project/projectStore';
+import { Button } from '@/design-system/components/actions/Button/Button';
+import { WalkthroughStep } from '@/design-system/components/feedback/WalkthroughStep/WalkthroughStep';
+import { useT } from '@/i18n/useT';
+import { offeredPieces } from '@/logic/pieces/catalogue';
+import { useProjectStore } from '@/logic/project/projectStore';
 import {
   lastPlace,
   NEEDS_ROOM,
@@ -11,10 +14,7 @@ import {
   stopAt,
   WALKTHROUGHS,
   type WalkthroughPlace,
-} from '@/core/walkthrough/walkthroughs';
-import { Button } from '@/design-system/components/actions/Button/Button';
-import { WalkthroughStep } from '@/design-system/components/feedback/WalkthroughStep/WalkthroughStep';
-import { useT } from '@/i18n/useT';
+} from '@/logic/walkthrough/walkthroughs';
 import { SMALL_SCREEN, useMediaQuery } from '@/shared/hooks/useMediaQuery';
 
 /** For each stop: the name of its page, what the card says, and the part of the page it is about, by `data-walkthrough`. */

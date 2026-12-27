@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { EMPTY_SCORE } from '@/core/project/newSong';
+import { EMPTY_SCORE } from '@/logic/project/newSong';
 import { IN_SONG, InSong } from '@/stories/InSong';
 import { MeterMenu } from './MeterMenu';
 

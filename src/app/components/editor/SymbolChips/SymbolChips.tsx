@@ -4,9 +4,9 @@ import type { ScoreItem, Span } from '@claudiamatosa/fortissimo-core/score/types
 import type { ReactNode } from 'react';
 import { isJump, JUMPS } from '@/app/components/editor/jumps';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
-import { useOpenProject } from '@/core/project/projectStore';
 import { Chip } from '@/design-system/components/actions/Chip/Chip';
 import { useT } from '@/i18n/useT';
+import { useOpenProject } from '@/logic/project/projectStore';
 import styles from './SymbolChips.module.css';
 
 /** What is written on the selected note or rest and on the measure around it, each with a cross to take it away. */

@@ -7,9 +7,9 @@ import { rowsOf } from '@/app/components/score/ScoreView/geometry';
 import type { DrawnAnchor } from '@/app/components/score/ScoreView/useAnchors';
 import type { DrawnMeasure } from '@/app/components/score/ScoreView/useDrawnScore';
 import type { Pencil } from '@/app/hooks/usePencil';
-import { useOpenProject } from '@/core/project/projectStore';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
+import { useOpenProject } from '@/logic/project/projectStore';
 
 interface PencilLayerProps {
   measures: DrawnMeasure[];

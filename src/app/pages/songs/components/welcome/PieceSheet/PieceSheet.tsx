@@ -1,10 +1,10 @@
 import { useCallback } from 'react';
 import { ScoreExcerpt } from '@/app/components/score/ScoreExcerpt/ScoreExcerpt';
-import type { Piece } from '@/core/pieces/catalogue';
-import { summaryOf } from '@/core/pieces/summaries';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
+import type { Piece } from '@/logic/pieces/catalogue';
+import { summaryOf } from '@/logic/pieces/summaries';
 import styles from './PieceSheet.module.css';
 
 interface PieceSheetProps {

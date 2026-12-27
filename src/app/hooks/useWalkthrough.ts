@@ -1,5 +1,5 @@
 import { createContext, use } from 'react';
-import type { Stop, WalkthroughName } from '@/core/walkthrough/walkthroughs';
+import type { Stop, WalkthroughName } from '@/logic/walkthrough/walkthroughs';
 
 /** Starts a walkthrough, from the card before its first stop. */
 export type StartWalkthrough = (name: WalkthroughName) => void;

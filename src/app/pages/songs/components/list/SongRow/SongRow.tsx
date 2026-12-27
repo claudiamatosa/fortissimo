@@ -5,11 +5,11 @@ import { SongEditButtons } from '@/app/pages/songs/components/list/SongEditButto
 import { SongMenu } from '@/app/pages/songs/components/list/SongMenu/SongMenu';
 import { useSongText } from '@/app/pages/songs/useSongText';
 import { songPath } from '@/app/routing/paths';
-import type { SavedSong } from '@/core/project/library';
-import { useProjectStore } from '@/core/project/projectStore';
 import { TextField } from '@/design-system/components/forms/TextField/TextField';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { useT } from '@/i18n/useT';
+import type { SavedSong } from '@/logic/project/library';
+import { useProjectStore } from '@/logic/project/projectStore';
 import { cx } from '@/shared/text/cx';
 import styles from './SongRow.module.css';
 

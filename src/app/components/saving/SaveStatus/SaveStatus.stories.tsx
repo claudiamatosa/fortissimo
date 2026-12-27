@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { Project } from '@/core/project/types';
+import type { Project } from '@/logic/project/types';
 import { IN_SONG, InSong } from '@/stories/InSong';
 import { SaveStatus } from './SaveStatus';
 

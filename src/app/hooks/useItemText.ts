@@ -9,9 +9,9 @@ import { useIntl } from 'react-intl';
 import { isJump } from '@/app/components/editor/jumps';
 import { useNoteNames } from '@/app/components/editor/useNoteNames';
 import { usePitchText } from '@/app/hooks/usePitchText';
-import { useOpenProject } from '@/core/project/projectStore';
 import type { MessageId } from '@/i18n/locales';
 import { useT } from '@/i18n/useT';
+import { useOpenProject } from '@/logic/project/projectStore';
 
 const SIGNS = { '-1': '♭', 0: '', 1: '♯' };
 /** What follows a jump back, after its comma. */

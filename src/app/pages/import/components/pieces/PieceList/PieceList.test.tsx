@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { PIECES, type Piece } from '@/core/pieces/catalogue';
+import { PIECES, type Piece } from '@/logic/pieces/catalogue';
 import { renderInApp } from '@/test/renderInApp';
 import { PieceList } from './PieceList';
 

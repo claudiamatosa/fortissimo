@@ -8,12 +8,12 @@ import type { Movements } from '@/app/hooks/useMovements';
 import { useShownViolins } from '@/app/hooks/useShownViolins';
 import { MoreRow } from '@/app/pages/practice/components/panels/MoreRow/MoreRow';
 import { songPath } from '@/app/routing/paths';
-import { isLink } from '@/core/project/link';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { BottomSheet } from '@/design-system/components/feedback/BottomSheet/BottomSheet';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { useT } from '@/i18n/useT';
+import { isLink } from '@/logic/project/link';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 import styles from './MorePanel.module.css';
 
 interface MorePanelProps {

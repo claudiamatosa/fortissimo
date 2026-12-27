@@ -1,10 +1,10 @@
 import { PATHS } from '@/app/routing/paths';
-import { isCopied } from '@/core/project/copy';
-import { useProjectStore } from '@/core/project/projectStore';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { ButtonLink } from '@/design-system/components/actions/ButtonLink/ButtonLink';
 import { Notice } from '@/design-system/components/feedback/Notice/Notice';
 import { useT } from '@/i18n/useT';
+import { isCopied } from '@/logic/project/copy';
+import { useProjectStore } from '@/logic/project/projectStore';
 import styles from './SaveProblem.module.css';
 
 /** Appears when the browser could not keep the latest changes, or when a file couldn't be written. */

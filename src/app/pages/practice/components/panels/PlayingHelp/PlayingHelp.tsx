@@ -5,10 +5,10 @@ import { Fingerboard } from '@/app/components/score/Fingerboard/Fingerboard';
 import { ViolinChoice } from '@/app/components/score/ViolinChoice/ViolinChoice';
 import { usePitchText } from '@/app/hooks/usePitchText';
 import { useShownViolins } from '@/app/hooks/useShownViolins';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { SidePanel } from '@/design-system/components/navigation/SidePanel/SidePanel';
 import { useT } from '@/i18n/useT';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import styles from './PlayingHelp.module.css';
 

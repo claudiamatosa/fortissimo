@@ -1,6 +1,6 @@
 import { createEvent, fireEvent, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import { ACCEPTED_FILES } from '@/core/project/sources';
+import { ACCEPTED_FILES } from '@/logic/project/sources';
 import * as camera from '@/shared/dom/camera';
 import { renderInApp } from '@/test/renderInApp';
 import { DropZone } from './DropZone';

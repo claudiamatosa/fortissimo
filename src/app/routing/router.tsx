@@ -10,9 +10,9 @@ import { SongsPage } from '@/app/pages/songs/SongsPage';
 import { Root } from '@/app/Root';
 import { PATHS } from '@/app/routing/paths';
 import { RequireProject } from '@/app/routing/RequireProject/RequireProject';
-import type { Engine } from '@/core/engine/types';
-import type { Library } from '@/core/project/library';
-import type { SheetReader } from '@/core/sheet/types';
+import type { Engine } from '@/logic/engine/types';
+import type { Library } from '@/logic/project/library';
+import type { SheetReader } from '@/logic/sheet/types';
 
 /** Hash addresses, because GitHub Pages cannot send every path to the app. */
 export const createRouter = (engine: Engine, library: Library, reader: SheetReader) =>

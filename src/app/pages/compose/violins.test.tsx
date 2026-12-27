@@ -3,12 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { App } from '@/app/App';
 import { createRouter } from '@/app/routing/router';
-import type { Engine } from '@/core/engine/types';
-import { applyHistory } from '@/core/project/history';
-import type { Library } from '@/core/project/library';
-import type { Project } from '@/core/project/types';
 import english from '@/i18n/en.json';
 import { I18nProvider } from '@/i18n/I18nProvider';
+import type { Engine } from '@/logic/engine/types';
+import { applyHistory } from '@/logic/project/history';
+import type { Library } from '@/logic/project/library';
+import type { Project } from '@/logic/project/types';
 import { fakeAudio } from '@/test/fakeAudio';
 
 beforeEach(() => {

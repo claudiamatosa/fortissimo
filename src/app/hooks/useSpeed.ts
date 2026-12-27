@@ -1,8 +1,8 @@
 import { setTempoFrom } from '@claudiamatosa/fortissimo-core/score/edit';
 import { speedFor, TEMPOS, tempoName, tempoRange } from '@claudiamatosa/fortissimo-core/score/tempo';
-import { ownSpeed, practiceSpeed } from '@/core/project/practicePace';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { useT } from '@/i18n/useT';
+import { ownSpeed, practiceSpeed } from '@/logic/project/practicePace';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 import type { Movements } from './useMovements';
 
 /** The slowest and fastest tempo that can be given to a song, in beats a minute. */

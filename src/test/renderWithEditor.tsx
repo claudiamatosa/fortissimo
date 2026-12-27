@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { vi } from 'vitest';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
-import type { OpenProject, ProjectStore } from '@/core/project/projectStore';
+import type { OpenProject, ProjectStore } from '@/logic/project/projectStore';
 import { WithEditor } from '@/stories/WithEditor';
 import { sampleOpen } from './projects';
 import { renderInApp } from './renderInApp';

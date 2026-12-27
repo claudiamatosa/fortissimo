@@ -1,8 +1,8 @@
 import { canSetMeter, setMeter } from '@claudiamatosa/fortissimo-core/score/edit';
 import { PageMenu } from '@/app/pages/compose/components/page/PageMenu/PageMenu';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';
 import { useT } from '@/i18n/useT';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 
 const METERS = [
   { beats: 2, beatType: 4 },

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { Accompaniment, PracticeSettings } from '@/core/project/types';
+import type { Accompaniment, PracticeSettings } from '@/logic/project/types';
 import { IN_SONG, InSong } from '@/stories/InSong';
 import { SoundControls } from './SoundControls';
 

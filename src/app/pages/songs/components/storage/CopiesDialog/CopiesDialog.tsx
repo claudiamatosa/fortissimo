@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useFileText } from '@/app/hooks/useFileText';
-import { isCopied } from '@/core/project/copy';
-import type { SavedSong } from '@/core/project/library';
-import { useProjectStore } from '@/core/project/projectStore';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { Dialog } from '@/design-system/components/feedback/Dialog/Dialog';
 import { ProgressBar } from '@/design-system/components/feedback/ProgressBar/ProgressBar';
 import { TickList } from '@/design-system/components/forms/TickList/TickList';
 import { useT } from '@/i18n/useT';
+import { isCopied } from '@/logic/project/copy';
+import type { SavedSong } from '@/logic/project/library';
+import { useProjectStore } from '@/logic/project/projectStore';
 import { megabytes } from '@/shared/text/format';
 import styles from './CopiesDialog.module.css';
 

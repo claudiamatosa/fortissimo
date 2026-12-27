@@ -1,8 +1,8 @@
-import { pieceOf } from '@/core/pieces/catalogue';
-import { useProjectStore } from '@/core/project/projectStore';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { Notice } from '@/design-system/components/feedback/Notice/Notice';
 import { useT } from '@/i18n/useT';
+import { pieceOf } from '@/logic/pieces/catalogue';
+import { useProjectStore } from '@/logic/project/projectStore';
 import styles from './PieceProblem.module.css';
 
 /** Over the end of the page, when the music of a chosen piece couldn't be loaded. */

@@ -2,10 +2,10 @@ import { toMusicXml } from '@claudiamatosa/fortissimo-core/score/musicxml';
 import { leavesRecording, perform } from '@claudiamatosa/fortissimo-core/score/performance';
 import { makeScore } from '@claudiamatosa/fortissimo-core/score/score';
 import type { Score } from '@claudiamatosa/fortissimo-core/score/types';
-import { recordPage } from '@/core/project/history';
-import { newSong, withOwnTime } from '@/core/project/newSong';
-import type { OpenProject } from '@/core/project/projectStore';
-import type { Project } from '@/core/project/types';
+import { recordPage } from '@/logic/project/history';
+import { newSong, withOwnTime } from '@/logic/project/newSong';
+import type { OpenProject } from '@/logic/project/projectStore';
+import type { Project } from '@/logic/project/types';
 
 /** Eight bars of crotchets at 120 beats a minute. */
 export const sampleProject = (over: Partial<Project> = {}): Project => ({

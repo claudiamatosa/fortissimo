@@ -2,10 +2,10 @@ import { canStartTriplet, canTie, dotted, tupletAt } from '@claudiamatosa/fortis
 import { VALUES } from '@claudiamatosa/fortissimo-core/score/items';
 import { LENGTHS } from '@/app/components/editor/lengths';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
-import { useOpenProject } from '@/core/project/projectStore';
 import { EditorTool } from '@/design-system/components/editor/EditorTool/EditorTool';
 import { ToolGroup } from '@/design-system/components/editor/ToolGroup/ToolGroup';
 import { useT } from '@/i18n/useT';
+import { useOpenProject } from '@/logic/project/projectStore';
 
 /** How long the selected note or rest is, or the one being added. */
 export function LengthTools({ editor }: { editor: ScoreEditor }) {

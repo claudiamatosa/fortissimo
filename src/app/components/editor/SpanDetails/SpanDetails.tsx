@@ -1,10 +1,10 @@
 import type { Span, WrittenNote } from '@claudiamatosa/fortissimo-core/score/types';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
 import { useItemText } from '@/app/hooks/useItemText';
-import { useOpenProject } from '@/core/project/projectStore';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { EditorStepper } from '@/design-system/components/editor/EditorStepper/EditorStepper';
 import { useT } from '@/i18n/useT';
+import { useOpenProject } from '@/logic/project/projectStore';
 import styles from './SpanDetails.module.css';
 
 interface SpanDetailsProps {

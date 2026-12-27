@@ -1,8 +1,8 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { layOut } from '@/app/components/score/ScoreExcerpt/layOut';
-import { alternating, PIECES, type Piece } from '@/core/pieces/catalogue';
-import { summaryOf } from '@/core/pieces/summaries';
+import { alternating, PIECES, type Piece } from '@/logic/pieces/catalogue';
+import { summaryOf } from '@/logic/pieces/summaries';
 import { renderInApp } from '@/test/renderInApp';
 import { PieceSheets } from './PieceSheets';
 

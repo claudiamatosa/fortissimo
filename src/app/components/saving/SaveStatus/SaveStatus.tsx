@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useFileText } from '@/app/hooks/useFileText';
-import { isExample } from '@/core/project/example';
-import { isBlank } from '@/core/project/newSong';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
+import { isExample } from '@/logic/project/example';
+import { isBlank } from '@/logic/project/newSong';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 import { cx } from '@/shared/text/cx';
 import styles from './SaveStatus.module.css';
 

@@ -1,12 +1,12 @@
 import { act, screen } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
-import type { FailureReason } from '@/core/engine/types';
-import { checkServer } from '@/core/server/inWorker';
-import { chosenServer, makeScoresOn } from '@/core/server/setting';
+import type { FailureReason } from '@/logic/engine/types';
+import { checkServer } from '@/logic/server/inWorker';
+import { chosenServer, makeScoresOn } from '@/logic/server/setting';
 import { renderInApp } from '@/test/renderInApp';
 import { ServerSetting } from './ServerSetting';
 
-vi.mock('@/core/server/inWorker', () => ({ checkServer: vi.fn() }));
+vi.mock('@/logic/server/inWorker', () => ({ checkServer: vi.fn() }));
 beforeEach(() => {
   localStorage.clear();
   vi.mocked(checkServer).mockReset().mockResolvedValue(undefined);

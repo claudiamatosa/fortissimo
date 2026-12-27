@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "files": { "includes": ["**", "!**/*.svg", "!package-lock.json", "!src/core/pieces/summaries.json"] },
+  "files": { "includes": ["**", "!**/*.svg", "!package-lock.json", "!src/logic/pieces/summaries.json"] },
   "formatter": { "indentStyle": "space", "lineWidth": 120 },
   "javascript": { "formatter": { "quoteStyle": "single" } },
   "css": { "formatter": { "quoteStyle": "single" } },
@@ -24,7 +24,7 @@
       "linter": { "rules": { "correctness": { "noComponentHookFactories": "off" } } }
     },
     {
-      "includes": ["src/core/**", "src/design-system/**", "src/i18n/**", "src/shared/**", "!**/*.test.*"],
+      "includes": ["src/logic/**", "src/design-system/**", "src/i18n/**", "src/shared/**", "!**/*.test.*"],
       "linter": {
         "rules": {
           "style": {

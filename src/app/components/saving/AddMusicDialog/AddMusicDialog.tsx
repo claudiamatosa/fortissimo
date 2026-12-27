@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useIntl } from 'react-intl';
-import type { MusicToAdd, PieceChoice, ProjectStore } from '@/core/project/projectStore';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { Dialog } from '@/design-system/components/feedback/Dialog/Dialog';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';
 import { TickList } from '@/design-system/components/forms/TickList/TickList';
 import { useT } from '@/i18n/useT';
+import type { MusicToAdd, PieceChoice, ProjectStore } from '@/logic/project/projectStore';
 import styles from './AddMusicDialog.module.css';
 
 interface AddMusicDialogProps {

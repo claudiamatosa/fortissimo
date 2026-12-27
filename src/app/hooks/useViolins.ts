@@ -1,7 +1,7 @@
 import type { Violin } from '@claudiamatosa/fortissimo-core/score/types';
 import { openViolin } from '@claudiamatosa/fortissimo-core/score/violins';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { useT } from '@/i18n/useT';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 
 /** Which violins a song has, which one is open, and which are heard. */
 export function useViolins() {

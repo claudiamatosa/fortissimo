@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { VoicePoint } from '@/core/recording/voice';
+import type { VoicePoint } from '@/logic/recording/voice';
 import { VoiceLines } from './VoiceLines';
 
 export default { title: 'App/Editor/VoiceLines' } satisfies Meta;

@@ -1,7 +1,7 @@
 import { SAMPLE_RATE, type Stereo } from '@claudiamatosa/fortissimo-core/audio/types';
 import { encodeWav } from '@claudiamatosa/fortissimo-core/audio/wav';
-import { mixStereo, renderMetronome } from '@/core/audio/render';
-import type { OpenProject } from '@/core/project/projectStore';
+import { mixStereo, renderMetronome } from '@/logic/audio/render';
+import type { OpenProject } from '@/logic/project/projectStore';
 
 export type AudioExport = 'backing' | 'backing-metronome' | 'metronome';
 

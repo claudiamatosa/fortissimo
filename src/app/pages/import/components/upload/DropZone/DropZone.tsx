@@ -1,9 +1,9 @@
 import { useId, useState } from 'react';
-import { ACCEPTED_FILES as SAVED_FILES } from '@/core/project/practiceFile';
-import { isAcceptedFile } from '@/core/project/sources';
 import { FileButton } from '@/design-system/components/actions/FileButton/FileButton';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { useT } from '@/i18n/useT';
+import { ACCEPTED_FILES as SAVED_FILES } from '@/logic/project/practiceFile';
+import { isAcceptedFile } from '@/logic/project/sources';
 import { opensCamera } from '@/shared/dom/camera';
 import { linkOf } from '@/shared/dom/saveFile';
 import { cx } from '@/shared/text/cx';

@@ -16,9 +16,9 @@ import type { Pencil } from '@/app/hooks/usePencil';
 import { useShownViolins } from '@/app/hooks/useShownViolins';
 import { useViolins } from '@/app/hooks/useViolins';
 import { MusicText } from '@/app/pages/practice/components/score/MusicText/MusicText';
-import { useOpenProject } from '@/core/project/projectStore';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
+import { useOpenProject } from '@/logic/project/projectStore';
 import { SMALL_SCREEN, useMediaQuery } from '@/shared/hooks/useMediaQuery';
 
 interface ScoreReaderProps {

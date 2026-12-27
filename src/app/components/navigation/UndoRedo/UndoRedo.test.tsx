@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { EXAMPLE_ID } from '@/core/project/example';
-import { newSong } from '@/core/project/newSong';
+import { EXAMPLE_ID } from '@/logic/project/example';
+import { newSong } from '@/logic/project/newSong';
 import { sampleOpen } from '@/test/projects';
 import { renderInApp } from '@/test/renderInApp';
 import { UndoRedo } from './UndoRedo';

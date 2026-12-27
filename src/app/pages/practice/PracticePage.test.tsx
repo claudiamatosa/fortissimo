@@ -1,7 +1,7 @@
 import { evenGrid } from '@claudiamatosa/fortissimo-core/score/grid';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import type { Accompaniment } from '@/core/project/types';
+import type { Accompaniment } from '@/logic/project/types';
 import { fakeAudio } from '@/test/fakeAudio';
 import { countingOpen, mixedMeters, sampleOpen, sheetProject, writtenOpen } from '@/test/projects';
 import { renderInApp } from '@/test/renderInApp';

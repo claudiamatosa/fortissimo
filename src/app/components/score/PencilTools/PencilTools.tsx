@@ -1,7 +1,7 @@
 import type { Pencil } from '@/app/hooks/usePencil';
 import { useReturnFocus } from '@/app/hooks/useReturnFocus';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { useT } from '@/i18n/useT';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 import { cx } from '@/shared/text/cx';
 import styles from './PencilTools.module.css';
 

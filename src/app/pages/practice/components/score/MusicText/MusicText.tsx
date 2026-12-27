@@ -10,9 +10,9 @@ import { useNoteSound } from '@/app/hooks/useNoteSound';
 import { useShownViolins } from '@/app/hooks/useShownViolins';
 import { useViolins } from '@/app/hooks/useViolins';
 import { type BarWords, MusicBar } from '@/app/pages/practice/components/score/MusicBar/MusicBar';
-import { useOpenProject } from '@/core/project/projectStore';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
+import { useOpenProject } from '@/logic/project/projectStore';
 import styles from './MusicText.module.css';
 
 interface MusicTextProps {

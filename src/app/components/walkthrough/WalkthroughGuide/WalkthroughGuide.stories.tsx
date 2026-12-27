@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { WalkthroughButton } from '@/app/components/walkthrough/WalkthroughButton/WalkthroughButton';
-import { ProjectContext, type ProjectStore } from '@/core/project/projectStore';
+import { ProjectContext, type ProjectStore } from '@/logic/project/projectStore';
 import { WalkthroughGuide } from './WalkthroughGuide';
 
 const meta = {

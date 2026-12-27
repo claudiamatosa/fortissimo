@@ -1,7 +1,7 @@
 import { act, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { beforeEach, expect, test, vi } from 'vitest';
-import type { SavedSong } from '@/core/project/library';
+import type { SavedSong } from '@/logic/project/library';
 import { renderInApp } from '@/test/renderInApp';
 import { savedSongs } from '@/test/songs';
 import { InstallSuggestion } from './InstallSuggestion';

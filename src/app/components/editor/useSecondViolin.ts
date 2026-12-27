@@ -3,9 +3,9 @@ import { addSecond } from '@claudiamatosa/fortissimo-core/score/violins';
 import { MIDDLE_LINE } from '@claudiamatosa/fortissimo-core/score/write';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
 import { useViolins } from '@/app/hooks/useViolins';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
-import { removeSecondViolin } from '@/core/project/second';
 import { useT } from '@/i18n/useT';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
+import { removeSecondViolin } from '@/logic/project/second';
 
 /** To write at once, after a button that isn't part of the music. */
 const goToScore = () => document.querySelector<HTMLElement>('[data-score-keys]')?.focus({ preventScroll: true });

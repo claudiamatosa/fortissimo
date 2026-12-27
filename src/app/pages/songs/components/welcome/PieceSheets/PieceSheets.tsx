@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { PieceSheet } from '@/app/pages/songs/components/welcome/PieceSheet/PieceSheet';
-import { alternating, type Piece } from '@/core/pieces/catalogue';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
+import { alternating, type Piece } from '@/logic/pieces/catalogue';
 import { cx } from '@/shared/text/cx';
 import styles from './PieceSheets.module.css';
 

@@ -1,7 +1,7 @@
 import type { ScoreChange } from '@claudiamatosa/fortissimo-core/score/describe';
 import { screen, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import type { OpenProject } from '@/core/project/projectStore';
+import type { OpenProject } from '@/logic/project/projectStore';
 import { sampleOpen, sheetProject } from '@/test/projects';
 import { renderInApp } from '@/test/renderInApp';
 import { ChangesPanel } from './ChangesPanel';

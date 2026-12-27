@@ -2,10 +2,10 @@ import type { ReactNode } from 'react';
 import { Route, Routes } from 'react-router';
 import { ProjectProvider } from '@/app/providers/ProjectProvider/ProjectProvider';
 import { RequireProject } from '@/app/routing/RequireProject/RequireProject';
-import type { Engine } from '@/core/engine/types';
-import type { Library } from '@/core/project/library';
-import type { Project } from '@/core/project/types';
-import type { SheetReader } from '@/core/sheet/types';
+import type { Engine } from '@/logic/engine/types';
+import type { Library } from '@/logic/project/library';
+import type { Project } from '@/logic/project/types';
+import type { SheetReader } from '@/logic/sheet/types';
 import { sampleProject } from '@/test/projects';
 
 /** Where stories inside a song take place. */

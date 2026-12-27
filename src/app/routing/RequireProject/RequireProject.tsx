@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { Outlet, useParams } from 'react-router';
-import { useProjectStore } from '@/core/project/projectStore';
 import { NoteProgress } from '@/design-system/components/feedback/NoteProgress/NoteProgress';
 import { useT } from '@/i18n/useT';
+import { useProjectStore } from '@/logic/project/projectStore';
 import styles from './RequireProject.module.css';
 
 /** Pages inside this need the song named in their address. After a refresh, it comes from the library. */

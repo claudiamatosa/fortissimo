@@ -1,7 +1,7 @@
 import { act, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { expect, test, vi } from 'vitest';
-import type { SongDetails as Details } from '@/core/project/types';
+import type { SongDetails as Details } from '@/logic/project/types';
 import { renderInApp } from '@/test/renderInApp';
 import { SongDetails } from './SongDetails';
 

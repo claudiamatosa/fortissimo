@@ -21,9 +21,10 @@ import { LeaveDialog } from '@/app/components/saving/LeaveDialog/LeaveDialog';
 import { partNames } from '@/app/helpers/partNames';
 import { shownHelp } from '@/app/helpers/shownHelp';
 import { PATHS, songPath } from '@/app/routing/paths';
-import { arrangeAudio } from '@/core/audio/arrange';
-import { decodeSong } from '@/core/audio/decode';
-import { removeModels } from '@/core/engine/models';
+import { useT } from '@/i18n/useT';
+import { arrangeAudio } from '@/logic/audio/arrange';
+import { decodeSong } from '@/logic/audio/decode';
+import { removeModels } from '@/logic/engine/models';
 import {
   type Engine,
   EngineError,
@@ -31,14 +32,14 @@ import {
   type LogEntry,
   type Step,
   type Update,
-} from '@/core/engine/types';
-import { type Piece, pieceOf } from '@/core/pieces/catalogue';
-import { loadPiece } from '@/core/pieces/loadPiece';
-import { kept, keptOnceChanged, pieceOfSong, songIdOf } from '@/core/pieces/unkept';
-import { isCopied, linkedFile, outdated, unlinked, withCopy } from '@/core/project/copy';
-import { moveEndings } from '@/core/project/endings';
-import { EXAMPLE_ID, EXAMPLE_PIECE, exampleSong, isExample } from '@/core/project/example';
-import { WORTH_RETRYING } from '@/core/project/failures';
+} from '@/logic/engine/types';
+import { type Piece, pieceOf } from '@/logic/pieces/catalogue';
+import { loadPiece } from '@/logic/pieces/loadPiece';
+import { kept, keptOnceChanged, pieceOfSong, songIdOf } from '@/logic/pieces/unkept';
+import { isCopied, linkedFile, outdated, unlinked, withCopy } from '@/logic/project/copy';
+import { moveEndings } from '@/logic/project/endings';
+import { EXAMPLE_ID, EXAMPLE_PIECE, exampleSong, isExample } from '@/logic/project/example';
+import { WORTH_RETRYING } from '@/logic/project/failures';
 import {
   applyHistory,
   canRedo,
@@ -54,14 +55,14 @@ import {
   reset,
   type ScoreHistory,
   undo,
-} from '@/core/project/history';
-import type { Idea } from '@/core/project/kept';
-import type { Library, SavedSong } from '@/core/project/library';
-import { hasRoom } from '@/core/project/limits';
-import { isShortEnough } from '@/core/project/longest';
-import { type MusicFile, markOf, nameBeside, readMusicFile, startMusicFile } from '@/core/project/musicFile';
-import { isBlank, newSong, withOwnTime } from '@/core/project/newSong';
-import { FILE_ENDING, openPracticeFile, savePracticeFile } from '@/core/project/practiceFile';
+} from '@/logic/project/history';
+import type { Idea } from '@/logic/project/kept';
+import type { Library, SavedSong } from '@/logic/project/library';
+import { hasRoom } from '@/logic/project/limits';
+import { isShortEnough } from '@/logic/project/longest';
+import { type MusicFile, markOf, nameBeside, readMusicFile, startMusicFile } from '@/logic/project/musicFile';
+import { isBlank, newSong, withOwnTime } from '@/logic/project/newSong';
+import { FILE_ENDING, openPracticeFile, savePracticeFile } from '@/logic/project/practiceFile';
 import {
   type AddedPiece,
   type Job,
@@ -70,20 +71,19 @@ import {
   type Problem,
   ProjectContext,
   type ProjectStore,
-} from '@/core/project/projectStore';
-import { changedViolin } from '@/core/project/second';
-import { sheetSong } from '@/core/project/sheetSong';
-import { isPicturedMusic, type Source } from '@/core/project/sources';
-import { compressVoice, withIdeaTake, withOwnTakes, withoutVoice, withTake } from '@/core/project/takes';
-import type { PracticeSettings, Project, SongDetails } from '@/core/project/types';
-import { forgetUnfinished, noteUnfinished, wasClosedMidway } from '@/core/project/unfinished';
-import { useAutosave } from '@/core/project/useAutosave';
-import { useShrinking } from '@/core/project/useShrinking';
-import { movePieces, type VoicePiece } from '@/core/recording/pieces';
-import { hostOf } from '@/core/server/address';
-import { chosenServer } from '@/core/server/setting';
-import type { SheetReader, SheetUpdate } from '@/core/sheet/types';
-import { useT } from '@/i18n/useT';
+} from '@/logic/project/projectStore';
+import { changedViolin } from '@/logic/project/second';
+import { sheetSong } from '@/logic/project/sheetSong';
+import { isPicturedMusic, type Source } from '@/logic/project/sources';
+import { compressVoice, withIdeaTake, withOwnTakes, withoutVoice, withTake } from '@/logic/project/takes';
+import type { PracticeSettings, Project, SongDetails } from '@/logic/project/types';
+import { forgetUnfinished, noteUnfinished, wasClosedMidway } from '@/logic/project/unfinished';
+import { useAutosave } from '@/logic/project/useAutosave';
+import { useShrinking } from '@/logic/project/useShrinking';
+import { movePieces, type VoicePiece } from '@/logic/recording/pieces';
+import { hostOf } from '@/logic/server/address';
+import { chosenServer } from '@/logic/server/setting';
+import type { SheetReader, SheetUpdate } from '@/logic/sheet/types';
 import { download } from '@/shared/dom/download';
 import { saveFile as saveToFile } from '@/shared/dom/saveFile';
 import { useFullSpeedWhenHidden } from '@/shared/hooks/useFullSpeedWhenHidden';

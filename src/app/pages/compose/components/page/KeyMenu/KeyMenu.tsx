@@ -5,9 +5,9 @@ import { keyAt } from '@claudiamatosa/fortissimo-core/score/movements';
 import { useNoteNames } from '@/app/components/editor/useNoteNames';
 import { useMovements } from '@/app/hooks/useMovements';
 import { PageMenu } from '@/app/pages/compose/components/page/PageMenu/PageMenu';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';
 import { useT } from '@/i18n/useT';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 import styles from './KeyMenu.module.css';
 
 const SIGNS = { '-1': '♭', 0: '', 1: '♯' };

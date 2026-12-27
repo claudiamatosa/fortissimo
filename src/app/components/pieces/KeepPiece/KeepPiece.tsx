@@ -1,8 +1,8 @@
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { Notice } from '@/design-system/components/feedback/Notice/Notice';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 import { cx } from '@/shared/text/cx';
 import styles from './KeepPiece.module.css';
 

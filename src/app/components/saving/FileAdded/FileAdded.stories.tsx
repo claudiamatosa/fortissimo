@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
-import { ProjectContext, useProjectStore } from '@/core/project/projectStore';
+import { ProjectContext, useProjectStore } from '@/logic/project/projectStore';
 import { IN_SONG, InSong } from '@/stories/InSong';
 import { FileAdded } from './FileAdded';
 

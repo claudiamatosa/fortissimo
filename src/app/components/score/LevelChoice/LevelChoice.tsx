@@ -1,9 +1,9 @@
 import { DIFFICULTIES } from '@claudiamatosa/fortissimo-core/score/score';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { Opener } from '@/design-system/components/navigation/Opener/Opener';
 import { useT } from '@/i18n/useT';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 import styles from './LevelChoice.module.css';
 
 /** How hard the score is, above the music. Songs from sheet music have one level, as written. */

@@ -3,9 +3,9 @@ import type { Violin } from '@claudiamatosa/fortissimo-core/score/types';
 import { withViolin } from '@claudiamatosa/fortissimo-core/score/violins';
 import { useCreditText } from '@/app/components/credits/PieceCredit/useCreditText';
 import { partNames } from '@/app/helpers/partNames';
-import { pieceOf } from '@/core/pieces/catalogue';
-import { useOpenProject } from '@/core/project/projectStore';
 import { useT } from '@/i18n/useT';
+import { pieceOf } from '@/logic/pieces/catalogue';
+import { useOpenProject } from '@/logic/project/projectStore';
 import { fileSlug } from '@/shared/text/format';
 
 /** Writes the open score for a file, with or without help for playing it. */

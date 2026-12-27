@@ -1,8 +1,8 @@
 import { type Ref, useId, useLayoutEffect, useRef, useState } from 'react';
-import { readLink } from '@/core/project/link';
-import type { SongDetails as Details } from '@/core/project/types';
 import { TextField } from '@/design-system/components/forms/TextField/TextField';
 import { useT } from '@/i18n/useT';
+import { readLink } from '@/logic/project/link';
+import type { SongDetails as Details } from '@/logic/project/types';
 import { cx } from '@/shared/text/cx';
 import styles from './SongDetails.module.css';
 

@@ -3,8 +3,8 @@ import { useLocation, useNavigate } from 'react-router';
 import { WalkthroughStop } from '@/app/components/walkthrough/WalkthroughStop/WalkthroughStop';
 import { WalkthroughContext } from '@/app/hooks/useWalkthrough';
 import { PATHS, songPath } from '@/app/routing/paths';
-import { EXAMPLE_ID } from '@/core/project/example';
-import { useProjectStore } from '@/core/project/projectStore';
+import { EXAMPLE_ID } from '@/logic/project/example';
+import { useProjectStore } from '@/logic/project/projectStore';
 import {
   type Stop,
   stopAt,
@@ -12,7 +12,7 @@ import {
   type WalkthroughPlace,
   walkthroughIn,
   withoutWalkthrough,
-} from '@/core/walkthrough/walkthroughs';
+} from '@/logic/walkthrough/walkthroughs';
 
 /** The page of each stop. Those of a song show the example. */
 const PAGE: Record<Stop, string> = {

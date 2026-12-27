@@ -4,12 +4,12 @@ import { scorePdf } from '@/app/components/export/scorePdf';
 import { useScoreFile } from '@/app/components/export/useScoreFile';
 import { type Shown, ViolinChoice } from '@/app/components/score/ViolinChoice/ViolinChoice';
 import { shownHelp } from '@/app/helpers/shownHelp';
-import { useOpenProject } from '@/core/project/projectStore';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { Dialog } from '@/design-system/components/feedback/Dialog/Dialog';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';
 import { SwitchList } from '@/design-system/components/forms/SwitchList/SwitchList';
 import { useT } from '@/i18n/useT';
+import { useOpenProject } from '@/logic/project/projectStore';
 import { download } from '@/shared/dom/download';
 import styles from './PrintDialog.module.css';
 

@@ -6,11 +6,18 @@ import { TICKS_PER_QUARTER } from '@claudiamatosa/fortissimo-core/score/ticks';
 import type { Violin, WrittenNote } from '@claudiamatosa/fortissimo-core/score/types';
 import { openViolin, withViolin } from '@claudiamatosa/fortissimo-core/score/violins';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
-import { chooseEnding, deleteEnding, endingToIdea, keepEnding, renameEnding, tryAnother } from '@/core/project/endings';
-import type { KeptChange } from '@/core/project/kept';
-import { MOST_ENDINGS } from '@/core/project/limits';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { useT } from '@/i18n/useT';
+import {
+  chooseEnding,
+  deleteEnding,
+  endingToIdea,
+  keepEnding,
+  renameEnding,
+  tryAnother,
+} from '@/logic/project/endings';
+import type { KeptChange } from '@/logic/project/kept';
+import { MOST_ENDINGS } from '@/logic/project/limits';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 
 /** One ending as it is shown in the list. */
 export interface ListedEnding {

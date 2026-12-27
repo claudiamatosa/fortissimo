@@ -4,7 +4,7 @@ import type { Score, ScoreItem, WrittenNote } from '@claudiamatosa/fortissimo-co
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { DrawnScore } from '@/app/components/score/ScoreView/useDrawnScore';
-import type { OpenProject, ProjectStore } from '@/core/project/projectStore';
+import type { OpenProject, ProjectStore } from '@/logic/project/projectStore';
 import { fakeAudio } from '@/test/fakeAudio';
 import { sampleOpen } from '@/test/projects';
 import { renderInApp } from '@/test/renderInApp';

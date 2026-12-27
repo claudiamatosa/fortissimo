@@ -7,7 +7,7 @@ import { renderInApp } from '@/test/renderInApp';
 import { MusicText } from './MusicText';
 
 const played = vi.hoisted(() => [] as number[]);
-vi.mock('@/core/audio/noteSound', () => ({
+vi.mock('@/logic/audio/noteSound', () => ({
   NoteSound: class {
     play(midi: number) {
       played.push(midi);

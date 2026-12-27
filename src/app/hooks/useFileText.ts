@@ -1,6 +1,6 @@
 import { useIntl } from 'react-intl';
-import type { Copy } from '@/core/project/types';
 import { useT } from '@/i18n/useT';
+import type { Copy } from '@/logic/project/types';
 import { daysAgo } from '@/shared/text/format';
 
 /**

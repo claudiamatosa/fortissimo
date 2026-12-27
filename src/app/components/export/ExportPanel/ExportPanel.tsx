@@ -3,11 +3,11 @@ import { AudioExports } from '@/app/components/export/AudioExports/AudioExports'
 import { PrintDialog } from '@/app/components/export/PrintDialog/PrintDialog';
 import { ScoreExports } from '@/app/components/export/ScoreExports/ScoreExports';
 import { useReturnFocus } from '@/app/hooks/useReturnFocus';
-import { useProjectStore } from '@/core/project/projectStore';
 import { DownloadRow } from '@/design-system/components/actions/DownloadRow/DownloadRow';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { Opener } from '@/design-system/components/navigation/Opener/Opener';
 import { useT } from '@/i18n/useT';
+import { useProjectStore } from '@/logic/project/projectStore';
 import styles from './ExportPanel.module.css';
 
 /** Everything that can be taken out of the app: the whole song first, then the music and the sound. */

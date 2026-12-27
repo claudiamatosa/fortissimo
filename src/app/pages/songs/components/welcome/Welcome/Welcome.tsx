@@ -2,15 +2,15 @@ import logo from '@/app/components/navigation/Logo/logo.svg?raw';
 import { useWalkthrough } from '@/app/hooks/useWalkthrough';
 import { PieceSheets } from '@/app/pages/songs/components/welcome/PieceSheets/PieceSheets';
 import { PATHS } from '@/app/routing/paths';
-import { PIECES } from '@/core/pieces/catalogue';
-import { ACCEPTED_FILES } from '@/core/project/practiceFile';
-import { useProjectStore } from '@/core/project/projectStore';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { ButtonLink } from '@/design-system/components/actions/ButtonLink/ButtonLink';
 import { FileButton } from '@/design-system/components/actions/FileButton/FileButton';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
+import { PIECES } from '@/logic/pieces/catalogue';
+import { ACCEPTED_FILES } from '@/logic/project/practiceFile';
+import { useProjectStore } from '@/logic/project/projectStore';
 import { cx } from '@/shared/text/cx';
 import styles from './Welcome.module.css';
 

@@ -4,7 +4,7 @@ import { AppShell } from '@/app/components/layout/AppShell/AppShell';
 import { BlankScore } from '@/app/components/progress/BlankScore/BlankScore';
 import { ReadyBar } from '@/app/components/progress/ReadyBar/ReadyBar';
 import { PATHS } from '@/app/routing/paths';
-import { useProjectStore } from '@/core/project/projectStore';
+import { useProjectStore } from '@/logic/project/projectStore';
 
 /**
  * Sheet music in MusicXML is read at once, so it has no processing page to type its details on. They are asked for here

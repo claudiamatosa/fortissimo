@@ -1,6 +1,6 @@
 import { FOR } from '@/app/components/walkthrough/walkthroughText';
-import { WALKTHROUGH_NAMES, type WalkthroughName } from '@/core/walkthrough/walkthroughs';
 import { useT } from '@/i18n/useT';
+import { WALKTHROUGH_NAMES, type WalkthroughName } from '@/logic/walkthrough/walkthroughs';
 import styles from './WalkthroughList.module.css';
 
 const STARTS = {

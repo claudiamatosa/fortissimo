@@ -1,6 +1,6 @@
 import { act, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { makeScoresHere, makeScoresOn } from '@/core/server/setting';
+import { makeScoresHere, makeScoresOn } from '@/logic/server/setting';
 import { renderInApp } from '@/test/renderInApp';
 import { ToolCredits } from './ToolCredits';
 

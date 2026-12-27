@@ -5,14 +5,14 @@ import { type Section, sectionTimes } from '@claudiamatosa/fortissimo-core/score
 import type { Violin } from '@claudiamatosa/fortissimo-core/score/types';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { VoiceTracks } from '@/app/components/editor/useVoice';
-import { type Pace, speedAt, timeAt as timeInPace } from '@/core/audio/pace';
-import { lazyTrack, type Playable } from '@/core/audio/player';
-import { renderMetronome, renderViolin } from '@/core/audio/render';
-import { toneStrength, VOLUMES } from '@/core/audio/sound';
-import { type CountBefore, usePlayback } from '@/core/audio/usePlayback';
-import { practicePace } from '@/core/project/practicePace';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { useT } from '@/i18n/useT';
+import { type Pace, speedAt, timeAt as timeInPace } from '@/logic/audio/pace';
+import { lazyTrack, type Playable } from '@/logic/audio/player';
+import { renderMetronome, renderViolin } from '@/logic/audio/render';
+import { toneStrength, VOLUMES } from '@/logic/audio/sound';
+import { type CountBefore, usePlayback } from '@/logic/audio/usePlayback';
+import { practicePace } from '@/logic/project/practicePace';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 import { useSettled } from './useSettled';
 
 /** Enough for a practice violin and clicks, at half the memory. */

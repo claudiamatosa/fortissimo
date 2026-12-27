@@ -3,13 +3,13 @@ import { useFileText } from '@/app/hooks/useFileText';
 import { DeleteSongDialog } from '@/app/pages/songs/components/list/DeleteSongDialog/DeleteSongDialog';
 import { MODES } from '@/app/routing/modes';
 import { songPath } from '@/app/routing/paths';
-import type { SavedSong } from '@/core/project/library';
-import { isLink } from '@/core/project/link';
-import { useProjectStore } from '@/core/project/projectStore';
 import { ButtonLink } from '@/design-system/components/actions/ButtonLink/ButtonLink';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { Opener } from '@/design-system/components/navigation/Opener/Opener';
 import { useT } from '@/i18n/useT';
+import type { SavedSong } from '@/logic/project/library';
+import { isLink } from '@/logic/project/link';
+import { useProjectStore } from '@/logic/project/projectStore';
 import { megabytes } from '@/shared/text/format';
 import styles from './SongMenu.module.css';
 

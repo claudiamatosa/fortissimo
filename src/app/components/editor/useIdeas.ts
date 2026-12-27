@@ -4,11 +4,11 @@ import { TICKS_PER_QUARTER } from '@claudiamatosa/fortissimo-core/score/ticks';
 import type { WrittenNote } from '@claudiamatosa/fortissimo-core/score/types';
 import { useIdeaSound } from '@/app/components/editor/useIdeaSound';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
-import { deleteIdea, keepMeasures, putIdea, renameIdea } from '@/core/project/ideas';
-import { type Idea, type KeptChange, nextIdea } from '@/core/project/kept';
-import { MOST_IDEAS } from '@/core/project/limits';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { useT } from '@/i18n/useT';
+import { deleteIdea, keepMeasures, putIdea, renameIdea } from '@/logic/project/ideas';
+import { type Idea, type KeptChange, nextIdea } from '@/logic/project/kept';
+import { MOST_IDEAS } from '@/logic/project/limits';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 
 /** One idea as it is shown in the list. */
 export interface ListedIdea {

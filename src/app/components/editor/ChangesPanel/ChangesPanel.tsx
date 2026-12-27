@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { ChangeList } from '@/app/components/editor/ChangeList/ChangeList';
 import { ResetDialog } from '@/app/components/score/ResetDialog/ResetDialog';
-import { useOpenProject } from '@/core/project/projectStore';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { Opener } from '@/design-system/components/navigation/Opener/Opener';
 import { useT } from '@/i18n/useT';
+import { useOpenProject } from '@/logic/project/projectStore';
 import styles from './ChangesPanel.module.css';
 
 /** How many changes were made to the score, and what each of them did. `onShow` goes to one of them. */

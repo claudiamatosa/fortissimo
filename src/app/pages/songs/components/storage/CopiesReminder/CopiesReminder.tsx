@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { CopiesDialog } from '@/app/pages/songs/components/storage/CopiesDialog/CopiesDialog';
 import { useCopiesReminder } from '@/app/pages/songs/useCopiesReminder';
-import type { SavedSong } from '@/core/project/library';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { Notice } from '@/design-system/components/feedback/Notice/Notice';
 import { useT } from '@/i18n/useT';
+import type { SavedSong } from '@/logic/project/library';
 import styles from './CopiesReminder.module.css';
 
 /** Over the end of the list, when songs have been only in this browser for a week. */

@@ -1,5 +1,5 @@
-import type { LogEntry } from '@/core/engine/types';
 import { useT } from '@/i18n/useT';
+import type { LogEntry } from '@/logic/engine/types';
 import styles from './ActivityLog.module.css';
 
 /** What has been done so far, in plain words. */

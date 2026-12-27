@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import type { InstallState } from '@/core/install/installState';
+import type { InstallState } from '@/logic/install/installState';
 import { savedSongs } from '@/test/songs';
 import { useInstallSuggestion } from './useInstallSuggestion';
 

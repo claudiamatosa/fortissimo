@@ -1,9 +1,9 @@
 import { renderHook, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { expect, test, vi } from 'vitest';
-import type { Piece } from '@/core/pieces/catalogue';
 import english from '@/i18n/en.json';
 import { I18nProvider } from '@/i18n/I18nProvider';
+import type { Piece } from '@/logic/pieces/catalogue';
 import { renderInApp } from '@/test/renderInApp';
 import { PieceCredit } from './PieceCredit';
 import { useCreditText } from './useCreditText';
@@ -22,8 +22,8 @@ const licensed: Piece = {
     made: 'converted',
   },
 };
-vi.mock('@/core/pieces/catalogue', async (original) => {
-  const catalogue = await original<typeof import('@/core/pieces/catalogue')>();
+vi.mock('@/logic/pieces/catalogue', async (original) => {
+  const catalogue = await original<typeof import('@/logic/pieces/catalogue')>();
   return { ...catalogue, pieceOf: (id?: string) => (id === 'licensed' ? licensed : catalogue.pieceOf(id)) };
 });
 

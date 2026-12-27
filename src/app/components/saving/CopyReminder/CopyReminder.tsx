@@ -1,7 +1,7 @@
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { Notice } from '@/design-system/components/feedback/Notice/Notice';
 import { useT } from '@/i18n/useT';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 import styles from './CopyReminder.module.css';
 
 /** After the first change to a song that has no copy: how to keep it safe. Shown until it is answered, once a song. */

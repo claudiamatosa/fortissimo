@@ -1,13 +1,13 @@
 import { useId, useRef, useState } from 'react';
 import { useServerSetting } from '@/app/hooks/useServer';
-import { hostOf, readAddress } from '@/core/server/address';
-import { checkServer } from '@/core/server/inWorker';
-import { makeScoresHere, makeScoresOn } from '@/core/server/setting';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';
 import { TextField } from '@/design-system/components/forms/TextField/TextField';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
+import { hostOf, readAddress } from '@/logic/server/address';
+import { checkServer } from '@/logic/server/inWorker';
+import { makeScoresHere, makeScoresOn } from '@/logic/server/setting';
 import styles from './ServerSetting.module.css';
 
 const GUIDE = 'https://claudiamatosa.github.io/fortissimo-api/';

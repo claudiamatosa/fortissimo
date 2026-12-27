@@ -1,8 +1,8 @@
 import { InstallSteps } from '@/app/components/settings/InstallSteps/InstallSteps';
 import { useInstall } from '@/app/hooks/useInstall';
-import type { InstallState } from '@/core/install/installState';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { useT } from '@/i18n/useT';
+import type { InstallState } from '@/logic/install/installState';
 
 /**
  * The Install section of Settings. Where the browser has an install sheet there is a button for it, in Safari the

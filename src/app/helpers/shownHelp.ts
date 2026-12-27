@@ -1,5 +1,5 @@
 import type { Help } from '@claudiamatosa/fortissimo-core/score/musicxml';
-import type { PracticeSettings } from '@/core/project/types';
+import type { PracticeSettings } from '@/logic/project/types';
 
 type Shown = Pick<PracticeSettings, 'fingers'>;
 

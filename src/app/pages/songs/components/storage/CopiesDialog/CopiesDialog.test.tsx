@@ -1,6 +1,6 @@
 import { act, screen, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import type { ProjectStore } from '@/core/project/projectStore';
+import type { ProjectStore } from '@/logic/project/projectStore';
 import { renderInApp } from '@/test/renderInApp';
 import { savedSong } from '@/test/songs';
 import { CopiesDialog } from './CopiesDialog';

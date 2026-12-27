@@ -3,9 +3,9 @@ import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
 import { vi } from 'vitest';
-import { ProjectContext, type ProjectStore } from '@/core/project/projectStore';
 import english from '@/i18n/en.json';
 import { I18nProvider } from '@/i18n/I18nProvider';
+import { ProjectContext, type ProjectStore } from '@/logic/project/projectStore';
 
 /** Renders part of a page with English text, a route and a project store that only records what it is asked. */
 export function renderInApp(ui: ReactNode, { path = '/', ...state }: { path?: string } & Partial<ProjectStore> = {}) {

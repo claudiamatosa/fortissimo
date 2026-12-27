@@ -53,9 +53,9 @@ import { openViolin } from '@claudiamatosa/fortissimo-core/score/violins';
 import { MIDDLE_LINE, placeNear } from '@claudiamatosa/fortissimo-core/score/write';
 import { useState } from 'react';
 import { useNoteSound } from '@/app/hooks/useNoteSound';
-import { isShortEnough } from '@/core/project/longest';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { useT } from '@/i18n/useT';
+import { isShortEnough } from '@/logic/project/longest';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 
 /** A note or rest that is being placed but is not in the score yet. */
 export interface Draft {

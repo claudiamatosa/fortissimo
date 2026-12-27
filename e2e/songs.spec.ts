@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from 'fflate';
-import { MODELS } from '../src/core/engine/models';
+import { MODELS } from '../src/logic/engine/models';
 import {
   addAnother,
   chooseFile,

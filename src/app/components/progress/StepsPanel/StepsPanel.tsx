@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { SidePage } from '@/app/components/layout/SidePage/SidePage';
 import { ProcessingStep, type StepState } from '@/app/components/progress/ProcessingStep/ProcessingStep';
-import { type Progress, SHEET_STEPS, STEPS, type Step } from '@/core/engine/types';
 import { useT } from '@/i18n/useT';
+import { type Progress, SHEET_STEPS, STEPS, type Step } from '@/logic/engine/types';
 import styles from './StepsPanel.module.css';
 
 interface StepsPanelProps extends Pick<Progress, 'sending' | 'queue'> {

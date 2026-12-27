@@ -4,12 +4,12 @@ import { temposOf } from '@claudiamatosa/fortissimo-core/score/tempo';
 import type { Violin } from '@claudiamatosa/fortissimo-core/score/types';
 import { isOf } from '@claudiamatosa/fortissimo-core/score/violins';
 import { useEffect, useMemo, useState } from 'react';
-import { arrangeSide } from '@/core/audio/arrange';
-import { lazyTrack, type Track } from '@/core/audio/player';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
-import { readVoice } from '@/core/project/takes';
-import type { VoicePiece } from '@/core/recording/pieces';
-import { linesOf, mixVoice, tracePitch, type VoicePoint } from '@/core/recording/voice';
+import { arrangeSide } from '@/logic/audio/arrange';
+import { lazyTrack, type Track } from '@/logic/audio/player';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
+import { readVoice } from '@/logic/project/takes';
+import type { VoicePiece } from '@/logic/recording/pieces';
+import { linesOf, mixVoice, tracePitch, type VoicePoint } from '@/logic/recording/voice';
 
 const NONE: VoicePiece[] = [];
 

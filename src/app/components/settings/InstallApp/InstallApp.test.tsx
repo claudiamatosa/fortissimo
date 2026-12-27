@@ -1,7 +1,7 @@
 import { act, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { useInstall } from '@/app/hooks/useInstall';
-import type { InstallState } from '@/core/install/installState';
+import type { InstallState } from '@/logic/install/installState';
 import { renderInApp } from '@/test/renderInApp';
 import { InstallApp } from './InstallApp';
 

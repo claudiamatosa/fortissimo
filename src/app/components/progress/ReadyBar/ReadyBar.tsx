@@ -1,7 +1,7 @@
 import { MessageBar } from '@/app/components/layout/MessageBar/MessageBar';
-import { useProjectStore } from '@/core/project/projectStore';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { useT } from '@/i18n/useT';
+import { useProjectStore } from '@/logic/project/projectStore';
 import styles from './ReadyBar.module.css';
 
 /**

@@ -1,9 +1,9 @@
 import { type Column, type SongSource, sourceOf, type View } from '@/app/pages/songs/arrangeSongs';
-import type { SavedSong } from '@/core/project/library';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { Opener } from '@/design-system/components/navigation/Opener/Opener';
 import { useT } from '@/i18n/useT';
+import type { SavedSong } from '@/logic/project/library';
 import { SMALL_SCREEN, useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import styles from './SongFilters.module.css';
 

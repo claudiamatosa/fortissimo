@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import type { Job } from '@/core/project/projectStore';
-import { fromFile } from '@/core/project/sources';
+import type { Job } from '@/logic/project/projectStore';
+import { fromFile } from '@/logic/project/sources';
 import { renderInApp } from '@/test/renderInApp';
 import { ProcessingPage } from './ProcessingPage';
 

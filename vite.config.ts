@@ -4,7 +4,7 @@ import { extname, join, relative, sep } from 'node:path';
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
-import { chooseFiles } from './src/core/offline/files.ts';
+import { chooseFiles } from './src/logic/offline/files.ts';
 
 /**
  * What the page may load: only its own files. If something harmful ever got into the page, it could not run other
@@ -77,7 +77,7 @@ const pdfjsAssets: Plugin = {
  * Builds the service worker as sw.js, beside the page, with the names of every file of this build written into it. Its
  * bytes change whenever a file does, which is how browsers find out that there is a new version.
  */
-const WORKER = 'src/core/offline/serviceWorker.ts';
+const WORKER = 'src/logic/offline/serviceWorker.ts';
 const offlineApp: Plugin = {
   name: 'offline-app',
   apply: 'build',

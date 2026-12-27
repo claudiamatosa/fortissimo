@@ -9,9 +9,9 @@ import type { PanelState } from '@/app/components/editor/usePanels';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
 import { ShowSwitches } from '@/app/components/playback/ShowSwitches/ShowSwitches';
 import { useItemText } from '@/app/hooks/useItemText';
-import { useOpenProject } from '@/core/project/projectStore';
 import { SidePanel } from '@/design-system/components/navigation/SidePanel/SidePanel';
 import { useT } from '@/i18n/useT';
+import { useOpenProject } from '@/logic/project/projectStore';
 import styles from './SelectedPanel.module.css';
 
 /** What is selected, and everything dragging can do, as buttons. */

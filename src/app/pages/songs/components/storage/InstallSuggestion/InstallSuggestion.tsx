@@ -3,11 +3,11 @@ import { useInstall } from '@/app/hooks/useInstall';
 import { InstallStepsDialog } from '@/app/pages/songs/components/storage/InstallStepsDialog/InstallStepsDialog';
 import { useCopiesReminder } from '@/app/pages/songs/useCopiesReminder';
 import { useInstallSuggestion } from '@/app/pages/songs/useInstallSuggestion';
-import type { InstallState } from '@/core/install/installState';
-import type { SavedSong } from '@/core/project/library';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { Notice } from '@/design-system/components/feedback/Notice/Notice';
 import { useT } from '@/i18n/useT';
+import type { InstallState } from '@/logic/install/installState';
+import type { SavedSong } from '@/logic/project/library';
 import { cx } from '@/shared/text/cx';
 import styles from './InstallSuggestion.module.css';
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { SHEET_STEPS, STEPS } from '@/core/engine/types';
+import { SHEET_STEPS, STEPS } from '@/logic/engine/types';
 import { overallProgress } from './overallProgress';
 
 test('goes from 0 to 100 without ever moving back', () => {

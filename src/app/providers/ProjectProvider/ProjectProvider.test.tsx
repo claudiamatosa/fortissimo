@@ -4,18 +4,18 @@ import type { Score } from '@claudiamatosa/fortissimo-core/score/types';
 import { act, screen as page, render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { decodeSong } from '@/core/audio/decode';
-import { type Analysis, type Engine, EngineError, type Update } from '@/core/engine/types';
-import { EXAMPLE_ID } from '@/core/project/example';
-import type { Library } from '@/core/project/library';
-import { openPracticeFile, savePracticeFile } from '@/core/project/practiceFile';
-import { type ProjectStore, useProjectStore } from '@/core/project/projectStore';
-import type { Source } from '@/core/project/sources';
-import type { Project } from '@/core/project/types';
-import { makeScoresHere, makeScoresOn, type Server } from '@/core/server/setting';
-import type { SheetReader, SheetReading, SheetUpdate } from '@/core/sheet/types';
 import english from '@/i18n/en.json';
 import { I18nProvider } from '@/i18n/I18nProvider';
+import { decodeSong } from '@/logic/audio/decode';
+import { type Analysis, type Engine, EngineError, type Update } from '@/logic/engine/types';
+import { EXAMPLE_ID } from '@/logic/project/example';
+import type { Library } from '@/logic/project/library';
+import { openPracticeFile, savePracticeFile } from '@/logic/project/practiceFile';
+import { type ProjectStore, useProjectStore } from '@/logic/project/projectStore';
+import type { Source } from '@/logic/project/sources';
+import type { Project } from '@/logic/project/types';
+import { makeScoresHere, makeScoresOn, type Server } from '@/logic/server/setting';
+import type { SheetReader, SheetReading, SheetUpdate } from '@/logic/sheet/types';
 import { download } from '@/shared/dom/download';
 import { fakeFile } from '@/test/fakeFile';
 import { bytes, musicXml, note, odeToJoy } from '@/test/musicXml';
@@ -23,8 +23,8 @@ import { sampleProject } from '@/test/projects';
 import { savedSong } from '@/test/songs';
 import { ProjectProvider } from './ProjectProvider';
 
-vi.mock('@/core/audio/decode', async (original) => ({ ...(await original()), decodeSong: vi.fn() }));
-vi.mock('@/core/project/practiceFile', () => ({
+vi.mock('@/logic/audio/decode', async (original) => ({ ...(await original()), decodeSong: vi.fn() }));
+vi.mock('@/logic/project/practiceFile', () => ({
   FILE_ENDING: '.fortissimo',
   openPracticeFile: vi.fn(),
   savePracticeFile: vi.fn(() => new Blob()),
@@ -455,7 +455,7 @@ test('saves a file once when it is asked for again before it is done', async () 
 });
 
 test('has nothing to save for the example of a walkthrough', async () => {
-  vi.stubGlobal('fetch', async () => new Response(readFileSync('src/core/pieces/music/ode-to-joy.mxl')));
+  vi.stubGlobal('fetch', async () => new Response(readFileSync('src/logic/pieces/music/ode-to-joy.mxl')));
   const { store, router } = setUp();
   await act(() => router.navigate('/songs/example/practice'));
   await act(() => store().openSong(EXAMPLE_ID));
@@ -970,7 +970,7 @@ test('has nothing to save for an empty page', async () => {
 });
 
 test('opens the example of a walkthrough without reading or keeping it, even after a change', async () => {
-  vi.stubGlobal('fetch', async () => new Response(readFileSync('src/core/pieces/music/ode-to-joy.mxl')));
+  vi.stubGlobal('fetch', async () => new Response(readFileSync('src/logic/pieces/music/ode-to-joy.mxl')));
   const library = fakeLibrary();
   const { store, router } = setUp(library);
   await act(() => router.navigate('/songs/example/practice'));

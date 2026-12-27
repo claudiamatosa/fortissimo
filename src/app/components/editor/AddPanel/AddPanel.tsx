@@ -6,12 +6,12 @@ import { SignTools } from '@/app/components/editor/SignTools/SignTools';
 import { SymbolTools } from '@/app/components/editor/SymbolTools/SymbolTools';
 import type { PanelState } from '@/app/components/editor/usePanels';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';
 import { SwitchList } from '@/design-system/components/forms/SwitchList/SwitchList';
 import { SidePanel } from '@/design-system/components/navigation/SidePanel/SidePanel';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 import { cx } from '@/shared/text/cx';
 import styles from './AddPanel.module.css';
 

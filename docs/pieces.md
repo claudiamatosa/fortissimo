@@ -1,6 +1,6 @@
 # Pieces to choose from
 
-Where the music of each ready-made piece comes from. Every piece is credited in the app, whatever its licence. The entries are in `src/core/pieces/catalogue.ts`, and the music in `src/core/pieces/music`.
+Where the music of each ready-made piece comes from. Every piece is credited in the app, whatever its licence. The entries are in `src/logic/pieces/catalogue.ts`, and the music in `src/logic/pieces/music`.
 
 A piece can be used when:
 

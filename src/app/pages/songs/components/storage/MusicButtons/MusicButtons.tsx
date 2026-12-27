@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { CopiesDialog } from '@/app/pages/songs/components/storage/CopiesDialog/CopiesDialog';
-import { isCopied } from '@/core/project/copy';
-import type { SavedSong } from '@/core/project/library';
-import { ACCEPTED_FILES } from '@/core/project/practiceFile';
-import { useProjectStore } from '@/core/project/projectStore';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { FileButton } from '@/design-system/components/actions/FileButton/FileButton';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { Opener } from '@/design-system/components/navigation/Opener/Opener';
 import { useT } from '@/i18n/useT';
+import { isCopied } from '@/logic/project/copy';
+import type { SavedSong } from '@/logic/project/library';
+import { ACCEPTED_FILES } from '@/logic/project/practiceFile';
+import { useProjectStore } from '@/logic/project/projectStore';
 import { SMALL_SCREEN, useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import styles from './MusicButtons.module.css';
 

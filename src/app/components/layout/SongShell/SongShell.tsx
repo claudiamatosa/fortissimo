@@ -9,9 +9,9 @@ import { SaveProblem } from '@/app/components/saving/SaveProblem/SaveProblem';
 import { SaveStatus } from '@/app/components/saving/SaveStatus/SaveStatus';
 import { useSaveKey } from '@/app/hooks/useSaveKey';
 import { useWindowTitle } from '@/app/hooks/useWindowTitle';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { WholeText } from '@/design-system/components/feedback/WholeText/WholeText';
 import { useT } from '@/i18n/useT';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 import { cx } from '@/shared/text/cx';
 import styles from './SongShell.module.css';
 

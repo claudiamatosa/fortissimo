@@ -3,15 +3,15 @@ import { totalLength } from '@claudiamatosa/fortissimo-core/score/bars';
 import { evenGrid } from '@claudiamatosa/fortissimo-core/score/grid';
 import { perform } from '@claudiamatosa/fortissimo-core/score/performance';
 import { useEffect, useRef, useState } from 'react';
-import { arrangeSide } from '@/core/audio/arrange';
-import { Player } from '@/core/audio/player';
-import { renderViolin } from '@/core/audio/render';
-import { VOLUMES } from '@/core/audio/sound';
-import type { Idea } from '@/core/project/kept';
-import { isShortLength, RING } from '@/core/project/longest';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
-import { readVoice } from '@/core/project/takes';
-import { mixVoice } from '@/core/recording/voice';
+import { arrangeSide } from '@/logic/audio/arrange';
+import { Player } from '@/logic/audio/player';
+import { renderViolin } from '@/logic/audio/render';
+import { VOLUMES } from '@/logic/audio/sound';
+import type { Idea } from '@/logic/project/kept';
+import { isShortLength, RING } from '@/logic/project/longest';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
+import { readVoice } from '@/logic/project/takes';
+import { mixVoice } from '@/logic/recording/voice';
 
 /** Plays one idea at a time: the notes on the violin, and the voice where there is one. */
 export function useIdeaSound() {

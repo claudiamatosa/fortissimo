@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { expect, test, vi } from 'vitest';
-import { type OpenProject, ProjectContext, type ProjectStore, useOpenProject } from '@/core/project/projectStore';
 import english from '@/i18n/en.json';
 import { I18nProvider } from '@/i18n/I18nProvider';
+import { type OpenProject, ProjectContext, type ProjectStore, useOpenProject } from '@/logic/project/projectStore';
 import { sampleOpen } from '@/test/projects';
 import { RequireProject } from './RequireProject';
 

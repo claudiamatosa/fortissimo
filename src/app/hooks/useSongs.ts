@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useProjectStore } from '@/core/project/projectStore';
+import { useProjectStore } from '@/logic/project/projectStore';
 
 /** The saved songs, read again whenever saving finishes. Undefined until the first read. */
 export function useSongs() {

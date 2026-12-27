@@ -1,6 +1,6 @@
 import { remove } from '@claudiamatosa/fortissimo-core/score/edit';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { record } from '@/core/project/history';
+import { record } from '@/logic/project/history';
 import { IN_SONG, InSong } from '@/stories/InSong';
 import { sampleOpen } from '@/test/projects';
 import { CopyReminder } from './CopyReminder';

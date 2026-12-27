@@ -1,6 +1,6 @@
 import { useChangeText } from '@/app/components/editor/useChangeText';
-import { useOpenProject } from '@/core/project/projectStore';
 import { useT } from '@/i18n/useT';
+import { useOpenProject } from '@/logic/project/projectStore';
 import styles from './ChangeList.module.css';
 
 /** What each change did, latest first. They are compared only while this is shown. */

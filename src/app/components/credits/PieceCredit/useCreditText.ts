@@ -1,5 +1,5 @@
-import type { Piece } from '@/core/pieces/catalogue';
 import { useT } from '@/i18n/useT';
+import type { Piece } from '@/logic/pieces/catalogue';
 
 /** The parts of a credit: what comes before the edition, which is a link where links can be, and what comes after it. */
 export function useCreditParts() {

@@ -1,6 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import type { Accompaniment, PracticeSettings } from '@/core/project/types';
+import type { Accompaniment, PracticeSettings } from '@/logic/project/types';
 import { sampleOpen, sheetProject } from '@/test/projects';
 import { renderInApp } from '@/test/renderInApp';
 import { SoundControls } from './SoundControls';

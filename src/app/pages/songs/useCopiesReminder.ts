@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { SavedSong } from '@/core/project/library';
+import type { SavedSong } from '@/logic/project/library';
 
 const ASKED = 'copies-not-now';
 const DAY = 86_400_000;

@@ -1,6 +1,6 @@
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { Dialog } from '@/design-system/components/feedback/Dialog/Dialog';
 import { useT } from '@/i18n/useT';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 
 export function ResetDialog({ onClose }: { onClose: () => void }) {
   const t = useT();

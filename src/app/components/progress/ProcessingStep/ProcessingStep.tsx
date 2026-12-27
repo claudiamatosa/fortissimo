@@ -1,5 +1,5 @@
-import type { Progress, Step } from '@/core/engine/types';
 import { useT } from '@/i18n/useT';
+import type { Progress, Step } from '@/logic/engine/types';
 import { cx } from '@/shared/text/cx';
 import { formatTime, megabytes } from '@/shared/text/format';
 import styles from './ProcessingStep.module.css';

@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
-import { timeAt } from '@/core/audio/pace';
-import type { Playback } from '@/core/audio/usePlayback';
 import { PlayButton } from '@/design-system/components/actions/PlayButton/PlayButton';
 import { Slider } from '@/design-system/components/forms/Slider/Slider';
 import { useT } from '@/i18n/useT';
+import { timeAt } from '@/logic/audio/pace';
+import type { Playback } from '@/logic/audio/usePlayback';
 import { cx } from '@/shared/text/cx';
 import { formatTime } from '@/shared/text/format';
 import styles from './PlaybackBar.module.css';

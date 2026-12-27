@@ -16,9 +16,9 @@ import { isOf, openViolin } from '@claudiamatosa/fortissimo-core/score/violins';
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react';
 import { PencilMarks } from '@/app/components/score/PencilMarks/PencilMarks';
 import type { Pencil } from '@/app/hooks/usePencil';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 import { cx } from '@/shared/text/cx';
 import styles from './PencilSurface.module.css';
 

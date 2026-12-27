@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useInstall } from '@/app/hooks/useInstall';
-import type { InstallState } from '@/core/install/installState';
-import type { SavedSong } from '@/core/project/library';
+import type { InstallState } from '@/logic/install/installState';
+import type { SavedSong } from '@/logic/project/library';
 
 const ASKED = 'install-not-now';
 

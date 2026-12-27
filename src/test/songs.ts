@@ -1,4 +1,4 @@
-import type { SavedSong } from '@/core/project/library';
+import type { SavedSong } from '@/logic/project/library';
 import { sampleOpen } from './projects';
 
 const { score } = sampleOpen();

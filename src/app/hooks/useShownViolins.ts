@@ -3,8 +3,8 @@ import { openViolin } from '@claudiamatosa/fortissimo-core/score/violins';
 import { useMemo } from 'react';
 import type { Shown } from '@/app/components/score/ViolinChoice/ViolinChoice';
 import { shownHelp } from '@/app/helpers/shownHelp';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { useT } from '@/i18n/useT';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 import { SMALL_SCREEN, useMediaQuery } from '@/shared/hooks/useMediaQuery';
 
 /** Which violins are on the page in Practice, and the music of those. Two staves leave too little of it on a phone. */

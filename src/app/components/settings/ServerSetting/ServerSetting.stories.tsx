@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect } from 'react';
-import { makeScoresHere, makeScoresOn } from '@/core/server/setting';
+import { makeScoresHere, makeScoresOn } from '@/logic/server/setting';
 import { ServerSetting } from './ServerSetting';
 
 export default { title: 'App/Settings/ServerSetting', parameters: { width: 444 } } satisfies Meta;

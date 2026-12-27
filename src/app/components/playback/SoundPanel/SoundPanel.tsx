@@ -1,8 +1,8 @@
 import { Setting } from '@/app/components/playback/Setting/Setting';
 import { SoundControls } from '@/app/components/playback/SoundControls/SoundControls';
-import { hasMetronome } from '@/core/project/accompaniment';
-import { useOpenProject } from '@/core/project/projectStore';
 import { useT } from '@/i18n/useT';
+import { hasMetronome } from '@/logic/project/accompaniment';
+import { useOpenProject } from '@/logic/project/projectStore';
 
 /** What is heard, on the playback bar. `voice` when something was recorded in Compose, and `recording` where something can be. */
 export function SoundPanel({ voice = false, recording = false }: { voice?: boolean; recording?: boolean }) {

@@ -1,9 +1,9 @@
 import { screen, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { WalkthroughContext } from '@/app/hooks/useWalkthrough';
-import type { InstallState } from '@/core/install/installState';
-import { PIECES } from '@/core/pieces/catalogue';
-import { SAMPLES } from '@/core/pieces/samples';
+import type { InstallState } from '@/logic/install/installState';
+import { PIECES } from '@/logic/pieces/catalogue';
+import { SAMPLES } from '@/logic/pieces/samples';
 import { renderInApp } from '@/test/renderInApp';
 import { savedSongs } from '@/test/songs';
 import { SongsPage } from './SongsPage';

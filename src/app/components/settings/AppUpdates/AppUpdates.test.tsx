@@ -1,10 +1,10 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { lookForUpdate, openUpdate } from '@/core/offline/updates';
+import { lookForUpdate, openUpdate } from '@/logic/offline/updates';
 import { renderInApp } from '@/test/renderInApp';
 import { AppUpdates } from './AppUpdates';
 
-vi.mock('@/core/offline/updates', () => ({ lookForUpdate: vi.fn(), openUpdate: vi.fn() }));
+vi.mock('@/logic/offline/updates', () => ({ lookForUpdate: vi.fn(), openUpdate: vi.fn() }));
 beforeEach(() => void vi.mocked(lookForUpdate).mockReset());
 afterEach(() => void vi.mocked(openUpdate).mockReset());
 

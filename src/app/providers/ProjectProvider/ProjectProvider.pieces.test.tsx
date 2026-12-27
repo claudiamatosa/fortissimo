@@ -2,17 +2,17 @@ import { readFileSync } from 'node:fs';
 import { act, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import type { Engine } from '@/core/engine/types';
-import type { Library } from '@/core/project/library';
-import { type ProjectStore, useProjectStore } from '@/core/project/projectStore';
-import type { Project } from '@/core/project/types';
-import type { SheetReader } from '@/core/sheet/types';
 import english from '@/i18n/en.json';
 import { I18nProvider } from '@/i18n/I18nProvider';
+import type { Engine } from '@/logic/engine/types';
+import type { Library } from '@/logic/project/library';
+import { type ProjectStore, useProjectStore } from '@/logic/project/projectStore';
+import type { Project } from '@/logic/project/types';
+import type { SheetReader } from '@/logic/sheet/types';
 import { savedSong } from '@/test/songs';
 import { ProjectProvider } from './ProjectProvider';
 
-const music = () => new Response(readFileSync('src/core/pieces/music/ode-to-joy.mxl'));
+const music = () => new Response(readFileSync('src/logic/pieces/music/ode-to-joy.mxl'));
 const fetched = vi.fn<() => Promise<Response>>();
 
 beforeEach(() => {

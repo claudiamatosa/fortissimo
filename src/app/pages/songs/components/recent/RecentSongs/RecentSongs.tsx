@@ -3,9 +3,9 @@ import { Link } from 'react-router';
 import { ScoreExcerpt } from '@/app/components/score/ScoreExcerpt/ScoreExcerpt';
 import { useSongText } from '@/app/pages/songs/useSongText';
 import { songPath } from '@/app/routing/paths';
-import type { SavedSong } from '@/core/project/library';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { useT } from '@/i18n/useT';
+import type { SavedSong } from '@/logic/project/library';
 import { cx } from '@/shared/text/cx';
 import styles from './RecentSongs.module.css';
 

@@ -1,13 +1,13 @@
 import { useId } from 'react';
 import { SoundSlider } from '@/app/components/playback/SoundSlider/SoundSlider';
 import { useViolins } from '@/app/hooks/useViolins';
-import { BRIGHTEST, VOLUMES, type Volumes, WARMEST } from '@/core/audio/sound';
-import { accompanimentFor, hasMetronome, type Recording, recordingIn } from '@/core/project/accompaniment';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';
 import { Switch } from '@/design-system/components/forms/Switch/Switch';
 import { SwitchList } from '@/design-system/components/forms/SwitchList/SwitchList';
 import { useT } from '@/i18n/useT';
+import { BRIGHTEST, VOLUMES, type Volumes, WARMEST } from '@/logic/audio/sound';
+import { accompanimentFor, hasMetronome, type Recording, recordingIn } from '@/logic/project/accompaniment';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 import styles from './SoundControls.module.css';
 
 /** What plays with the violin, how loud each sound is, and how warm or bright the violin is. */

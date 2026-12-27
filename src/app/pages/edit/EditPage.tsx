@@ -1,8 +1,8 @@
 import { BiggerScreenNotice } from '@/app/components/editor/BiggerScreenNotice/BiggerScreenNotice';
 import { EditorWorkspace } from '@/app/components/editor/EditorWorkspace/EditorWorkspace';
 import { SongShell } from '@/app/components/layout/SongShell/SongShell';
-import { useOpenProject } from '@/core/project/projectStore';
 import { useT } from '@/i18n/useT';
+import { useOpenProject } from '@/logic/project/projectStore';
 import { SMALL_SCREEN, useMediaQuery } from '@/shared/hooks/useMediaQuery';
 
 export function EditPage() {

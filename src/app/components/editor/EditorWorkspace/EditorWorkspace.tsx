@@ -31,10 +31,10 @@ import { useMovements } from '@/app/hooks/useMovements';
 import { usePencil } from '@/app/hooks/usePencil';
 import { useScorePlayback } from '@/app/hooks/useScorePlayback';
 import { useShortcuts } from '@/app/hooks/useShortcuts';
-import { useOpenProject } from '@/core/project/projectStore';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { RecordButton } from '@/design-system/components/actions/RecordButton/RecordButton';
 import { useT } from '@/i18n/useT';
+import { useOpenProject } from '@/logic/project/projectStore';
 import styles from './EditorWorkspace.module.css';
 
 /** How far playback can be from the selected note and still be at it, in ticks. */

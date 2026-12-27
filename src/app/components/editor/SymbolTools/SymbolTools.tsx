@@ -3,10 +3,10 @@ import { keyAtTick } from '@claudiamatosa/fortissimo-core/score/movements';
 import { spell } from '@claudiamatosa/fortissimo-core/score/spelling';
 import type { Alter, Loudness, Mark, Span } from '@claudiamatosa/fortissimo-core/score/types';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
-import { useOpenProject } from '@/core/project/projectStore';
 import { EditorTool } from '@/design-system/components/editor/EditorTool/EditorTool';
 import { ToolGroup } from '@/design-system/components/editor/ToolGroup/ToolGroup';
 import { useT } from '@/i18n/useT';
+import { useOpenProject } from '@/logic/project/projectStore';
 
 const ACCIDENTALS = [
   [-1, 'flat'],

@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import type { SavedSong } from '@/core/project/library';
+import type { SavedSong } from '@/logic/project/library';
 import { renderInApp } from '@/test/renderInApp';
 import { savedSong } from '@/test/songs';
 import { SongRow } from './SongRow';

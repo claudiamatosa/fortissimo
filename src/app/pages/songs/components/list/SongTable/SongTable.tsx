@@ -1,9 +1,9 @@
 import type { Column, View } from '@/app/pages/songs/arrangeSongs';
 import { SongRow } from '@/app/pages/songs/components/list/SongRow/SongRow';
 import { SortHeading } from '@/app/pages/songs/components/list/SortHeading/SortHeading';
-import type { SavedSong } from '@/core/project/library';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
+import type { SavedSong } from '@/logic/project/library';
 import { cx } from '@/shared/text/cx';
 import styles from './SongTable.module.css';
 

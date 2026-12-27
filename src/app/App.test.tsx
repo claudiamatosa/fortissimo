@@ -1,10 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { createRouter } from '@/app/routing/router';
-import type { Engine } from '@/core/engine/types';
-import type { Library } from '@/core/project/library';
 import english from '@/i18n/en.json';
 import { I18nProvider } from '@/i18n/I18nProvider';
+import type { Engine } from '@/logic/engine/types';
+import type { Library } from '@/logic/project/library';
 import { App } from './App';
 import { ImportPage } from './pages/import/ImportPage';
 

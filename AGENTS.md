@@ -36,7 +36,7 @@ When you do this:
 
 ## Code
 
-- Pages go in `src/app/pages`, logic in `src/core`, and reusable interface parts in `src/design-system`. `src/core` never imports from `src/app`.
+- Pages go in `src/app/pages`, logic in `src/logic`, and reusable interface parts in `src/design-system`. `src/logic` never imports from `src/app`.
 - A component used by one page goes in `pages/<page>/components`. `src/app/components` and `src/app/hooks` are only for what several pages share.
 - Only the entry points (`App`, `Root` and `main`) sit loose in `src/app`. Routing goes in `src/app/routing`, providers in `src/app/providers` and helpers for the interface in `src/app/helpers`. `src/shared` is divided the same way, into `dom`, `hooks` and `text`. `src/test/structure.test.ts` checks this.
 - Every `components` folder is divided by purpose, such as `actions`, `playback` or `score`. Use an existing category if one fits. Story titles follow the same path, as in `App/Playback/Transport`.

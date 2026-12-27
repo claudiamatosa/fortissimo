@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { lookForUpdate, openUpdate, type UpdateCheck } from '@/core/offline/updates';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { useT } from '@/i18n/useT';
+import { lookForUpdate, openUpdate, type UpdateCheck } from '@/logic/offline/updates';
 
 const WORDS = {
   checking: 'updates.checking',

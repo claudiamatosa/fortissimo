@@ -4,10 +4,10 @@ import type { WrittenNote } from '@claudiamatosa/fortissimo-core/score/types';
 import type { ScoreEditor } from '@/app/components/editor/useScoreEditor';
 import { Fingerboard } from '@/app/components/score/Fingerboard/Fingerboard';
 import { useItemText } from '@/app/hooks/useItemText';
-import { useOpenProject } from '@/core/project/projectStore';
 import { Choice } from '@/design-system/components/forms/Choice/Choice';
 import { SwitchList } from '@/design-system/components/forms/SwitchList/SwitchList';
 import { useT } from '@/i18n/useT';
+import { useOpenProject } from '@/logic/project/projectStore';
 import styles from './StringChoice.module.css';
 
 interface StringChoiceProps {

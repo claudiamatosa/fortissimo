@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { NoteSound } from '@/core/audio/noteSound';
-import { VOLUMES } from '@/core/audio/sound';
-import { useOpenProject } from '@/core/project/projectStore';
+import { NoteSound } from '@/logic/audio/noteSound';
+import { VOLUMES } from '@/logic/audio/sound';
+import { useOpenProject } from '@/logic/project/projectStore';
 
 /** Plays a note as the violin of the open song, unless someone turned that off. */
 export function useNoteSound() {

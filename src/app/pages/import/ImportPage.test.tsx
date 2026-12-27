@@ -1,8 +1,8 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { PIECES } from '@/core/pieces/catalogue';
-import { fromFile } from '@/core/project/sources';
-import { makeScoresHere, makeScoresOn } from '@/core/server/setting';
+import { PIECES } from '@/logic/pieces/catalogue';
+import { fromFile } from '@/logic/project/sources';
+import { makeScoresHere, makeScoresOn } from '@/logic/server/setting';
 import { renderInApp } from '@/test/renderInApp';
 import { savedSong } from '@/test/songs';
 import { ImportPage } from './ImportPage';

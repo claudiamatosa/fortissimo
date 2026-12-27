@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { afterEach, expect, test } from 'vitest';
 import { WalkthroughButton } from '@/app/components/walkthrough/WalkthroughButton/WalkthroughButton';
 import { useWalkthroughStop } from '@/app/hooks/useWalkthrough';
-import { ProjectContext, useProjectStore } from '@/core/project/projectStore';
+import { ProjectContext, useProjectStore } from '@/logic/project/projectStore';
 import { renderInApp } from '@/test/renderInApp';
 import { WalkthroughGuide } from './WalkthroughGuide';
 

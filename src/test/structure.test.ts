@@ -25,8 +25,8 @@ test('leaves only the entry points loose in the app folder, and nothing loose in
 test('keeps no copies of the rules that are in fortissimo-core', () => {
   // These add what only the app has: the models and the server chosen here.
   const extended = ['engine/models', 'engine/types', 'sheet/types'];
-  const copies = Object.keys(import.meta.glob(['/src/core/**/*.ts', '!/src/core/**/*.test.ts']))
-    .map((path) => path.replace('/src/core/', '').replace(/\.ts$/, ''))
+  const copies = Object.keys(import.meta.glob(['/src/logic/**/*.ts', '!/src/logic/**/*.test.ts']))
+    .map((path) => path.replace('/src/logic/', '').replace(/\.ts$/, ''))
     .filter((name) => existsSync(`node_modules/@claudiamatosa/fortissimo-core/dist/${name}.js`))
     .filter((name) => !extended.includes(name));
   expect(copies).toEqual([]);

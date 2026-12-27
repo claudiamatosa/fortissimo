@@ -37,10 +37,10 @@ import { ViolinNames } from '@/app/components/score/ViolinNames/ViolinNames';
 import { useItemText } from '@/app/hooks/useItemText';
 import type { Pencil } from '@/app/hooks/usePencil';
 import type { Violins } from '@/app/hooks/useViolins';
-import { useOpenProject } from '@/core/project/projectStore';
-import type { VoicePoint } from '@/core/recording/voice';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
+import { useOpenProject } from '@/logic/project/projectStore';
+import type { VoicePoint } from '@/logic/recording/voice';
 import { cx } from '@/shared/text/cx';
 import styles from './EditableScore.module.css';
 

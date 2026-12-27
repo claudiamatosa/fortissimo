@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { pieceOf } from '@/core/pieces/catalogue';
+import { pieceOf } from '@/logic/pieces/catalogue';
 import { PieceSheet } from './PieceSheet';
 
 export default { title: 'App/Pages/Songs/Welcome/PieceSheet', parameters: { width: 300 } } satisfies Meta;

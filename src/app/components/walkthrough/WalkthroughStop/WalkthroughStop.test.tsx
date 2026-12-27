@@ -1,9 +1,9 @@
 import { act, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import { PIECES } from '@/core/pieces/catalogue';
-import type { ProjectStore } from '@/core/project/projectStore';
-import { makeScoresHere, makeScoresOn } from '@/core/server/setting';
-import type { WalkthroughPlace } from '@/core/walkthrough/walkthroughs';
+import { PIECES } from '@/logic/pieces/catalogue';
+import type { ProjectStore } from '@/logic/project/projectStore';
+import { makeScoresHere, makeScoresOn } from '@/logic/server/setting';
+import type { WalkthroughPlace } from '@/logic/walkthrough/walkthroughs';
 import { renderInApp } from '@/test/renderInApp';
 import { savedSong } from '@/test/songs';
 import { WalkthroughStop } from './WalkthroughStop';

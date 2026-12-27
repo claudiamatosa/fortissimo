@@ -1,10 +1,10 @@
 import { useUndoKeys } from '@/app/hooks/useUndoKeys';
-import { isCopied } from '@/core/project/copy';
-import { isExample } from '@/core/project/example';
-import { isBlank } from '@/core/project/newSong';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { useT } from '@/i18n/useT';
+import { isCopied } from '@/logic/project/copy';
+import { isExample } from '@/logic/project/example';
+import { isBlank } from '@/logic/project/newSong';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 import styles from './UndoRedo.module.css';
 
 interface UndoRedoProps {

@@ -1,4 +1,4 @@
-import type { SavedSong } from '@/core/project/library';
+import type { SavedSong } from '@/logic/project/library';
 
 export type SongSource = 'recording' | 'sheet' | 'written';
 export type Column = 'title' | 'composer' | 'source' | 'key' | 'speed' | 'length' | 'opened';

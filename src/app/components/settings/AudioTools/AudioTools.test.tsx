@@ -1,11 +1,11 @@
 import { screen, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { removeModels, storedModelBytes } from '@/core/engine/models';
-import { makeScoresHere, makeScoresOn } from '@/core/server/setting';
+import { removeModels, storedModelBytes } from '@/logic/engine/models';
+import { makeScoresHere, makeScoresOn } from '@/logic/server/setting';
 import { renderInApp } from '@/test/renderInApp';
 import { AudioTools } from './AudioTools';
 
-vi.mock('@/core/engine/models', () => ({ storedModelBytes: vi.fn(), removeModels: vi.fn(async () => true) }));
+vi.mock('@/logic/engine/models', () => ({ storedModelBytes: vi.fn(), removeModels: vi.fn(async () => true) }));
 
 test('says how much space the tools take, and removes them', async () => {
   vi.mocked(storedModelBytes).mockResolvedValue(263_699_053);

@@ -1,9 +1,9 @@
 import { songPath } from '@/app/routing/paths';
-import { useOpenProject, useProjectStore } from '@/core/project/projectStore';
 import { Button } from '@/design-system/components/actions/Button/Button';
 import { ButtonLink } from '@/design-system/components/actions/ButtonLink/ButtonLink';
 import { Icon } from '@/design-system/components/icons/Icon/Icon';
 import { useT } from '@/i18n/useT';
+import { useOpenProject, useProjectStore } from '@/logic/project/projectStore';
 import styles from './BiggerScreenNotice.module.css';
 
 /** In place of the editor on phones. */

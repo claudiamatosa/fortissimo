@@ -8,9 +8,9 @@ import { type Anchor, heightOf, xOf } from '@/app/components/score/ScoreView/geo
 import type { DrawnMeasure } from '@/app/components/score/ScoreView/useDrawnScore';
 import scoreStyles from '@/app/components/score/score.module.css';
 import { useItemText } from '@/app/hooks/useItemText';
-import { useOpenProject } from '@/core/project/projectStore';
 import shared from '@/design-system/shared.module.css';
 import { useT } from '@/i18n/useT';
+import { useOpenProject } from '@/logic/project/projectStore';
 import styles from './ScoreDraft.module.css';
 
 /** Room around the symbol for stems, flags and accidentals, in staff line gaps. */

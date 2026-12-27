@@ -1,4 +1,9 @@
-import { failureOfReadError, MOST_QUARTERS, SHEET_LIMITS } from '@claudiamatosa/fortissimo-core/sheet/limits';
+import {
+  failureOfReadError,
+  isHardToRead,
+  isTooLongToRead,
+  SHEET_LIMITS,
+} from '@claudiamatosa/fortissimo-core/sheet/limits';
 import { type ReadStrips, wordsOnPages } from '@claudiamatosa/fortissimo-core/sheet/recognise';
 import { createReader, MODELS, type Model, ReadError } from '@claudiamatosa/homr-web';
 import { EngineError } from '@/core/engine/types';
@@ -40,12 +45,10 @@ export function makeSheetReader({ createReader, loadModel, models, isHandheld, r
           finished += model.bytes;
           return bytes;
         },
-        onProgress: ({ step, done, total: pages, quarters = 0 }) => {
+        onProgress: ({ step, done, total: pages, quarters }) => {
           if (step !== 'pages') return;
           onUpdate({ step, done, total: pages });
-          // After the last page nothing is saved by stopping, and the check at the end gives the precise reason, such
-          // as a time signature that was misread.
-          if (quarters > MOST_QUARTERS && done < pages) reading.abort(new EngineError('too-long'));
+          if (isTooLongToRead({ done, total: pages, quarters })) reading.abort(new EngineError('too-long'));
         },
         assets: new URL('pdfjs/', document.baseURI),
         // On an iPhone the graphics card took about 1 GB more as reading started, and the page was closed. Without
@@ -73,7 +76,7 @@ export function makeSheetReader({ createReader, loadModel, models, isHandheld, r
       const { musicXml, warnings } = read;
       // Only once the models have gone: a phone can't hold them and text recognition together.
       const layout = read.layout && (await wordsOnPages(read.layout, readStrips, signal));
-      return { musicXml, hardToRead: warnings.some((w) => w.kind === 'low-resolution'), ...(layout && { layout }) };
+      return { musicXml, hardToRead: isHardToRead(warnings), ...(layout && { layout }) };
     },
   };
 }
